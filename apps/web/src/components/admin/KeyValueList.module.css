@@ -1,0 +1,33 @@
+/* Linhas do card "Pulseira" (slide 7): divisória, 13,5 px de respiro, rótulo cinza e valor escuro. */
+.list {
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--kv-label) minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 0;
+  padding: 13.25px 0 12.75px;
+  border-top: 1px solid var(--ew-border);
+}
+
+.label {
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--ew-text-2);
+}
+
+.value {
+  margin: 0;
+  min-width: 0;
+  font-size: 14.25px;
+  line-height: 18px;
+  letter-spacing: -0.005em;
+  color: var(--ew-text);
+}
+
+.attention {
+  color: var(--ew-purple-text);
+  font-weight: 500;
+}

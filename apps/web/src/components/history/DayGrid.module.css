@@ -1,0 +1,199 @@
+/* "Setembro, dia a dia" — slide 8. Nomes em 160 px; 30 colunas de 28,53 px; linhas de 32 px. */
+.grid {
+  --ew-daygrid-names: 160px;
+  position: relative;
+  display: grid;
+  margin-top: 17px;
+  isolation: isolate;
+}
+
+.headRow,
+.row {
+  display: contents;
+}
+
+/* fica sobre as linhas das células (cobre a linha da esquerda, como no slide) e sob os números e bolinhas */
+.today {
+  /* absoluto: ocupa a área da coluna de hoje sem tirar células da distribuição automática */
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 8px 8px 0 0;
+  background: var(--ew-bg);
+}
+
+.corner {
+  grid-column: 1;
+}
+
+.dayNum {
+  position: relative;
+  z-index: 2;
+  height: 29px;
+  padding-top: 5.25px;
+  font-size: 11.75px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--ew-text-2);
+  user-select: none;
+}
+
+.dayToday {
+  font-weight: 600;
+  color: var(--ew-text);
+}
+
+.dayFuture {
+  color: #c3cacc;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding-right: 12px;
+  padding-bottom: 1px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--ew-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nameShort {
+  display: none;
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  border-left: 1px solid var(--ew-grid);
+}
+
+.dot {
+  position: relative;
+  z-index: 3;
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.dot::before {
+  /* área de toque maior que a bolinha */
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+
+.dot:focus-visible {
+  outline: 2px solid var(--ew-focus);
+  outline-offset: 3px;
+}
+
+.dotFilled {
+  background: var(--ew-orange);
+}
+
+.dotRing {
+  background: var(--ew-surface);
+  box-shadow: inset 0 0 0 2.5px var(--ew-orange);
+}
+
+.dotSelected {
+  outline: 2px solid var(--ew-ink);
+  outline-offset: 3px;
+}
+
+.count {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--ew-ink);
+  color: #ffffff;
+  font-size: 9.5px;
+  line-height: 14px;
+  font-weight: 600;
+}
+
+/* Legenda */
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 18.5px;
+  margin-right: 9.75px;
+  font-size: 13.75px;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+  color: var(--ew-text-2);
+  white-space: nowrap;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8.75px;
+}
+
+.legendDot {
+  width: 13.5px;
+  height: 13.5px;
+  border-radius: 50%;
+  flex: none;
+}
+
+@media (max-width: 1199px) {
+  .dayMinor {
+    color: transparent;
+  }
+  .dayMinor.dayToday {
+    color: var(--ew-text);
+  }
+}
+
+@media (max-width: 1023px) {
+  .grid {
+    --ew-daygrid-names: 64px;
+  }
+  .nameFull {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .nameShort {
+    display: inline;
+  }
+  .name {
+    font-size: 13px;
+  }
+  .dayNum {
+    font-size: 10px;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+  }
+  .dotRing {
+    box-shadow: inset 0 0 0 2px var(--ew-orange);
+  }
+  .legend {
+    margin-right: 0;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+}

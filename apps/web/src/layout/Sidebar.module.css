@@ -1,0 +1,227 @@
+/* Medidas da tela de referência (1440×900): ver docs/DESIGN.md, "Barra lateral". */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: var(--ew-sidebar-width);
+  height: 100%;
+  padding: 0 18px;
+  background: var(--ew-sidebar);
+  color: var(--ew-on-dark);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 29px;
+  margin-top: 28.5px;
+  padding-left: 10.5px;
+  color: var(--ew-on-dark);
+  border-radius: 8px;
+}
+
+.brandMark {
+  display: inline-flex;
+  flex: none;
+}
+
+.brandName {
+  margin-left: 12.4px;
+  font-size: 19.75px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.people {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.section {
+  flex: none;
+  margin-top: 31px;
+  padding-left: 10px;
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  color: var(--ew-on-dark-2);
+}
+
+.peopleList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 10.5px;
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ew-sidebar-divider) transparent;
+}
+
+.person {
+  display: flex;
+  align-items: flex-start;
+  height: 65.5px;
+  padding: 0 10px;
+  border-radius: 12px;
+  color: var(--ew-on-dark);
+  transition: background-color var(--ew-duration) var(--ew-ease);
+}
+
+.person:hover {
+  background: var(--ew-sidebar-active);
+}
+
+.personSelected {
+  background: var(--ew-sidebar-active);
+}
+
+.personAlert,
+.personAlert:hover {
+  background: var(--ew-orange);
+  color: #ffffff;
+}
+
+.ring {
+  display: inline-flex;
+  flex: none;
+  margin-top: 22.5px;
+}
+
+.personText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-left: 14px;
+  padding-top: 11.25px;
+}
+
+.personName {
+  font-size: 15.25px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.0075em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.personStatus {
+  margin-top: 3.75px;
+  font-size: 13.5px;
+  line-height: 18px;
+  letter-spacing: -0.02em;
+  color: var(--ew-on-dark-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.personAlert .personStatus {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.personSkeleton {
+  display: flex;
+  gap: 14px;
+  height: 65.5px;
+  padding: 12px 10px;
+  opacity: 0.25;
+}
+
+.noPeople {
+  padding: 8px 11px;
+  font-size: 13.5px;
+  color: var(--ew-on-dark-2);
+}
+
+.bottom {
+  flex: none;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.divider {
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--ew-sidebar-divider);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75px;
+  margin-top: 18px;
+  margin-bottom: 11.75px;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding-left: 10px;
+  padding-bottom: 1px;
+  border-radius: var(--ew-radius-nav);
+  font-size: 15.25px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--ew-on-dark-2);
+  transition: background-color var(--ew-duration) var(--ew-ease), color var(--ew-duration) var(--ew-ease);
+}
+
+.navItem:hover {
+  color: var(--ew-on-dark);
+}
+
+.navActive {
+  background: var(--ew-sidebar-active);
+  color: var(--ew-on-dark);
+}
+
+.navIcon {
+  flex: none;
+  margin-right: 11.8px;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  margin: 20px 0 25.5px;
+  padding-left: 10px;
+  border-radius: 10px;
+}
+
+.userText {
+  position: relative;
+  top: -0.5px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-left: 12px;
+}
+
+.userName {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--ew-on-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.userSub {
+  margin-top: 5.5px;
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--ew-on-dark-2);
+}

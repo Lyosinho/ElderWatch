@@ -1,0 +1,78 @@
+/* Visão geral — medidas do slide 4 (1440×900). */
+.page {
+  padding-bottom: 44px;
+}
+
+.now {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-top: 12px;
+  text-align: right;
+}
+
+.date {
+  font-size: 14.25px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: -0.0085em;
+  color: var(--ew-text-2);
+  white-space: nowrap;
+}
+
+.clock {
+  margin-top: 3.25px;
+  margin-right: 0.5px;
+  font-size: 21.75px;
+  line-height: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text);
+}
+
+.agora {
+  margin-top: 26.75px;
+}
+
+.bottomRow {
+  display: grid;
+  grid-template-columns: minmax(0, 601fr) minmax(0, 445fr);
+  gap: 26px;
+  margin-top: 26px;
+  align-items: stretch;
+}
+
+.today,
+.recipients {
+  min-height: 295.5px;
+}
+
+@media (max-width: 1199px) {
+  .bottomRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .today,
+  .recipients {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .agora {
+    margin-top: 20px;
+  }
+  .bottomRow {
+    margin-top: 16px;
+  }
+  .now {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+    padding-top: 0;
+  }
+  .clock {
+    margin-top: 0;
+    font-size: 17px;
+  }
+}

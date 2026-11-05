@@ -1,0 +1,10 @@
+{
+  "name": "ew_core",
+  "version": "1.0.0",
+  "description": "Lógica pura do firmware ElderWatch (detector de quedas, máquina de estados do alerta, bateria, PPG, fila de eventos). Sem dependência do Arduino: compila no computador para os testes unitários.",
+  "frameworks": "*",
+  "platforms": "*",
+  "build": {
+    "flags": "-std=gnu++17"
+  }
+}

@@ -1,0 +1,174 @@
+/* Pulseiras — mesma linguagem da visão geral (slide 4) e do histórico (slide 8). */
+.page {
+  padding-bottom: 44px;
+}
+
+/* ações à direita, alinhadas ao subtítulo como "Baixar relatório em PDF" (slide 8) */
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 40.75px;
+}
+
+.headerButton {
+  font-size: 15px;
+  font-weight: 500;
+  padding: 0 20px 0 18px;
+  gap: 10px;
+}
+
+.card {
+  margin-top: 26.75px;
+  padding-bottom: 12px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.serial {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text);
+  white-space: nowrap;
+}
+
+.name {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ew-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sub {
+  margin-top: 3.25px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ew-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.none {
+  margin-top: 0;
+  color: var(--ew-text-3);
+}
+
+.attention {
+  color: var(--ew-purple-text);
+  font-weight: 500;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.avatar {
+  flex: none;
+  margin-right: 14.25px;
+}
+
+.battery {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.batteryLine {
+  display: flex;
+  justify-content: space-between;
+  width: 194px;
+  max-width: 100%;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.batteryLabel {
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  color: var(--ew-text);
+}
+
+.batteryLow {
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ew-purple-text);
+}
+
+.batteryPct {
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text);
+}
+
+.batteryBar {
+  display: block;
+  max-width: 100%;
+  margin-top: 8px;
+}
+
+.signal {
+  font-size: 14.75px;
+  line-height: 20px;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text-2);
+  white-space: nowrap;
+  /* "Nunca se conectou" não pode invadir a coluna Versão quando a tabela aperta */
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.version {
+  font-size: 15px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text);
+}
+
+.error {
+  margin-top: 16px;
+  font: var(--ew-type-secondary);
+  color: var(--ew-orange-text);
+}
+
+.skeleton {
+  display: grid;
+  gap: 18px;
+  margin-top: 28px;
+}
+
+@media (max-width: 1023px) {
+  .actions {
+    margin-top: 0;
+    flex-wrap: wrap;
+    max-width: calc(100vw - 32px);
+  }
+  .card {
+    margin-top: 20px;
+  }
+  .person .avatar {
+    display: none;
+  }
+  /* células com rótulo ficam alinhadas à direita; a principal (número de série) à esquerda */
+  [data-label] .person,
+  [data-label] .stack {
+    align-items: flex-end;
+  }
+  .batteryLine,
+  .batteryBar {
+    width: 100% !important;
+    max-width: none;
+  }
+}

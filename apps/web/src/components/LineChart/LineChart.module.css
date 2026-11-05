@@ -1,0 +1,29 @@
+.svg {
+  display: block;
+  overflow: visible;
+}
+
+.axis {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ew-text-2);
+}
+
+.bandLabel {
+  font-size: 12px;
+  fill: var(--ew-text-3);
+}
+
+.markerLabel {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ew-text);
+}
+
+.endLabel {
+  font-size: 13.75px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ew-text);
+}

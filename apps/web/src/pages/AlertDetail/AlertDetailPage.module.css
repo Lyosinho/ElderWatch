@@ -1,0 +1,90 @@
+/* Detalhe do alerta — medidas do slide 6 (1440×900): colunas de 631 e 421 px, espaço de 20 px. */
+.page {
+  padding: 34px 0 42px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 631fr) minmax(0, 421fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.left,
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.metrics {
+  margin-top: 16.5px;
+}
+
+.chart {
+  margin-top: 32px;
+  margin-bottom: 26px;
+}
+
+.outcome {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.outcome dt {
+  font-size: 13.25px;
+  line-height: 18px;
+  color: var(--ew-text-2);
+}
+
+.outcome dd {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ew-text);
+}
+
+.note {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--ew-bg);
+  font-size: 14.5px;
+  line-height: 20px;
+  color: var(--ew-text);
+}
+
+.historyLink {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.historyLink a {
+  color: var(--ew-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 1199px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .page {
+    padding-top: 20px;
+    gap: 16px;
+  }
+  .outcome {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

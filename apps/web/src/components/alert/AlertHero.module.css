@@ -1,0 +1,202 @@
+/* Faixa laranja do alerta — medidas dos slides 5 (visão geral) e 6 (detalhe), 1440×900. */
+.hero {
+  background: var(--ew-orange);
+  border-radius: var(--ew-radius-card);
+  color: #ffffff;
+}
+
+/* --- Visão geral (slide 5): 1072 × 243, anel 138 px em x = 38 do card --------------- */
+.takeover {
+  display: grid;
+  grid-template-columns: 138px minmax(0, 1fr);
+  column-gap: 36px;
+  align-items: center;
+  padding: 26.5px 38px 28px;
+}
+
+.body {
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 34px;
+  line-height: 42px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.text {
+  margin-top: 6px;
+  max-width: 640px;
+  font-size: 16.4px;
+  line-height: 24px;
+  font-weight: 425;
+  letter-spacing: 0.0075em;
+  color: #ffede5;
+}
+
+.actions {
+  margin-top: 22.5px;
+}
+
+.testBadge {
+  font-size: 13px;
+}
+
+/* --- Detalhe (slide 6): 1072 × 134 ---------------------------------------------------- */
+.compact {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  padding: 22.75px 30px 24.5px;
+}
+
+.compactBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.compactTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 27.5px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.compactText {
+  margin-top: 4.75px;
+  font-size: 16.4px;
+  line-height: 24px;
+  font-weight: 425;
+  letter-spacing: 0.0075em;
+  color: #ffede5;
+}
+
+.compactActions {
+  flex: none;
+  flex-wrap: nowrap;
+  /* centraliza na faixa inteira (o respiro de baixo é 1,75 px maior que o de cima) */
+  margin-top: 1.75px;
+}
+
+/* --- Encerrado ou cancelado: card neutro ----------------------------------------------- */
+.settled {
+  background: var(--ew-surface);
+  border-radius: var(--ew-radius-card);
+  padding: 24px 30px 25px;
+}
+
+.settledHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.settledTitle {
+  font-size: 27.5px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ew-text);
+}
+
+.settledText {
+  margin-top: 6px;
+  font-size: 16.4px;
+  line-height: 24px;
+  font-weight: 425;
+  letter-spacing: 0.0075em;
+  color: var(--ew-text-2);
+}
+
+.note {
+  margin-top: 6px;
+  font: var(--ew-type-body);
+  color: var(--ew-text);
+}
+
+/* --- Outros alertas abertos ------------------------------------------------------------ */
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 0 22px 0 24px;
+  border-radius: 16px;
+  background: var(--ew-orange);
+  color: #ffffff;
+  transition: background-color var(--ew-duration) var(--ew-ease);
+}
+
+.strip:hover {
+  background: #d65a2a;
+}
+
+.stripDot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.3);
+  flex: none;
+}
+
+.stripTitle {
+  font-size: 16.25px;
+  line-height: 22px;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.stripMeta {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: #ffede5;
+}
+
+.stripOpen {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+/* --- Telas menores ---------------------------------------------------------------------- */
+@media (max-width: 1199px) {
+  .compact {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .compactActions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 1023px) {
+  .takeover {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    row-gap: 18px;
+    padding: 22px 20px 22px;
+    border-radius: 16px;
+  }
+  .title {
+    font-size: 26px;
+    line-height: 32px;
+  }
+  .compact,
+  .settled {
+    padding: 20px;
+    border-radius: 16px;
+  }
+}

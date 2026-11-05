@@ -1,0 +1,12 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 14.5px;
+  line-height: 21px;
+  color: var(--ew-text);
+}
+
+.body strong {
+  font-weight: 600;
+}

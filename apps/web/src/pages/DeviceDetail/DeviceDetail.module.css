@@ -1,0 +1,575 @@
+/* Detalhe da pulseira — grade e cards no padrão da página da pessoa (slide 7). */
+.page {
+  padding-bottom: 44px;
+}
+
+.titleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.titleBadge {
+  margin-top: 3px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 40.75px;
+}
+
+.headerButton {
+  font-size: 15px;
+  font-weight: 500;
+  padding: 0 20px 0 18px;
+  gap: 10px;
+}
+
+.headerMenu :global(button[aria-haspopup]) {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+}
+
+/* três cards de 340 px com 26 px entre eles, como "Oxigenação / Pulseira / Alertas recentes" */
+.row3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+  margin-top: 26.75px;
+  align-items: stretch;
+}
+
+.firstRowCard {
+  margin-top: 26.75px;
+}
+
+.smallCard {
+  display: flex;
+  flex-direction: column;
+  min-height: 293px;
+}
+
+.wideCard {
+  margin-top: 26px;
+  padding-bottom: 26px;
+}
+
+.smallHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 27px;
+  margin-top: -1.5px;
+}
+
+.cardTitle {
+  font: var(--ew-type-card-title);
+  letter-spacing: var(--ew-ls-card-title);
+  color: var(--ew-text);
+}
+
+.cardMeta {
+  font: var(--ew-type-meta);
+  letter-spacing: -0.006em;
+  color: var(--ew-text-2);
+  white-space: nowrap;
+}
+
+/* ---------- Agora ---------- */
+.batteryBlock {
+  margin-top: 19.5px;
+}
+
+.batteryLine {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14.25px;
+  line-height: 18px;
+}
+
+.batteryLabel {
+  font-weight: 400;
+  color: var(--ew-text);
+}
+
+.batteryLow {
+  font-weight: 600;
+  color: var(--ew-purple-text);
+}
+
+.batteryPct {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text);
+}
+
+.batteryBar {
+  display: block;
+  margin-top: 10px;
+}
+
+.batteryHint {
+  margin-top: 10px;
+  font-size: 13.75px;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+  color: var(--ew-text-2);
+}
+
+.kv {
+  margin-top: 13.5px;
+}
+
+/* ---------- Bateria em 24 h ---------- */
+.batteryChart {
+  position: relative;
+  margin-top: 18px;
+  margin-left: -6px;
+}
+
+.lowBand {
+  position: absolute;
+  background: var(--ew-purple-tint);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.lowBand span {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ew-purple-text);
+}
+
+/* ---------- Detecções em 30 dias ---------- */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 18px;
+  margin: 19px 0 0;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column-reverse;
+  /* em coluna invertida, flex-end = topo: valores alinhados mesmo com rótulos de 2 linhas */
+  justify-content: flex-end;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tileLabel {
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--ew-text-2);
+}
+
+.tileValue {
+  margin: 0;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text);
+}
+
+.latency {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--ew-border);
+}
+
+.latencyTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14.25px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ew-text);
+}
+
+.latencyText {
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 19px;
+  color: var(--ew-text-2);
+}
+
+.latencyText strong {
+  font-weight: 600;
+  color: var(--ew-text);
+}
+
+/* ---------- Atualização remota ---------- */
+.otaGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 40px;
+  margin-top: 22px;
+}
+
+.otaGridSingle {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.otaStatus {
+  min-width: 0;
+}
+
+.otaTitle {
+  margin-top: 22px;
+  font-size: 15.5px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ew-text);
+}
+
+.otaTitleAttention {
+  color: var(--ew-purple-text);
+}
+
+.otaDetail {
+  margin-top: 4px;
+  font-size: 14.5px;
+  line-height: 21px;
+  color: var(--ew-text-2);
+}
+
+.otaMeta {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text-3);
+}
+
+.otaCancel {
+  margin-top: 14px;
+}
+
+.otaForm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding-left: 40px;
+  border-left: 1px solid var(--ew-border);
+}
+
+.subTitle {
+  padding: 0;
+  font-size: 15.5px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ew-text);
+}
+
+.blocked {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ew-purple-tint);
+  font-size: 13.5px;
+  line-height: 19px;
+  color: var(--ew-purple-text);
+}
+
+.otaSubmit {
+  align-self: flex-start;
+}
+
+.history {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--ew-border);
+}
+
+.historyDetail {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ew-text);
+}
+
+.testNote {
+  color: var(--ew-purple-text);
+}
+
+.byNote {
+  color: var(--ew-text-3);
+}
+
+/* trilha de etapas (estilo da linha do tempo do slide 5) */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.stepLine {
+  position: absolute;
+  top: 9px;
+  right: calc(50% + 10px);
+  left: calc(-50% + 10px);
+  height: 2px;
+  background: var(--ew-border);
+}
+
+.stepLineOn {
+  background: var(--ew-ink);
+}
+
+.step_failed .stepLineOn {
+  background: var(--ew-ink);
+}
+
+.stepDot {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #ffffff;
+}
+
+.step_done .stepDot {
+  background: var(--ew-ink);
+}
+
+.step_current .stepDot {
+  background: var(--ew-surface);
+  box-shadow: inset 0 0 0 3px var(--ew-ink);
+}
+
+.step_todo .stepDot {
+  background: var(--ew-surface);
+  border: 2px dashed #b9c1c3;
+}
+
+.step_failed .stepDot {
+  background: var(--ew-purple);
+}
+
+.stepBang {
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.stepLabel {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ew-text-2);
+}
+
+.step_current .stepLabel,
+.step_done .stepLabel {
+  color: var(--ew-text);
+}
+
+.step_current .stepLabel {
+  font-weight: 600;
+}
+
+.step_failed .stepLabel {
+  font-weight: 600;
+  color: var(--ew-purple-text);
+}
+
+/* ---------- Calibração ---------- */
+.calibration {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  margin-top: 20px;
+}
+
+.configGroup {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.groupText {
+  margin-top: 2px;
+  font: var(--ew-type-secondary);
+  color: var(--ew-text-2);
+}
+
+.configFields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 20px;
+  margin-top: 14px;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ew-border);
+}
+
+.resultCell {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- Vínculo e acesso ---------- */
+.accessRows {
+  margin-top: 14px;
+}
+
+.accessRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  align-items: center;
+  gap: 32px;
+  padding: 18px 0;
+}
+
+.accessRow + .accessRow {
+  border-top: 1px solid var(--ew-border);
+}
+
+.accessText {
+  min-width: 0;
+}
+
+.accessTitle {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ew-text);
+}
+
+.accessHelp {
+  margin-top: 3px;
+  font: var(--ew-type-secondary);
+  color: var(--ew-text-2);
+}
+
+.accessControl {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+}
+
+.accessControl > :first-child:not(:only-child) {
+  flex: 1 1 auto;
+}
+
+.accessSwitch {
+  min-width: 150px;
+}
+
+.mono {
+  font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
+  font-feature-settings: normal;
+  color: var(--ew-text);
+}
+
+.accessError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin-top: 6px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--ew-orange-tint);
+}
+
+.inlineLink {
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--ew-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Telas menores ---------- */
+@media (max-width: 1199px) {
+  .row3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .configFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1023px) {
+  .actions {
+    margin-top: 0;
+  }
+  .row3 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .smallCard {
+    min-height: 0;
+  }
+  .wideCard {
+    margin-top: 16px;
+  }
+  .otaGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .otaForm {
+    padding-left: 0;
+    padding-top: 22px;
+    border-left: 0;
+    border-top: 1px solid var(--ew-border);
+  }
+  .accessRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .accessControl {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 599px) {
+  .configFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .steps {
+    gap: 2px;
+  }
+  .stepLabel {
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,51 @@
+.region {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  max-width: 380px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--ew-text);
+  color: #ffffff;
+  font-size: 14.5px;
+  line-height: 20px;
+  box-shadow: 0 12px 32px rgba(28, 35, 38, 0.24);
+  animation: in var(--ew-duration) var(--ew-ease);
+}
+
+.neutral {
+}
+
+.success {
+  background: var(--ew-green-text);
+}
+
+.error {
+  background: var(--ew-orange-dark);
+}
+
+@keyframes in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (max-width: 599px) {
+  .region {
+    left: 16px;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  .toast {
+    max-width: none;
+  }
+}

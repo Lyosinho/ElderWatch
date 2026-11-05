@@ -1,0 +1,9 @@
+{
+  "description": "Queda com a pulseira sem rede (UC01 5a, RF07, RF08): o alerta fica na fila e sai quando o Wi-Fi volta",
+  "steps": [
+    { "at": 10, "action": "offline" },
+    { "at": 20, "action": "fall", "impactG": 3.4 },
+    { "at": 180, "action": "online" },
+    { "at": 300, "action": "exit" }
+  ]
+}

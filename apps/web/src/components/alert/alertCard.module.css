@@ -1,0 +1,8 @@
+/* Títulos dos cards das telas de alerta (slides 5 e 6): um pouco menores e mais leves que os
+   da visão geral calma (medido: 19,25 px, peso 550, −0,01 em). */
+.card h2 {
+  font-size: 19.25px;
+  line-height: 24px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+}

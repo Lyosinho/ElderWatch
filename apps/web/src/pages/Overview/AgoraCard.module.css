@@ -1,0 +1,253 @@
+/* Card "Agora" — slide 4. Colunas em x = 352 / 625,5 / 873 / 1027,5 / 1241,5 (largura útil 1016). */
+.card {
+  padding-bottom: 24px;
+}
+
+.table {
+  margin-top: 16.75px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 273.5fr) minmax(0, 247.5fr) minmax(0, 154.5fr) minmax(0, 214fr)
+    minmax(0, 126.5fr);
+  align-items: start;
+}
+
+.head {
+  padding-bottom: 10.25px;
+  border-bottom: 1px solid var(--ew-border);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--ew-text-2);
+}
+
+.head > span {
+  white-space: nowrap;
+}
+
+.body {
+  position: relative;
+  height: 75.5px;
+}
+
+.body + .body {
+  height: 76.5px;
+  border-top: 1px solid var(--ew-border);
+}
+
+.body + .body > [role='cell'] {
+  margin-top: 0;
+}
+
+.person {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  padding-top: 18px;
+}
+
+.personText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-left: 14.25px;
+  margin-top: -1.5px;
+}
+
+.name {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ew-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* a linha inteira é clicável */
+.name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+}
+
+.name:focus-visible {
+  outline: none;
+}
+
+.name:focus-visible::after {
+  outline: 2px solid var(--ew-focus);
+  outline-offset: -2px;
+}
+
+.body:hover {
+  background: linear-gradient(90deg, transparent, #f8fafa 6%, #f8fafa 94%, transparent);
+}
+
+.sub {
+  margin-top: 3.25px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ew-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hr {
+  position: relative;
+  padding-top: 26.75px;
+  min-width: 0;
+}
+
+.value {
+  font-size: 17.25px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text);
+  white-space: nowrap;
+}
+
+.unit {
+  font-size: 13.75px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ew-text-2);
+}
+
+.missing {
+  color: var(--ew-text-3);
+  font-weight: 400;
+}
+
+.spark {
+  position: absolute;
+  left: 77.5px;
+  right: 12px;
+  top: 22px;
+  pointer-events: none;
+}
+
+.spo2 {
+  padding-top: 26.75px;
+}
+
+.battery {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 21.5px;
+}
+
+.batteryLine {
+  display: flex;
+  justify-content: space-between;
+  width: 194px;
+  max-width: calc(100% - 16px);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.batteryLabel {
+  margin-left: 0.5px;
+  letter-spacing: -0.012em;
+}
+
+.batteryLabel {
+  font-weight: 500;
+  color: var(--ew-text);
+}
+
+.batteryLow {
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ew-purple-text);
+}
+
+.batteryPct {
+  font-size: 14px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text);
+}
+
+.batteryBar {
+  display: block;
+  width: 194px;
+  max-width: calc(100% - 16px);
+  margin-top: 8px;
+}
+
+.signal {
+  padding-top: 27.25px;
+  font-size: 14.75px;
+  line-height: 20px;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text-2);
+  white-space: nowrap;
+}
+
+.signalOff {
+  color: var(--ew-purple-text);
+}
+
+/* ---------- Telas menores: cada pessoa vira um cartão ---------- */
+@media (max-width: 1199px) {
+  .head {
+    display: none;
+  }
+  .row.body,
+  .row.body + .body {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'person person'
+      'hr spo2'
+      'battery signal';
+    height: auto;
+    row-gap: 10px;
+    padding: 16px 0;
+  }
+  .table {
+    margin-top: 8px;
+  }
+  .person {
+    grid-area: person;
+    padding-top: 0;
+  }
+  .hr {
+    grid-area: hr;
+    padding-top: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .spark {
+    position: static;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .spo2 {
+    grid-area: spo2;
+    padding-top: 0;
+    align-self: center;
+  }
+  .battery {
+    grid-area: battery;
+    padding-top: 0;
+  }
+  .signal {
+    grid-area: signal;
+    padding-top: 0;
+    align-self: end;
+  }
+  .body:hover {
+    background: none;
+  }
+}

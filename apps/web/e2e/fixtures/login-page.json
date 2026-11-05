@@ -1,0 +1,11 @@
+{
+ "name": "login-page",
+ "time": "2026-09-27T19:05:00.000Z",
+ "path": "/entrar",
+ "viewport": {
+  "width": 1440,
+  "height": 900,
+  "dpr": 2
+ },
+ "routes": {}
+}

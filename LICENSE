@@ -1,0 +1,33 @@
+MIT License
+
+Copyright (c) 2026 Alex Barros, Lucas Pereira Silva e Rafael Mariano de Paula Dias
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+Componentes de terceiros incluídos neste repositório, com licenças próprias:
+
+* Fonte Inter 4.1 (SIL Open Font License 1.1): apps/web/public/fonts/LICENSE-Inter.txt,
+  apps/api/assets/fonts/Inter-LICENSE.txt, tools/pixel/fonts/Inter-LICENSE.txt.
+* esp_littlefs (MIT) e littlefs (BSD-3-Clause), copiados em firmware/components/esp_littlefs
+  (ver LICENSE e VENDORED.md na pasta).
+* Pacote de autoridades certificadoras raiz (firmware/certs/x509_crt_bundle.bin), gerado a
+  partir da lista de CAs da Mozilla distribuída pelo projeto curl (Mozilla Public License 2.0).
+* Os documentos em docs/referencias/ pertencem aos autores do projeto acadêmico e não fazem
+  parte do software licenciado acima.

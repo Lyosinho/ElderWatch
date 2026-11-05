@@ -1,0 +1,76 @@
+.reveal {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.warning {
+  font-size: 14.5px;
+  line-height: 21px;
+  color: var(--ew-text);
+}
+
+.warning strong {
+  font-weight: 600;
+}
+
+.tokenBox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 12px;
+  background: var(--ew-bg);
+}
+
+.token,
+.console {
+  font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+  font-feature-settings: normal;
+}
+
+.token {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--ew-text);
+  word-break: break-all;
+  user-select: all;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.stepsTitle {
+  font-size: 14.5px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.stepsText {
+  font: var(--ew-type-secondary);
+  color: var(--ew-text-2);
+}
+
+.console {
+  align-self: stretch;
+  margin: 2px 0 4px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--ew-sidebar);
+  color: var(--ew-on-dark);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.iconOnly {
+  width: 32px;
+  padding: 0;
+}

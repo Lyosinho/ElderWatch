@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+dist
+coverage
+firmware
+docs/referencias
+tools/pixel/reference
+apps/api/drizzle
+*.md

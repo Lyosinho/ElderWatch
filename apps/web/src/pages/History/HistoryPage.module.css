@@ -1,0 +1,59 @@
+/* Histórico de alertas — medidas do slide 8 (1440×900). */
+.page {
+  padding-bottom: 44px;
+}
+
+/* O resumo quebra em duas linhas na largura do slide. */
+.summary {
+  display: block;
+  max-width: 680px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 40.25px;
+}
+
+.pdf {
+  padding: 0 22px 0 23px;
+}
+
+/* borda de 1,5 px como no slide 8 (o botão padrão usa 1 px) */
+.actions .pdf {
+  box-shadow: inset 0 0 0 1.5px var(--ew-border);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 21.75px;
+}
+
+.gridCard {
+  margin-top: 22px;
+}
+
+.tableCard {
+  margin-top: 22px;
+}
+
+@media (max-width: 1023px) {
+  .actions {
+    padding-top: 0;
+    flex-wrap: wrap;
+  }
+  .summary {
+    max-width: none;
+  }
+  .filters {
+    margin-top: 16px;
+    gap: 8px;
+  }
+  .gridCard,
+  .tableCard {
+    margin-top: 16px;
+  }
+}

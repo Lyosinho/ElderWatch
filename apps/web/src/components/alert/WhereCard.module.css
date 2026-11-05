@@ -1,0 +1,123 @@
+/* "Onde ela está" e "Quem foi avisado" — slides 5 e 6. */
+.card {
+  min-width: 0;
+}
+
+.list {
+  margin-top: 16.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 34.75px minmax(0, 1fr);
+  align-items: start;
+}
+
+.icon {
+  display: inline-flex;
+  padding-top: 1px;
+  color: var(--ew-text-2);
+}
+
+.itemText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* entrelinha de 21 px quando quebra; a margem negativa mantém a linha única no mesmo lugar */
+.main {
+  margin: -0.5px 0;
+  font-size: 14.5px;
+  line-height: 21px;
+  color: var(--ew-text);
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.sub {
+  margin-top: 2.5px;
+  font-size: 13.25px;
+  line-height: 18px;
+  font-weight: 450;
+  letter-spacing: 0.005em;
+  color: var(--ew-text-2);
+}
+
+.divider {
+  margin: 16.5px 0 0;
+  border: 0;
+  border-top: 1px solid var(--ew-border);
+}
+
+.subhead {
+  margin-top: 14.5px;
+  font-size: 15.5px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--ew-text);
+}
+
+.notified {
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.notifiedRow {
+  display: grid;
+  grid-template-columns: 28.5px minmax(0, 1fr) auto;
+  align-items: center;
+  height: 28.5px;
+}
+
+.notifiedIcon {
+  margin-top: -1px;
+  display: inline-flex;
+  color: var(--ew-text-2);
+}
+
+.notifiedLabel {
+  margin-top: -1px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 375;
+  color: var(--ew-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notifiedStatus {
+  margin-top: -1px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ew-text-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+  padding-left: 12px;
+}
+
+.problem .notifiedStatus {
+  color: var(--ew-orange-text);
+}
+
+@media (max-width: 479px) {
+  .notifiedRow {
+    grid-template-columns: 29px minmax(0, 1fr);
+    height: auto;
+    padding: 4px 0;
+  }
+  .notifiedStatus {
+    grid-column: 2;
+    text-align: left;
+    padding-left: 0;
+  }
+}

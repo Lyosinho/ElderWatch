@@ -1,0 +1,59 @@
+/* Título com o topo das maiúsculas em y = 40 e subtítulo em y = 79,5 (1440×900). */
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  padding-top: 32.75px;
+}
+
+.leading {
+  flex: none;
+}
+
+.text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.title {
+  font-size: 31px;
+  line-height: 38px;
+  font-weight: 600;
+  letter-spacing: -0.0115em;
+  color: var(--ew-text);
+}
+
+.subtitle {
+  margin-top: 4px;
+  font-size: 15.25px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  color: var(--ew-text-2);
+}
+
+.aside {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 1023px) {
+  .header {
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    padding-top: 20px;
+  }
+  .title {
+    font-size: 26px;
+    line-height: 32px;
+  }
+  .subtitle {
+    font-size: 14.5px;
+    line-height: 21px;
+  }
+  .aside {
+    flex-wrap: wrap;
+  }
+}

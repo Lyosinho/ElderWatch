@@ -1,0 +1,12 @@
+{
+  "description": "Acontecimentos do dia 27/09 dos slides, comprimidos em poucos minutos (use com --devices de EW-0001..EW-0003)",
+  "steps": [
+    { "at": 10, "action": "wrist", "value": false, "device": "EW-0003" },
+    { "at": 70, "action": "wrist", "value": true, "device": "EW-0003" },
+    { "at": 90, "action": "sos", "device": "EW-0002" },
+    { "at": 95, "action": "cancel", "device": "EW-0002" },
+    { "at": 120, "action": "battery", "value": 18, "device": "EW-0003" },
+    { "at": 150, "action": "fall", "impactG": 3.8, "device": "EW-0001" },
+    { "at": 900, "action": "exit" }
+  ]
+}

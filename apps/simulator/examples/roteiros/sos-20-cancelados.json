@@ -1,0 +1,169 @@
+{
+ "description": "20 acionamentos consecutivos do SOS, todos cancelados na janela (só registros de cancelamento)",
+ "steps": [
+  {
+   "at": 10,
+   "action": "sos"
+  },
+  {
+   "at": 15,
+   "action": "cancel"
+  },
+  {
+   "at": 40,
+   "action": "sos"
+  },
+  {
+   "at": 45,
+   "action": "cancel"
+  },
+  {
+   "at": 70,
+   "action": "sos"
+  },
+  {
+   "at": 75,
+   "action": "cancel"
+  },
+  {
+   "at": 100,
+   "action": "sos"
+  },
+  {
+   "at": 105,
+   "action": "cancel"
+  },
+  {
+   "at": 130,
+   "action": "sos"
+  },
+  {
+   "at": 135,
+   "action": "cancel"
+  },
+  {
+   "at": 160,
+   "action": "sos"
+  },
+  {
+   "at": 165,
+   "action": "cancel"
+  },
+  {
+   "at": 190,
+   "action": "sos"
+  },
+  {
+   "at": 195,
+   "action": "cancel"
+  },
+  {
+   "at": 220,
+   "action": "sos"
+  },
+  {
+   "at": 225,
+   "action": "cancel"
+  },
+  {
+   "at": 250,
+   "action": "sos"
+  },
+  {
+   "at": 255,
+   "action": "cancel"
+  },
+  {
+   "at": 280,
+   "action": "sos"
+  },
+  {
+   "at": 285,
+   "action": "cancel"
+  },
+  {
+   "at": 310,
+   "action": "sos"
+  },
+  {
+   "at": 315,
+   "action": "cancel"
+  },
+  {
+   "at": 340,
+   "action": "sos"
+  },
+  {
+   "at": 345,
+   "action": "cancel"
+  },
+  {
+   "at": 370,
+   "action": "sos"
+  },
+  {
+   "at": 375,
+   "action": "cancel"
+  },
+  {
+   "at": 400,
+   "action": "sos"
+  },
+  {
+   "at": 405,
+   "action": "cancel"
+  },
+  {
+   "at": 430,
+   "action": "sos"
+  },
+  {
+   "at": 435,
+   "action": "cancel"
+  },
+  {
+   "at": 460,
+   "action": "sos"
+  },
+  {
+   "at": 465,
+   "action": "cancel"
+  },
+  {
+   "at": 490,
+   "action": "sos"
+  },
+  {
+   "at": 495,
+   "action": "cancel"
+  },
+  {
+   "at": 520,
+   "action": "sos"
+  },
+  {
+   "at": 525,
+   "action": "cancel"
+  },
+  {
+   "at": 550,
+   "action": "sos"
+  },
+  {
+   "at": 555,
+   "action": "cancel"
+  },
+  {
+   "at": 580,
+   "action": "sos"
+  },
+  {
+   "at": 585,
+   "action": "cancel"
+  },
+  {
+   "at": 610,
+   "action": "exit"
+  }
+ ]
+}

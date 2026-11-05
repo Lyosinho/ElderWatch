@@ -1,0 +1,147 @@
+/* Tabela no padrão do card "Agora" (slide 4): cabeçalho a 16,75 px do título do card. */
+.table {
+  margin-top: 16.75px;
+}
+
+.row {
+  display: grid;
+  align-items: center;
+  column-gap: 16px;
+}
+
+.head {
+  align-items: end;
+  padding-bottom: 10.25px;
+  border-bottom: 1px solid var(--ew-border);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--ew-text-2);
+}
+
+.head > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.body {
+  position: relative;
+}
+
+.comfortable .body {
+  min-height: 75.5px;
+}
+
+.compact .body {
+  min-height: 56px;
+}
+
+.body + .body {
+  border-top: 1px solid var(--ew-border);
+}
+
+.cell {
+  min-width: 0;
+  font-size: 14.5px;
+  line-height: 20px;
+  color: var(--ew-text);
+}
+
+.right {
+  text-align: right;
+  justify-self: end;
+}
+
+.primary {
+  min-width: 0;
+}
+
+.rowLink {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  border-radius: 6px;
+}
+
+/* a linha inteira é clicável */
+.rowLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+}
+
+.rowLink:focus-visible {
+  outline: none;
+}
+
+.rowLink:focus-visible::after {
+  outline: 2px solid var(--ew-focus);
+  outline-offset: -2px;
+}
+
+.interactive {
+  position: relative;
+  z-index: 1;
+}
+
+.clickable:hover {
+  background: linear-gradient(90deg, transparent, #f8fafa 6%, #f8fafa 94%, transparent);
+}
+
+.muted .cell {
+  color: var(--ew-text-3);
+}
+
+/* ---------- Celular e tablet: cada linha vira um cartão ---------- */
+/* Cada linha vira um cartão quando a tabela não cabe: abaixo de 1024 px (celular e tablet) ou
+   quando a largura da própria tabela fica menor que `listBelow` (notebooks de 1180–1366 px com
+   colunas apertadas). A classe `.list` é ligada pelo componente. */
+.list {
+  margin-top: 8px;
+}
+.list .head {
+  display: none;
+}
+.list .row.body {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-height: 0;
+  padding: 16px 0;
+}
+.list .cell[data-label] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: right;
+}
+.list .cell[data-label]::before {
+  content: attr(data-label);
+  flex: none;
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--ew-text-2);
+  text-align: left;
+}
+.list .cell[data-label][data-stack] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+}
+.list .right {
+  justify-self: auto;
+}
+.list .hideOnMobile {
+  display: none !important;
+}
+.list.clickable:hover,
+.list .clickable:hover {
+  background: none;
+}

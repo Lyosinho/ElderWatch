@@ -1,0 +1,1680 @@
+{
+ "name": "slide-08-history",
+ "reference": "05-historico.png",
+ "time": "2026-09-27T21:00:00.000Z",
+ "path": "/historico",
+ "viewport": {
+  "width": 1440,
+  "height": 900,
+  "dpr": 2
+ },
+ "routes": {
+  "GET /api/me": {
+   "user": {
+    "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+    "name": "Ana Souza",
+    "email": "ana@elderwatch.app",
+    "phone": "+5534999011122",
+    "role": "caregiver",
+    "initials": "AS"
+   },
+   "timezone": "America/Sao_Paulo",
+   "serverTime": "2026-09-27T21:00:00.000Z",
+   "pushPublicKey": null
+  },
+  "GET /api/people": {
+   "serverTime": "2026-09-27T21:00:00.000Z",
+   "people": [
+    {
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela",
+      "age": 78,
+      "livingSituation": "mora sozinha"
+     },
+     "state": "ok",
+     "attention": null,
+     "activeAlert": null,
+     "lastHr": {
+      "bpm": 74,
+      "at": "2026-09-27T17:25:00.000Z"
+     },
+     "lastSpo2": {
+      "pct": 97,
+      "at": "2026-09-27T17:25:00.000Z"
+     },
+     "device": {
+      "id": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+      "serial": "EW-0001",
+      "status": "active",
+      "testMode": false,
+      "batteryPct": 64,
+      "charging": false,
+      "onWrist": true,
+      "lastSeenAt": "2026-09-27T17:29:48.000Z",
+      "online": true,
+      "wifiSsid": "Souza_Casa",
+      "rssi": -58,
+      "fwVersion": "1.0.3",
+      "fwUpdatedAt": "2026-09-20T18:10:00.000Z"
+     }
+    },
+    {
+     "elder": {
+      "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+      "name": "José Carlos",
+      "shortName": "José",
+      "initials": "JC",
+      "pronoun": "ele",
+      "age": 82,
+      "livingSituation": "mora com a esposa"
+     },
+     "state": "ok",
+     "attention": null,
+     "activeAlert": null,
+     "lastHr": {
+      "bpm": 69,
+      "at": "2026-09-27T17:25:00.000Z"
+     },
+     "lastSpo2": {
+      "pct": 96,
+      "at": "2026-09-27T17:25:00.000Z"
+     },
+     "device": {
+      "id": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+      "serial": "EW-0002",
+      "status": "active",
+      "testMode": false,
+      "batteryPct": 82,
+      "charging": false,
+      "onWrist": true,
+      "lastSeenAt": "2026-09-27T17:29:51.000Z",
+      "online": true,
+      "wifiSsid": "Carlos_2G",
+      "rssi": -58,
+      "fwVersion": "1.0.3",
+      "fwUpdatedAt": "2026-09-20T18:10:00.000Z"
+     }
+    },
+    {
+     "elder": {
+      "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+      "name": "Helena Ferreira",
+      "shortName": "Helena",
+      "initials": "HF",
+      "pronoun": "ela",
+      "age": 74,
+      "livingSituation": "mora com o neto"
+     },
+     "state": "attention",
+     "attention": {
+      "kind": "battery_low",
+      "since": "2026-09-27T16:50:00.000Z",
+      "batteryPct": 14
+     },
+     "activeAlert": null,
+     "lastHr": {
+      "bpm": 71,
+      "at": "2026-09-27T17:25:00.000Z"
+     },
+     "lastSpo2": {
+      "pct": 98,
+      "at": "2026-09-27T17:25:00.000Z"
+     },
+     "device": {
+      "id": "d3c4d5e6-f7a8-4b92-ac3d-4e5f6a7b8c03",
+      "serial": "EW-0003",
+      "status": "active",
+      "testMode": false,
+      "batteryPct": 14,
+      "charging": false,
+      "onWrist": true,
+      "lastSeenAt": "2026-09-27T17:29:39.000Z",
+      "online": true,
+      "wifiSsid": "Ferreira_Net",
+      "rssi": -58,
+      "fwVersion": "1.0.3",
+      "fwUpdatedAt": "2026-09-20T18:10:00.000Z"
+     }
+    }
+   ]
+  },
+  "GET /api/alerts": {
+   "serverTime": "2026-09-27T21:00:00.000Z",
+   "period": "2026-09",
+   "range": {
+    "from": "2026-09-01T03:00:00.000Z",
+    "to": "2026-10-01T03:00:00.000Z"
+   },
+   "people": [
+    {
+     "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+     "name": "Maria Aparecida",
+     "shortName": "Maria",
+     "initials": "MA",
+     "pronoun": "ela"
+    },
+    {
+     "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+     "name": "José Carlos",
+     "shortName": "José",
+     "initials": "JC",
+     "pronoun": "ele"
+    },
+    {
+     "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+     "name": "Helena Ferreira",
+     "shortName": "Helena",
+     "initials": "HF",
+     "pronoun": "ela"
+    }
+   ],
+   "rows": [
+    {
+     "id": "a1e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e1",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "fall",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-27T17:32:05.000Z",
+     "sentAt": "2026-09-27T17:32:20.000Z",
+     "receivedAt": "2026-09-27T17:32:21.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": 3.8,
+     "firstSeen": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:32:40.000Z"
+     },
+     "ack": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:33:05.000Z"
+     },
+     "closed": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:51:00.000Z",
+      "outcome": "helped",
+      "note": "Escorregou na cozinha. Cheguei às 14:47 e ela está sem ferimentos."
+     },
+     "responseMs": 20000
+    },
+    {
+     "id": "a7e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e7",
+     "elder": {
+      "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+      "name": "José Carlos",
+      "shortName": "José",
+      "initials": "JC",
+      "pronoun": "ele"
+     },
+     "deviceId": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+     "trigger": "sos",
+     "status": "cancelled",
+     "testMode": false,
+     "triggeredAt": "2026-09-27T13:02:12.000Z",
+     "sentAt": null,
+     "receivedAt": "2026-09-27T13:02:17.000Z",
+     "cancelledAt": "2026-09-27T13:02:16.000Z",
+     "cancelAfterMs": 4000,
+     "impactG": null,
+     "firstSeen": null,
+     "ack": null,
+     "closed": null,
+     "responseMs": null
+    },
+    {
+     "id": "a3e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e3",
+     "elder": {
+      "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+      "name": "José Carlos",
+      "shortName": "José",
+      "initials": "JC",
+      "pronoun": "ele"
+     },
+     "deviceId": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+     "trigger": "sos",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-22T22:47:30.000Z",
+     "sentAt": "2026-09-22T22:47:45.000Z",
+     "receivedAt": "2026-09-22T22:47:46.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": null,
+     "firstSeen": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-22T22:48:26.000Z"
+     },
+     "ack": null,
+     "closed": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-22T22:52:10.000Z",
+      "outcome": "false_alarm",
+      "note": "Apertou sem querer enquanto lavava a louça."
+     },
+     "responseMs": 41000
+    },
+    {
+     "id": "a4e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e4",
+     "elder": {
+      "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+      "name": "Helena Ferreira",
+      "shortName": "Helena",
+      "initials": "HF",
+      "pronoun": "ela"
+     },
+     "deviceId": "d3c4d5e6-f7a8-4b92-ac3d-4e5f6a7b8c03",
+     "trigger": "fall",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-15T10:58:10.000Z",
+     "sentAt": "2026-09-15T10:58:25.000Z",
+     "receivedAt": "2026-09-15T10:58:26.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": 3.1,
+     "firstSeen": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-15T10:59:00.000Z"
+     },
+     "ack": null,
+     "closed": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-15T11:12:00.000Z",
+      "outcome": "ok",
+      "note": "Sentou no chão do banheiro para não cair. Sem ferimentos."
+     },
+     "responseMs": 35000
+    },
+    {
+     "id": "a5e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e5",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "fall",
+     "status": "cancelled",
+     "testMode": false,
+     "triggeredAt": "2026-09-11T19:20:40.000Z",
+     "sentAt": null,
+     "receivedAt": "2026-09-11T19:20:50.000Z",
+     "cancelledAt": "2026-09-11T19:20:49.000Z",
+     "cancelAfterMs": 9000,
+     "impactG": 2.7,
+     "firstSeen": null,
+     "ack": null,
+     "closed": null,
+     "responseMs": null
+    },
+    {
+     "id": "a6e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e6",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "sos",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-06T05:40:15.000Z",
+     "sentAt": "2026-09-06T05:40:30.000Z",
+     "receivedAt": "2026-09-06T05:40:31.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": null,
+     "firstSeen": {
+      "by": {
+       "id": "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22",
+       "name": "Pedro Souza",
+       "initials": "PS"
+      },
+      "at": "2026-09-06T05:42:04.000Z"
+     },
+     "ack": null,
+     "closed": {
+      "by": {
+       "id": "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22",
+       "name": "Pedro Souza",
+       "initials": "PS"
+      },
+      "at": "2026-09-06T06:05:00.000Z",
+      "outcome": "helped",
+      "note": "Sentiu tontura ao levantar à noite. Pedro foi até lá."
+     },
+     "responseMs": 94000
+    },
+    {
+     "id": "a8e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e8",
+     "elder": {
+      "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+      "name": "José Carlos",
+      "shortName": "José",
+      "initials": "JC",
+      "pronoun": "ele"
+     },
+     "deviceId": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+     "trigger": "fall",
+     "status": "cancelled",
+     "testMode": false,
+     "triggeredAt": "2026-09-03T14:05:50.000Z",
+     "sentAt": null,
+     "receivedAt": "2026-09-03T14:05:57.000Z",
+     "cancelledAt": "2026-09-03T14:05:56.000Z",
+     "cancelAfterMs": 6000,
+     "impactG": 2.6,
+     "firstSeen": null,
+     "ack": null,
+     "closed": null,
+     "responseMs": null
+    }
+   ],
+   "summary": {
+    "total": 7,
+    "cancelled": 3,
+    "responded": 4,
+    "medianResponseMs": 38000
+   }
+  },
+  "GET /api/alerts/active": [],
+  "GET /api/alerts?period=2026-09": {
+   "serverTime": "2026-09-27T21:00:00.000Z",
+   "period": "2026-09",
+   "range": {
+    "from": "2026-09-01T03:00:00.000Z",
+    "to": "2026-10-01T03:00:00.000Z"
+   },
+   "people": [
+    {
+     "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+     "name": "Maria Aparecida",
+     "shortName": "Maria",
+     "initials": "MA",
+     "pronoun": "ela"
+    },
+    {
+     "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+     "name": "José Carlos",
+     "shortName": "José",
+     "initials": "JC",
+     "pronoun": "ele"
+    },
+    {
+     "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+     "name": "Helena Ferreira",
+     "shortName": "Helena",
+     "initials": "HF",
+     "pronoun": "ela"
+    }
+   ],
+   "rows": [
+    {
+     "id": "a1e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e1",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "fall",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-27T17:32:05.000Z",
+     "sentAt": "2026-09-27T17:32:20.000Z",
+     "receivedAt": "2026-09-27T17:32:21.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": 3.8,
+     "firstSeen": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:32:40.000Z"
+     },
+     "ack": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:33:05.000Z"
+     },
+     "closed": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:51:00.000Z",
+      "outcome": "helped",
+      "note": "Escorregou na cozinha. Cheguei às 14:47 e ela está sem ferimentos."
+     },
+     "responseMs": 20000
+    },
+    {
+     "id": "a7e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e7",
+     "elder": {
+      "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+      "name": "José Carlos",
+      "shortName": "José",
+      "initials": "JC",
+      "pronoun": "ele"
+     },
+     "deviceId": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+     "trigger": "sos",
+     "status": "cancelled",
+     "testMode": false,
+     "triggeredAt": "2026-09-27T13:02:12.000Z",
+     "sentAt": null,
+     "receivedAt": "2026-09-27T13:02:17.000Z",
+     "cancelledAt": "2026-09-27T13:02:16.000Z",
+     "cancelAfterMs": 4000,
+     "impactG": null,
+     "firstSeen": null,
+     "ack": null,
+     "closed": null,
+     "responseMs": null
+    },
+    {
+     "id": "a3e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e3",
+     "elder": {
+      "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+      "name": "José Carlos",
+      "shortName": "José",
+      "initials": "JC",
+      "pronoun": "ele"
+     },
+     "deviceId": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+     "trigger": "sos",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-22T22:47:30.000Z",
+     "sentAt": "2026-09-22T22:47:45.000Z",
+     "receivedAt": "2026-09-22T22:47:46.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": null,
+     "firstSeen": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-22T22:48:26.000Z"
+     },
+     "ack": null,
+     "closed": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-22T22:52:10.000Z",
+      "outcome": "false_alarm",
+      "note": "Apertou sem querer enquanto lavava a louça."
+     },
+     "responseMs": 41000
+    },
+    {
+     "id": "a4e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e4",
+     "elder": {
+      "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+      "name": "Helena Ferreira",
+      "shortName": "Helena",
+      "initials": "HF",
+      "pronoun": "ela"
+     },
+     "deviceId": "d3c4d5e6-f7a8-4b92-ac3d-4e5f6a7b8c03",
+     "trigger": "fall",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-15T10:58:10.000Z",
+     "sentAt": "2026-09-15T10:58:25.000Z",
+     "receivedAt": "2026-09-15T10:58:26.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": 3.1,
+     "firstSeen": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-15T10:59:00.000Z"
+     },
+     "ack": null,
+     "closed": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-15T11:12:00.000Z",
+      "outcome": "ok",
+      "note": "Sentou no chão do banheiro para não cair. Sem ferimentos."
+     },
+     "responseMs": 35000
+    },
+    {
+     "id": "a5e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e5",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "fall",
+     "status": "cancelled",
+     "testMode": false,
+     "triggeredAt": "2026-09-11T19:20:40.000Z",
+     "sentAt": null,
+     "receivedAt": "2026-09-11T19:20:50.000Z",
+     "cancelledAt": "2026-09-11T19:20:49.000Z",
+     "cancelAfterMs": 9000,
+     "impactG": 2.7,
+     "firstSeen": null,
+     "ack": null,
+     "closed": null,
+     "responseMs": null
+    },
+    {
+     "id": "a6e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e6",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "sos",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-06T05:40:15.000Z",
+     "sentAt": "2026-09-06T05:40:30.000Z",
+     "receivedAt": "2026-09-06T05:40:31.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": null,
+     "firstSeen": {
+      "by": {
+       "id": "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22",
+       "name": "Pedro Souza",
+       "initials": "PS"
+      },
+      "at": "2026-09-06T05:42:04.000Z"
+     },
+     "ack": null,
+     "closed": {
+      "by": {
+       "id": "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22",
+       "name": "Pedro Souza",
+       "initials": "PS"
+      },
+      "at": "2026-09-06T06:05:00.000Z",
+      "outcome": "helped",
+      "note": "Sentiu tontura ao levantar à noite. Pedro foi até lá."
+     },
+     "responseMs": 94000
+    },
+    {
+     "id": "a8e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e8",
+     "elder": {
+      "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+      "name": "José Carlos",
+      "shortName": "José",
+      "initials": "JC",
+      "pronoun": "ele"
+     },
+     "deviceId": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+     "trigger": "fall",
+     "status": "cancelled",
+     "testMode": false,
+     "triggeredAt": "2026-09-03T14:05:50.000Z",
+     "sentAt": null,
+     "receivedAt": "2026-09-03T14:05:57.000Z",
+     "cancelledAt": "2026-09-03T14:05:56.000Z",
+     "cancelAfterMs": 6000,
+     "impactG": 2.6,
+     "firstSeen": null,
+     "ack": null,
+     "closed": null,
+     "responseMs": null
+    }
+   ],
+   "summary": {
+    "total": 7,
+    "cancelled": 3,
+    "responded": 4,
+    "medianResponseMs": 38000
+   }
+  },
+  "GET /api/alerts?period=2026-09&elderId=1f0e2d3c-4b5a-4968-8776-655443322111": {
+   "serverTime": "2026-09-27T21:00:00.000Z",
+   "period": "2026-09",
+   "range": {
+    "from": "2026-09-01T03:00:00.000Z",
+    "to": "2026-10-01T03:00:00.000Z"
+   },
+   "people": [
+    {
+     "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+     "name": "Maria Aparecida",
+     "shortName": "Maria",
+     "initials": "MA",
+     "pronoun": "ela"
+    },
+    {
+     "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+     "name": "José Carlos",
+     "shortName": "José",
+     "initials": "JC",
+     "pronoun": "ele"
+    },
+    {
+     "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+     "name": "Helena Ferreira",
+     "shortName": "Helena",
+     "initials": "HF",
+     "pronoun": "ela"
+    }
+   ],
+   "rows": [
+    {
+     "id": "a1e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e1",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "fall",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-27T17:32:05.000Z",
+     "sentAt": "2026-09-27T17:32:20.000Z",
+     "receivedAt": "2026-09-27T17:32:21.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": 3.8,
+     "firstSeen": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:32:40.000Z"
+     },
+     "ack": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:33:05.000Z"
+     },
+     "closed": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:51:00.000Z",
+      "outcome": "helped",
+      "note": "Escorregou na cozinha. Cheguei às 14:47 e ela está sem ferimentos."
+     },
+     "responseMs": 20000
+    },
+    {
+     "id": "a5e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e5",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "fall",
+     "status": "cancelled",
+     "testMode": false,
+     "triggeredAt": "2026-09-11T19:20:40.000Z",
+     "sentAt": null,
+     "receivedAt": "2026-09-11T19:20:50.000Z",
+     "cancelledAt": "2026-09-11T19:20:49.000Z",
+     "cancelAfterMs": 9000,
+     "impactG": 2.7,
+     "firstSeen": null,
+     "ack": null,
+     "closed": null,
+     "responseMs": null
+    },
+    {
+     "id": "a6e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e6",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "sos",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-06T05:40:15.000Z",
+     "sentAt": "2026-09-06T05:40:30.000Z",
+     "receivedAt": "2026-09-06T05:40:31.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": null,
+     "firstSeen": {
+      "by": {
+       "id": "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22",
+       "name": "Pedro Souza",
+       "initials": "PS"
+      },
+      "at": "2026-09-06T05:42:04.000Z"
+     },
+     "ack": null,
+     "closed": {
+      "by": {
+       "id": "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22",
+       "name": "Pedro Souza",
+       "initials": "PS"
+      },
+      "at": "2026-09-06T06:05:00.000Z",
+      "outcome": "helped",
+      "note": "Sentiu tontura ao levantar à noite. Pedro foi até lá."
+     },
+     "responseMs": 94000
+    }
+   ],
+   "summary": {
+    "total": 3,
+    "cancelled": 1,
+    "responded": 2,
+    "medianResponseMs": 57000
+   }
+  },
+  "GET /api/alerts?elderId=1f0e2d3c-4b5a-4968-8776-655443322111": {
+   "serverTime": "2026-09-27T21:00:00.000Z",
+   "period": "2026-09",
+   "range": {
+    "from": "2026-09-01T03:00:00.000Z",
+    "to": "2026-10-01T03:00:00.000Z"
+   },
+   "people": [
+    {
+     "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+     "name": "Maria Aparecida",
+     "shortName": "Maria",
+     "initials": "MA",
+     "pronoun": "ela"
+    },
+    {
+     "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+     "name": "José Carlos",
+     "shortName": "José",
+     "initials": "JC",
+     "pronoun": "ele"
+    },
+    {
+     "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+     "name": "Helena Ferreira",
+     "shortName": "Helena",
+     "initials": "HF",
+     "pronoun": "ela"
+    }
+   ],
+   "rows": [
+    {
+     "id": "a1e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e1",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "fall",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-27T17:32:05.000Z",
+     "sentAt": "2026-09-27T17:32:20.000Z",
+     "receivedAt": "2026-09-27T17:32:21.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": 3.8,
+     "firstSeen": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:32:40.000Z"
+     },
+     "ack": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:33:05.000Z"
+     },
+     "closed": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:51:00.000Z",
+      "outcome": "helped",
+      "note": "Escorregou na cozinha. Cheguei às 14:47 e ela está sem ferimentos."
+     },
+     "responseMs": 20000
+    },
+    {
+     "id": "a5e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e5",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "fall",
+     "status": "cancelled",
+     "testMode": false,
+     "triggeredAt": "2026-09-11T19:20:40.000Z",
+     "sentAt": null,
+     "receivedAt": "2026-09-11T19:20:50.000Z",
+     "cancelledAt": "2026-09-11T19:20:49.000Z",
+     "cancelAfterMs": 9000,
+     "impactG": 2.7,
+     "firstSeen": null,
+     "ack": null,
+     "closed": null,
+     "responseMs": null
+    },
+    {
+     "id": "a6e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e6",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "sos",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-06T05:40:15.000Z",
+     "sentAt": "2026-09-06T05:40:30.000Z",
+     "receivedAt": "2026-09-06T05:40:31.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": null,
+     "firstSeen": {
+      "by": {
+       "id": "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22",
+       "name": "Pedro Souza",
+       "initials": "PS"
+      },
+      "at": "2026-09-06T05:42:04.000Z"
+     },
+     "ack": null,
+     "closed": {
+      "by": {
+       "id": "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22",
+       "name": "Pedro Souza",
+       "initials": "PS"
+      },
+      "at": "2026-09-06T06:05:00.000Z",
+      "outcome": "helped",
+      "note": "Sentiu tontura ao levantar à noite. Pedro foi até lá."
+     },
+     "responseMs": 94000
+    }
+   ],
+   "summary": {
+    "total": 3,
+    "cancelled": 1,
+    "responded": 2,
+    "medianResponseMs": 57000
+   }
+  },
+  "GET /api/alerts?period=2026-09&trigger=fall": {
+   "serverTime": "2026-09-27T21:00:00.000Z",
+   "period": "2026-09",
+   "range": {
+    "from": "2026-09-01T03:00:00.000Z",
+    "to": "2026-10-01T03:00:00.000Z"
+   },
+   "people": [
+    {
+     "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+     "name": "Maria Aparecida",
+     "shortName": "Maria",
+     "initials": "MA",
+     "pronoun": "ela"
+    },
+    {
+     "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+     "name": "José Carlos",
+     "shortName": "José",
+     "initials": "JC",
+     "pronoun": "ele"
+    },
+    {
+     "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+     "name": "Helena Ferreira",
+     "shortName": "Helena",
+     "initials": "HF",
+     "pronoun": "ela"
+    }
+   ],
+   "rows": [
+    {
+     "id": "a1e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e1",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "fall",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-27T17:32:05.000Z",
+     "sentAt": "2026-09-27T17:32:20.000Z",
+     "receivedAt": "2026-09-27T17:32:21.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": 3.8,
+     "firstSeen": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:32:40.000Z"
+     },
+     "ack": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:33:05.000Z"
+     },
+     "closed": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:51:00.000Z",
+      "outcome": "helped",
+      "note": "Escorregou na cozinha. Cheguei às 14:47 e ela está sem ferimentos."
+     },
+     "responseMs": 20000
+    },
+    {
+     "id": "a4e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e4",
+     "elder": {
+      "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+      "name": "Helena Ferreira",
+      "shortName": "Helena",
+      "initials": "HF",
+      "pronoun": "ela"
+     },
+     "deviceId": "d3c4d5e6-f7a8-4b92-ac3d-4e5f6a7b8c03",
+     "trigger": "fall",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-15T10:58:10.000Z",
+     "sentAt": "2026-09-15T10:58:25.000Z",
+     "receivedAt": "2026-09-15T10:58:26.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": 3.1,
+     "firstSeen": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-15T10:59:00.000Z"
+     },
+     "ack": null,
+     "closed": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-15T11:12:00.000Z",
+      "outcome": "ok",
+      "note": "Sentou no chão do banheiro para não cair. Sem ferimentos."
+     },
+     "responseMs": 35000
+    },
+    {
+     "id": "a5e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e5",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "fall",
+     "status": "cancelled",
+     "testMode": false,
+     "triggeredAt": "2026-09-11T19:20:40.000Z",
+     "sentAt": null,
+     "receivedAt": "2026-09-11T19:20:50.000Z",
+     "cancelledAt": "2026-09-11T19:20:49.000Z",
+     "cancelAfterMs": 9000,
+     "impactG": 2.7,
+     "firstSeen": null,
+     "ack": null,
+     "closed": null,
+     "responseMs": null
+    },
+    {
+     "id": "a8e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e8",
+     "elder": {
+      "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+      "name": "José Carlos",
+      "shortName": "José",
+      "initials": "JC",
+      "pronoun": "ele"
+     },
+     "deviceId": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+     "trigger": "fall",
+     "status": "cancelled",
+     "testMode": false,
+     "triggeredAt": "2026-09-03T14:05:50.000Z",
+     "sentAt": null,
+     "receivedAt": "2026-09-03T14:05:57.000Z",
+     "cancelledAt": "2026-09-03T14:05:56.000Z",
+     "cancelAfterMs": 6000,
+     "impactG": 2.6,
+     "firstSeen": null,
+     "ack": null,
+     "closed": null,
+     "responseMs": null
+    }
+   ],
+   "summary": {
+    "total": 4,
+    "cancelled": 2,
+    "responded": 2,
+    "medianResponseMs": 27500
+   }
+  },
+  "GET /api/alerts?period=last7": {
+   "serverTime": "2026-09-27T21:00:00.000Z",
+   "period": "last7",
+   "range": {
+    "from": "2026-09-20T21:00:00.000Z",
+    "to": "2026-09-27T21:00:00.000Z"
+   },
+   "people": [
+    {
+     "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+     "name": "Maria Aparecida",
+     "shortName": "Maria",
+     "initials": "MA",
+     "pronoun": "ela"
+    },
+    {
+     "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+     "name": "José Carlos",
+     "shortName": "José",
+     "initials": "JC",
+     "pronoun": "ele"
+    },
+    {
+     "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+     "name": "Helena Ferreira",
+     "shortName": "Helena",
+     "initials": "HF",
+     "pronoun": "ela"
+    }
+   ],
+   "rows": [
+    {
+     "id": "a1e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e1",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "fall",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-27T17:32:05.000Z",
+     "sentAt": "2026-09-27T17:32:20.000Z",
+     "receivedAt": "2026-09-27T17:32:21.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": 3.8,
+     "firstSeen": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:32:40.000Z"
+     },
+     "ack": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:33:05.000Z"
+     },
+     "closed": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:51:00.000Z",
+      "outcome": "helped",
+      "note": "Escorregou na cozinha. Cheguei às 14:47 e ela está sem ferimentos."
+     },
+     "responseMs": 20000
+    },
+    {
+     "id": "a7e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e7",
+     "elder": {
+      "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+      "name": "José Carlos",
+      "shortName": "José",
+      "initials": "JC",
+      "pronoun": "ele"
+     },
+     "deviceId": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+     "trigger": "sos",
+     "status": "cancelled",
+     "testMode": false,
+     "triggeredAt": "2026-09-27T13:02:12.000Z",
+     "sentAt": null,
+     "receivedAt": "2026-09-27T13:02:17.000Z",
+     "cancelledAt": "2026-09-27T13:02:16.000Z",
+     "cancelAfterMs": 4000,
+     "impactG": null,
+     "firstSeen": null,
+     "ack": null,
+     "closed": null,
+     "responseMs": null
+    },
+    {
+     "id": "a3e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e3",
+     "elder": {
+      "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+      "name": "José Carlos",
+      "shortName": "José",
+      "initials": "JC",
+      "pronoun": "ele"
+     },
+     "deviceId": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+     "trigger": "sos",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-22T22:47:30.000Z",
+     "sentAt": "2026-09-22T22:47:45.000Z",
+     "receivedAt": "2026-09-22T22:47:46.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": null,
+     "firstSeen": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-22T22:48:26.000Z"
+     },
+     "ack": null,
+     "closed": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-22T22:52:10.000Z",
+      "outcome": "false_alarm",
+      "note": "Apertou sem querer enquanto lavava a louça."
+     },
+     "responseMs": 41000
+    }
+   ],
+   "summary": {
+    "total": 3,
+    "cancelled": 1,
+    "responded": 2,
+    "medianResponseMs": 30500
+   }
+  },
+  "GET /api/alerts?period=2026-08": {
+   "serverTime": "2026-09-27T21:00:00.000Z",
+   "period": "2026-08",
+   "range": {
+    "from": "2026-08-01T03:00:00.000Z",
+    "to": "2026-09-01T03:00:00.000Z"
+   },
+   "people": [
+    {
+     "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+     "name": "Maria Aparecida",
+     "shortName": "Maria",
+     "initials": "MA",
+     "pronoun": "ela"
+    },
+    {
+     "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+     "name": "José Carlos",
+     "shortName": "José",
+     "initials": "JC",
+     "pronoun": "ele"
+    },
+    {
+     "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+     "name": "Helena Ferreira",
+     "shortName": "Helena",
+     "initials": "HF",
+     "pronoun": "ela"
+    }
+   ],
+   "rows": [],
+   "summary": {
+    "total": 0,
+    "cancelled": 0,
+    "responded": 0,
+    "medianResponseMs": null
+   }
+  },
+  "GET /api/alerts?trigger=sos": {
+   "serverTime": "2026-09-27T21:00:00.000Z",
+   "period": "2026-09",
+   "range": {
+    "from": "2026-09-01T03:00:00.000Z",
+    "to": "2026-10-01T03:00:00.000Z"
+   },
+   "people": [
+    {
+     "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+     "name": "Maria Aparecida",
+     "shortName": "Maria",
+     "initials": "MA",
+     "pronoun": "ela"
+    },
+    {
+     "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+     "name": "José Carlos",
+     "shortName": "José",
+     "initials": "JC",
+     "pronoun": "ele"
+    },
+    {
+     "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+     "name": "Helena Ferreira",
+     "shortName": "Helena",
+     "initials": "HF",
+     "pronoun": "ela"
+    }
+   ],
+   "rows": [
+    {
+     "id": "a7e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e7",
+     "elder": {
+      "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+      "name": "José Carlos",
+      "shortName": "José",
+      "initials": "JC",
+      "pronoun": "ele"
+     },
+     "deviceId": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+     "trigger": "sos",
+     "status": "cancelled",
+     "testMode": false,
+     "triggeredAt": "2026-09-27T13:02:12.000Z",
+     "sentAt": null,
+     "receivedAt": "2026-09-27T13:02:17.000Z",
+     "cancelledAt": "2026-09-27T13:02:16.000Z",
+     "cancelAfterMs": 4000,
+     "impactG": null,
+     "firstSeen": null,
+     "ack": null,
+     "closed": null,
+     "responseMs": null
+    },
+    {
+     "id": "a3e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e3",
+     "elder": {
+      "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+      "name": "José Carlos",
+      "shortName": "José",
+      "initials": "JC",
+      "pronoun": "ele"
+     },
+     "deviceId": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+     "trigger": "sos",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-22T22:47:30.000Z",
+     "sentAt": "2026-09-22T22:47:45.000Z",
+     "receivedAt": "2026-09-22T22:47:46.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": null,
+     "firstSeen": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-22T22:48:26.000Z"
+     },
+     "ack": null,
+     "closed": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-22T22:52:10.000Z",
+      "outcome": "false_alarm",
+      "note": "Apertou sem querer enquanto lavava a louça."
+     },
+     "responseMs": 41000
+    },
+    {
+     "id": "a6e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e6",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "sos",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-06T05:40:15.000Z",
+     "sentAt": "2026-09-06T05:40:30.000Z",
+     "receivedAt": "2026-09-06T05:40:31.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": null,
+     "firstSeen": {
+      "by": {
+       "id": "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22",
+       "name": "Pedro Souza",
+       "initials": "PS"
+      },
+      "at": "2026-09-06T05:42:04.000Z"
+     },
+     "ack": null,
+     "closed": {
+      "by": {
+       "id": "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22",
+       "name": "Pedro Souza",
+       "initials": "PS"
+      },
+      "at": "2026-09-06T06:05:00.000Z",
+      "outcome": "helped",
+      "note": "Sentiu tontura ao levantar à noite. Pedro foi até lá."
+     },
+     "responseMs": 94000
+    }
+   ],
+   "summary": {
+    "total": 3,
+    "cancelled": 1,
+    "responded": 2,
+    "medianResponseMs": 67500
+   }
+  },
+  "GET /api/alerts?period=last7&elderId=1f0e2d3c-4b5a-4968-8776-655443322111": {
+   "serverTime": "2026-09-27T21:00:00.000Z",
+   "period": "last7",
+   "range": {
+    "from": "2026-09-20T21:00:00.000Z",
+    "to": "2026-09-27T21:00:00.000Z"
+   },
+   "people": [
+    {
+     "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+     "name": "Maria Aparecida",
+     "shortName": "Maria",
+     "initials": "MA",
+     "pronoun": "ela"
+    },
+    {
+     "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+     "name": "José Carlos",
+     "shortName": "José",
+     "initials": "JC",
+     "pronoun": "ele"
+    },
+    {
+     "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+     "name": "Helena Ferreira",
+     "shortName": "Helena",
+     "initials": "HF",
+     "pronoun": "ela"
+    }
+   ],
+   "rows": [
+    {
+     "id": "a1e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e1",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "fall",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-27T17:32:05.000Z",
+     "sentAt": "2026-09-27T17:32:20.000Z",
+     "receivedAt": "2026-09-27T17:32:21.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": 3.8,
+     "firstSeen": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:32:40.000Z"
+     },
+     "ack": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:33:05.000Z"
+     },
+     "closed": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:51:00.000Z",
+      "outcome": "helped",
+      "note": "Escorregou na cozinha. Cheguei às 14:47 e ela está sem ferimentos."
+     },
+     "responseMs": 20000
+    }
+   ],
+   "summary": {
+    "total": 1,
+    "cancelled": 0,
+    "responded": 1,
+    "medianResponseMs": 20000
+   }
+  },
+  "GET /api/alerts?period=last7&elderId=1f0e2d3c-4b5a-4968-8776-655443322111&trigger=fall": {
+   "serverTime": "2026-09-27T21:00:00.000Z",
+   "period": "last7",
+   "range": {
+    "from": "2026-09-20T21:00:00.000Z",
+    "to": "2026-09-27T21:00:00.000Z"
+   },
+   "people": [
+    {
+     "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+     "name": "Maria Aparecida",
+     "shortName": "Maria",
+     "initials": "MA",
+     "pronoun": "ela"
+    },
+    {
+     "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+     "name": "José Carlos",
+     "shortName": "José",
+     "initials": "JC",
+     "pronoun": "ele"
+    },
+    {
+     "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+     "name": "Helena Ferreira",
+     "shortName": "Helena",
+     "initials": "HF",
+     "pronoun": "ela"
+    }
+   ],
+   "rows": [
+    {
+     "id": "a1e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e1",
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela"
+     },
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "trigger": "fall",
+     "status": "closed",
+     "testMode": false,
+     "triggeredAt": "2026-09-27T17:32:05.000Z",
+     "sentAt": "2026-09-27T17:32:20.000Z",
+     "receivedAt": "2026-09-27T17:32:21.000Z",
+     "cancelledAt": null,
+     "cancelAfterMs": null,
+     "impactG": 3.8,
+     "firstSeen": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:32:40.000Z"
+     },
+     "ack": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:33:05.000Z"
+     },
+     "closed": {
+      "by": {
+       "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+       "name": "Ana Souza",
+       "initials": "AS"
+      },
+      "at": "2026-09-27T17:51:00.000Z",
+      "outcome": "helped",
+      "note": "Escorregou na cozinha. Cheguei às 14:47 e ela está sem ferimentos."
+     },
+     "responseMs": 20000
+    }
+   ],
+   "summary": {
+    "total": 1,
+    "cancelled": 0,
+    "responded": 1,
+    "medianResponseMs": 20000
+   }
+  }
+ }
+}

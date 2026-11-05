@@ -1,0 +1,60 @@
+.ring {
+  position: relative;
+  flex: none;
+  color: #ffffff;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+}
+
+.label,
+.value {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* "há" em branco translúcido, "0:42" grande com algarismos tabulares */
+.label {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+/* Visão geral (slide 5): caixa 138 px, "há" 13,5 px e "0:42" 40 px */
+.desktop .label {
+  top: 39.6px;
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.desktop .value {
+  top: 56.05px;
+  font-size: 39.75px;
+  line-height: 48px;
+}
+
+/* Celular (slide 9): caixa 126 px */
+.mobile .label {
+  top: 33.7px;
+  font-size: 14.25px;
+  line-height: 18px;
+  letter-spacing: -0.02em;
+}
+
+.mobile .value {
+  top: 50.75px;
+  font-size: 38.5px;
+  line-height: 46px;
+  letter-spacing: -0.02em;
+}

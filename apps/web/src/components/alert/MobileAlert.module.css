@@ -1,0 +1,97 @@
+/* Socorro no celular — slide 9 (390 × 844). */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100%;
+  overflow-y: auto;
+  padding: max(88px, calc(env(safe-area-inset-top, 0px) + 34px)) 26px max(29.75px, calc(env(safe-area-inset-bottom, 0px) + 10px));
+  background: var(--ew-orange);
+  color: #ffffff;
+  text-align: center;
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title {
+  margin-top: 26.7px;
+  font-size: 32.75px;
+  line-height: 35.3px;
+  font-weight: 600;
+  letter-spacing: -0.0225em;
+  max-width: 330px;
+}
+
+.text {
+  margin-top: 10.85px;
+  font-size: 17.25px;
+  line-height: 24.7px;
+  letter-spacing: 0.005em;
+  color: #ffede5;
+  max-width: 310px;
+}
+
+.info {
+  align-self: stretch;
+  margin-top: 21.5px;
+  padding: 13px 18px 13px 16.75px;
+  border-radius: 16px;
+  background: #c45428;
+  display: flex;
+  flex-direction: column;
+  gap: 10.5px;
+  text-align: left;
+}
+
+.infoRow {
+  display: flex;
+  align-items: center;
+  gap: 10.5px;
+  font-size: 15.75px;
+  line-height: 19px;
+  font-weight: 475;
+  letter-spacing: 0.01em;
+}
+
+/* texto meio pixel abaixo do centro do ícone */
+.infoRow > span {
+  position: relative;
+  top: 0.5px;
+}
+
+.infoRow svg {
+  flex: none;
+  position: relative;
+  top: -0.5px;
+}
+
+.bottom {
+  display: flex;
+  flex-direction: column;
+  margin-top: 28px;
+}
+
+.full {
+  align-self: center;
+  margin-top: 18px;
+  font-size: 16.75px;
+  line-height: 22px;
+  font-weight: 600;
+  color: #ffffff;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+@media (max-height: 760px) {
+  .screen {
+    padding-top: max(28px, calc(env(safe-area-inset-top, 0px) + 16px));
+  }
+}

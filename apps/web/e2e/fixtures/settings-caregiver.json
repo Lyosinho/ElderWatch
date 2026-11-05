@@ -1,0 +1,1440 @@
+{
+ "name": "settings-caregiver",
+ "time": "2026-09-27T19:05:00.000Z",
+ "path": "/ajustes#perfil",
+ "viewport": {
+  "width": 1440,
+  "height": 900,
+  "dpr": 2
+ },
+ "routes": {
+  "GET /api/me": {
+   "user": {
+    "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+    "name": "Ana Souza",
+    "email": "ana@elderwatch.app",
+    "phone": "+5534999011122",
+    "role": "caregiver",
+    "initials": "AS"
+   },
+   "timezone": "America/Sao_Paulo",
+   "serverTime": "2026-09-27T19:05:00.000Z",
+   "pushPublicKey": "BOrIpPcDqjjSh6Pd_gzlsBBm6QwfApkZfGh5D0F_xkBTRBuw9ckrgtGGOuRu3RgDnYwm8LmUGzpw6Wv3o3bf5Ws"
+  },
+  "GET /api/people": {
+   "serverTime": "2026-09-27T19:05:00.000Z",
+   "people": [
+    {
+     "elder": {
+      "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+      "name": "Maria Aparecida",
+      "shortName": "Maria",
+      "initials": "MA",
+      "pronoun": "ela",
+      "age": 78,
+      "livingSituation": "mora sozinha"
+     },
+     "state": "ok",
+     "attention": null,
+     "activeAlert": null,
+     "lastHr": {
+      "bpm": 72,
+      "at": "2026-09-27T19:04:51.000Z"
+     },
+     "lastSpo2": {
+      "pct": 97,
+      "at": "2026-09-27T19:04:51.000Z"
+     },
+     "device": {
+      "id": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+      "serial": "EW-0001",
+      "status": "active",
+      "testMode": false,
+      "batteryPct": 61,
+      "charging": false,
+      "onWrist": true,
+      "lastSeenAt": "2026-09-27T19:04:51.000Z",
+      "online": true,
+      "wifiSsid": "Souza_Casa",
+      "rssi": -58,
+      "fwVersion": "1.0.3",
+      "fwUpdatedAt": "2026-09-20T13:14:05.000Z"
+     }
+    },
+    {
+     "elder": {
+      "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+      "name": "José Carlos",
+      "shortName": "José",
+      "initials": "JC",
+      "pronoun": "ele",
+      "age": 82,
+      "livingSituation": "mora com a esposa"
+     },
+     "state": "ok",
+     "attention": null,
+     "activeAlert": null,
+     "lastHr": {
+      "bpm": 70,
+      "at": "2026-09-27T19:04:56.000Z"
+     },
+     "lastSpo2": {
+      "pct": 96,
+      "at": "2026-09-27T19:04:56.000Z"
+     },
+     "device": {
+      "id": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+      "serial": "EW-0002",
+      "status": "active",
+      "testMode": false,
+      "batteryPct": 79,
+      "charging": false,
+      "onWrist": true,
+      "lastSeenAt": "2026-09-27T19:04:56.000Z",
+      "online": true,
+      "wifiSsid": "Carlos_2G",
+      "rssi": -64,
+      "fwVersion": "1.0.3",
+      "fwUpdatedAt": "2026-09-20T13:14:05.000Z"
+     }
+    },
+    {
+     "elder": {
+      "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+      "name": "Helena Ferreira",
+      "shortName": "Helena",
+      "initials": "HF",
+      "pronoun": "ela",
+      "age": 74,
+      "livingSituation": "mora com o neto"
+     },
+     "state": "attention",
+     "attention": {
+      "kind": "off_wrist",
+      "since": "2026-09-27T18:10:00.000Z",
+      "batteryPct": 31
+     },
+     "activeAlert": null,
+     "lastHr": {
+      "bpm": 73,
+      "at": "2026-09-27T19:04:40.000Z"
+     },
+     "lastSpo2": {
+      "pct": 98,
+      "at": "2026-09-27T19:04:40.000Z"
+     },
+     "device": {
+      "id": "d3c4d5e6-f7a8-4b92-ac3d-4e5f6a7b8c03",
+      "serial": "EW-0003",
+      "status": "active",
+      "testMode": false,
+      "batteryPct": 31,
+      "charging": true,
+      "onWrist": false,
+      "lastSeenAt": "2026-09-27T19:04:40.000Z",
+      "online": true,
+      "wifiSsid": "Ferreira_Net",
+      "rssi": -58,
+      "fwVersion": "1.0.3",
+      "fwUpdatedAt": "2026-09-20T13:14:05.000Z"
+     }
+    }
+   ]
+  },
+  "GET /api/alerts/active": [],
+  "GET /api/devices": [
+   {
+    "id": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+    "serial": "EW-0001",
+    "status": "active",
+    "testMode": false,
+    "batteryPct": 61,
+    "charging": false,
+    "onWrist": true,
+    "lastSeenAt": "2026-09-27T19:04:51.000Z",
+    "online": true,
+    "wifiSsid": "Souza_Casa",
+    "rssi": -58,
+    "fwVersion": "1.0.3",
+    "fwUpdatedAt": "2026-09-20T13:14:05.000Z",
+    "label": null,
+    "elder": {
+     "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+     "name": "Maria Aparecida",
+     "shortName": "Maria",
+     "initials": "MA",
+     "pronoun": "ela"
+    },
+    "tokenHint": "k3Pz",
+    "activatedAt": "2026-08-17T18:20:00.000Z",
+    "createdAt": "2026-08-15T13:00:00.000Z",
+    "activeOtaJob": null
+   },
+   {
+    "id": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+    "serial": "EW-0002",
+    "status": "active",
+    "testMode": false,
+    "batteryPct": 79,
+    "charging": false,
+    "onWrist": true,
+    "lastSeenAt": "2026-09-27T19:04:56.000Z",
+    "online": true,
+    "wifiSsid": "Carlos_2G",
+    "rssi": -64,
+    "fwVersion": "1.0.3",
+    "fwUpdatedAt": "2026-09-20T13:14:05.000Z",
+    "label": null,
+    "elder": {
+     "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+     "name": "José Carlos",
+     "shortName": "José",
+     "initials": "JC",
+     "pronoun": "ele"
+    },
+    "tokenHint": "Qw8m",
+    "activatedAt": "2026-08-17T18:20:00.000Z",
+    "createdAt": "2026-08-15T13:00:00.000Z",
+    "activeOtaJob": {
+     "id": "e4000000-0000-4000-8000-0000000000a4",
+     "deviceId": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+     "release": {
+      "id": "f1040000-0000-4000-8000-000000000104",
+      "version": "1.0.4"
+     },
+     "fromVersion": "1.0.3",
+     "status": "pending",
+     "error": null,
+     "faultInjection": null,
+     "requestedBy": {
+      "id": "9c3e5a74-5b6d-4e8a-9c3f-4d7b0a1e2c33",
+      "name": "Equipe ElderWatch",
+      "initials": "EE"
+     },
+     "createdAt": "2026-09-27T18:58:00.000Z",
+     "updatedAt": "2026-09-27T18:58:00.000Z",
+     "finishedAt": null
+    }
+   },
+   {
+    "id": "d3c4d5e6-f7a8-4b92-ac3d-4e5f6a7b8c03",
+    "serial": "EW-0003",
+    "status": "active",
+    "testMode": false,
+    "batteryPct": 31,
+    "charging": true,
+    "onWrist": false,
+    "lastSeenAt": "2026-09-27T19:04:40.000Z",
+    "online": true,
+    "wifiSsid": "Ferreira_Net",
+    "rssi": -58,
+    "fwVersion": "1.0.3",
+    "fwUpdatedAt": "2026-09-20T13:14:05.000Z",
+    "label": null,
+    "elder": {
+     "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+     "name": "Helena Ferreira",
+     "shortName": "Helena",
+     "initials": "HF",
+     "pronoun": "ela"
+    },
+    "tokenHint": "b5Tn",
+    "activatedAt": "2026-08-17T18:20:00.000Z",
+    "createdAt": "2026-08-15T13:00:00.000Z",
+    "activeOtaJob": null
+   }
+  ],
+  "GET /api/devices/d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01": {
+   "id": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+   "serial": "EW-0001",
+   "status": "active",
+   "testMode": false,
+   "batteryPct": 61,
+   "charging": false,
+   "onWrist": true,
+   "lastSeenAt": "2026-09-27T19:04:51.000Z",
+   "online": true,
+   "wifiSsid": "Souza_Casa",
+   "rssi": -58,
+   "fwVersion": "1.0.3",
+   "fwUpdatedAt": "2026-09-20T13:14:05.000Z",
+   "label": null,
+   "elder": {
+    "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+    "name": "Maria Aparecida",
+    "shortName": "Maria",
+    "initials": "MA",
+    "pronoun": "ela"
+   },
+   "tokenHint": "k3Pz",
+   "activatedAt": "2026-08-17T18:20:00.000Z",
+   "createdAt": "2026-08-15T13:00:00.000Z",
+   "activeOtaJob": null,
+   "config": {
+    "version": 4,
+    "telemetryS": 30,
+    "readingEveryS": 600,
+    "readingWindowS": 30,
+    "alertReadingS": 20,
+    "cancelWindowS": 15,
+    "sosHoldMs": 1000,
+    "offlineVibrateMin": 10,
+    "fall": {
+     "freeFallG": 0.5,
+     "freeFallMinMs": 60,
+     "impactG": 2.5,
+     "impactWindowMs": 1000,
+     "settleMs": 1500,
+     "stillCheckMs": 4000,
+     "stillMaxDevG": 0.15,
+     "noFreeFallImpactG": 3.5,
+     "minOrientationDeg": 0
+    }
+   },
+   "otaJobs": [
+    {
+     "id": "e1000000-0000-4000-8000-0000000000a1",
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "release": {
+      "id": "f1900000-0000-4000-8000-000000000190",
+      "version": "1.0.90"
+     },
+     "fromVersion": "1.0.3",
+     "status": "rolled_back",
+     "error": "self_test_failed",
+     "faultInjection": null,
+     "requestedBy": {
+      "id": "9c3e5a74-5b6d-4e8a-9c3f-4d7b0a1e2c33",
+      "name": "Equipe ElderWatch",
+      "initials": "EE"
+     },
+     "createdAt": "2026-09-25T12:45:00.000Z",
+     "updatedAt": "2026-09-25T12:47:30.000Z",
+     "finishedAt": "2026-09-25T12:47:30.000Z"
+    },
+    {
+     "id": "e2000000-0000-4000-8000-0000000000a2",
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "release": {
+      "id": "f1040000-0000-4000-8000-000000000104",
+      "version": "1.0.4"
+     },
+     "fromVersion": "1.0.3",
+     "status": "failed",
+     "error": "sha256_mismatch",
+     "faultInjection": "corrupt_download",
+     "requestedBy": {
+      "id": "9c3e5a74-5b6d-4e8a-9c3f-4d7b0a1e2c33",
+      "name": "Equipe ElderWatch",
+      "initials": "EE"
+     },
+     "createdAt": "2026-09-25T12:30:00.000Z",
+     "updatedAt": "2026-09-25T12:31:10.000Z",
+     "finishedAt": "2026-09-25T12:31:10.000Z"
+    },
+    {
+     "id": "e3000000-0000-4000-8000-0000000000a3",
+     "deviceId": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "release": {
+      "id": "f1030000-0000-4000-8000-000000000103",
+      "version": "1.0.3"
+     },
+     "fromVersion": "1.0.2",
+     "status": "succeeded",
+     "error": null,
+     "faultInjection": null,
+     "requestedBy": {
+      "id": "9c3e5a74-5b6d-4e8a-9c3f-4d7b0a1e2c33",
+      "name": "Equipe ElderWatch",
+      "initials": "EE"
+     },
+     "createdAt": "2026-09-20T13:12:00.000Z",
+     "updatedAt": "2026-09-20T13:14:05.000Z",
+     "finishedAt": "2026-09-20T13:14:05.000Z"
+    }
+   ],
+   "batteryHistory": [
+    [
+     1790449500000,
+     62.4
+    ],
+    [
+     1790450100000,
+     62
+    ],
+    [
+     1790450700000,
+     61.6
+    ],
+    [
+     1790451300000,
+     61.3
+    ],
+    [
+     1790451900000,
+     60.9
+    ],
+    [
+     1790452500000,
+     60.5
+    ],
+    [
+     1790453100000,
+     60.1
+    ],
+    [
+     1790453700000,
+     59.7
+    ],
+    [
+     1790454300000,
+     59.4
+    ],
+    [
+     1790454900000,
+     59
+    ],
+    [
+     1790455500000,
+     58.6
+    ],
+    [
+     1790456100000,
+     58.2
+    ],
+    [
+     1790456700000,
+     57.9
+    ],
+    [
+     1790457300000,
+     57.5
+    ],
+    [
+     1790457900000,
+     57.1
+    ],
+    [
+     1790458500000,
+     56.7
+    ],
+    [
+     1790459100000,
+     56.4
+    ],
+    [
+     1790459700000,
+     56
+    ],
+    [
+     1790460300000,
+     55.6
+    ],
+    [
+     1790460900000,
+     55.2
+    ],
+    [
+     1790461500000,
+     54.8
+    ],
+    [
+     1790462100000,
+     54.5
+    ],
+    [
+     1790462700000,
+     54.1
+    ],
+    [
+     1790463300000,
+     53.7
+    ],
+    [
+     1790463900000,
+     53.3
+    ],
+    [
+     1790464500000,
+     53
+    ],
+    [
+     1790465100000,
+     52.6
+    ],
+    [
+     1790465700000,
+     53.9
+    ],
+    [
+     1790466300000,
+     56.8
+    ],
+    [
+     1790466900000,
+     59.7
+    ],
+    [
+     1790467500000,
+     62.6
+    ],
+    [
+     1790468100000,
+     65.5
+    ],
+    [
+     1790468700000,
+     68.4
+    ],
+    [
+     1790469300000,
+     71.3
+    ],
+    [
+     1790469900000,
+     74.2
+    ],
+    [
+     1790470500000,
+     77.2
+    ],
+    [
+     1790471100000,
+     80.1
+    ],
+    [
+     1790471700000,
+     83
+    ],
+    [
+     1790472300000,
+     85.9
+    ],
+    [
+     1790472900000,
+     88.8
+    ],
+    [
+     1790473500000,
+     91.7
+    ],
+    [
+     1790474100000,
+     94.6
+    ],
+    [
+     1790474700000,
+     97.5
+    ],
+    [
+     1790475300000,
+     98.8
+    ],
+    [
+     1790475900000,
+     98.4
+    ],
+    [
+     1790476500000,
+     98.1
+    ],
+    [
+     1790477100000,
+     97.7
+    ],
+    [
+     1790477700000,
+     97.3
+    ],
+    [
+     1790478300000,
+     96.9
+    ],
+    [
+     1790478900000,
+     96.6
+    ],
+    [
+     1790479500000,
+     96.2
+    ],
+    [
+     1790480100000,
+     95.8
+    ],
+    [
+     1790480700000,
+     95.4
+    ],
+    [
+     1790481300000,
+     95.1
+    ],
+    [
+     1790481900000,
+     94.7
+    ],
+    [
+     1790482500000,
+     94.3
+    ],
+    [
+     1790483100000,
+     93.9
+    ],
+    [
+     1790483700000,
+     93.6
+    ],
+    [
+     1790484300000,
+     93.2
+    ],
+    [
+     1790484900000,
+     92.8
+    ],
+    [
+     1790485500000,
+     92.4
+    ],
+    [
+     1790486100000,
+     92.1
+    ],
+    [
+     1790486700000,
+     91.7
+    ],
+    [
+     1790487300000,
+     91.3
+    ],
+    [
+     1790487900000,
+     90.9
+    ],
+    [
+     1790488500000,
+     90.6
+    ],
+    [
+     1790489100000,
+     90.2
+    ],
+    [
+     1790489700000,
+     89.8
+    ],
+    [
+     1790490300000,
+     89.4
+    ],
+    [
+     1790490900000,
+     89.1
+    ],
+    [
+     1790491500000,
+     88.7
+    ],
+    [
+     1790492100000,
+     88.3
+    ],
+    [
+     1790492700000,
+     87.9
+    ],
+    [
+     1790493300000,
+     87.6
+    ],
+    [
+     1790493900000,
+     87.2
+    ],
+    [
+     1790494500000,
+     86.8
+    ],
+    [
+     1790495100000,
+     86.4
+    ],
+    [
+     1790495700000,
+     86.1
+    ],
+    [
+     1790496300000,
+     85.7
+    ],
+    [
+     1790496900000,
+     85.3
+    ],
+    [
+     1790497500000,
+     84.9
+    ],
+    [
+     1790498100000,
+     84.6
+    ],
+    [
+     1790498700000,
+     84.2
+    ],
+    [
+     1790499300000,
+     83.8
+    ],
+    [
+     1790499900000,
+     83.4
+    ],
+    [
+     1790500500000,
+     83.1
+    ],
+    [
+     1790501100000,
+     82.7
+    ],
+    [
+     1790501700000,
+     82.3
+    ],
+    [
+     1790502300000,
+     81.9
+    ],
+    [
+     1790502900000,
+     81.6
+    ],
+    [
+     1790503500000,
+     81.2
+    ],
+    [
+     1790504100000,
+     80.8
+    ],
+    [
+     1790504700000,
+     80.4
+    ],
+    [
+     1790505300000,
+     80.1
+    ],
+    [
+     1790505900000,
+     79.7
+    ],
+    [
+     1790506500000,
+     79.3
+    ],
+    [
+     1790507100000,
+     78.9
+    ],
+    [
+     1790507700000,
+     78.6
+    ],
+    [
+     1790508300000,
+     78.2
+    ],
+    [
+     1790508900000,
+     77.8
+    ],
+    [
+     1790509500000,
+     77.4
+    ],
+    [
+     1790510100000,
+     77.1
+    ],
+    [
+     1790510700000,
+     76.7
+    ],
+    [
+     1790511300000,
+     76.3
+    ],
+    [
+     1790511900000,
+     75.9
+    ],
+    [
+     1790512500000,
+     75.6
+    ],
+    [
+     1790513100000,
+     75.2
+    ],
+    [
+     1790513700000,
+     74.8
+    ],
+    [
+     1790514300000,
+     74.4
+    ],
+    [
+     1790514900000,
+     74.1
+    ],
+    [
+     1790515500000,
+     73.7
+    ],
+    [
+     1790516100000,
+     73.3
+    ],
+    [
+     1790516700000,
+     72.9
+    ],
+    [
+     1790517300000,
+     72.6
+    ],
+    [
+     1790517900000,
+     72.2
+    ],
+    [
+     1790518500000,
+     71.8
+    ],
+    [
+     1790519100000,
+     71.4
+    ],
+    [
+     1790519700000,
+     71.1
+    ],
+    [
+     1790520300000,
+     70.7
+    ],
+    [
+     1790520900000,
+     70.3
+    ],
+    [
+     1790521500000,
+     69.9
+    ],
+    [
+     1790522100000,
+     69.6
+    ],
+    [
+     1790522700000,
+     69.2
+    ],
+    [
+     1790523300000,
+     68.8
+    ],
+    [
+     1790523900000,
+     68.4
+    ],
+    [
+     1790524500000,
+     68.1
+    ],
+    [
+     1790525100000,
+     67.7
+    ],
+    [
+     1790525700000,
+     67.3
+    ],
+    [
+     1790526300000,
+     66.9
+    ],
+    [
+     1790526900000,
+     66.6
+    ],
+    [
+     1790527500000,
+     66.2
+    ],
+    [
+     1790528100000,
+     65.8
+    ],
+    [
+     1790528700000,
+     65.4
+    ],
+    [
+     1790529300000,
+     65.1
+    ],
+    [
+     1790529900000,
+     64.7
+    ],
+    [
+     1790530500000,
+     64.3
+    ],
+    [
+     1790531100000,
+     63.9
+    ],
+    [
+     1790531700000,
+     63.6
+    ],
+    [
+     1790532300000,
+     63.2
+    ],
+    [
+     1790532900000,
+     62.8
+    ],
+    [
+     1790533500000,
+     62.4
+    ],
+    [
+     1790534100000,
+     62.1
+    ],
+    [
+     1790534700000,
+     61.7
+    ],
+    [
+     1790535300000,
+     61.3
+    ],
+    [
+     1790535900000,
+     60.9
+    ]
+   ],
+   "boots": [
+    {
+     "at": "2026-09-25T12:47:30.000Z",
+     "reason": "software",
+     "fw": "1.0.3"
+    },
+    {
+     "at": "2026-09-25T12:46:55.000Z",
+     "reason": "software",
+     "fw": "1.0.90"
+    },
+    {
+     "at": "2026-09-20T13:13:40.000Z",
+     "reason": "software",
+     "fw": "1.0.3"
+    }
+   ],
+   "stats": {
+    "alerts30d": 3,
+    "falls30d": 2,
+    "sos30d": 1,
+    "cancelled30d": 1,
+    "falseAlarms30d": 0,
+    "medianLatencyMs": 820,
+    "p95LatencyMs": 1410
+   },
+   "detections": [
+    {
+     "alertId": "a1e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e1",
+     "at": "2026-09-27T17:32:05.000Z",
+     "status": "closed",
+     "outcome": "helped",
+     "impactG": 3.8,
+     "freeFallMs": 180,
+     "orientationDeg": 72,
+     "testMode": false
+    },
+    {
+     "alertId": "a5e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e5",
+     "at": "2026-09-11T19:20:40.000Z",
+     "status": "cancelled",
+     "outcome": null,
+     "impactG": 2.9,
+     "freeFallMs": 140,
+     "orientationDeg": 35,
+     "testMode": false
+    }
+   ],
+   "apiBaseUrl": "https://painel.elderwatch.app"
+  },
+  "GET /api/users/options": [
+   {
+    "id": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+    "name": "Ana Souza",
+    "initials": "AS"
+   },
+   {
+    "id": "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22",
+    "name": "Pedro Souza",
+    "initials": "PS"
+   }
+  ],
+  "GET /api/elders/1f0e2d3c-4b5a-4968-8776-655443322111": {
+   "serverTime": "2026-09-27T19:05:00.000Z",
+   "person": {
+    "elder": {
+     "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+     "name": "Maria Aparecida",
+     "shortName": "Maria",
+     "initials": "MA",
+     "pronoun": "ela",
+     "age": 78,
+     "livingSituation": "mora sozinha"
+    },
+    "state": "ok",
+    "attention": null,
+    "activeAlert": null,
+    "lastHr": {
+     "bpm": 72,
+     "at": "2026-09-27T19:04:51.000Z"
+    },
+    "lastSpo2": {
+     "pct": 97,
+     "at": "2026-09-27T19:04:51.000Z"
+    },
+    "device": {
+     "id": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+     "serial": "EW-0001",
+     "status": "active",
+     "testMode": false,
+     "batteryPct": 61,
+     "charging": false,
+     "onWrist": true,
+     "lastSeenAt": "2026-09-27T19:04:51.000Z",
+     "online": true,
+     "wifiSsid": "Souza_Casa",
+     "rssi": -58,
+     "fwVersion": "1.0.3",
+     "fwUpdatedAt": "2026-09-20T13:14:05.000Z"
+    }
+   },
+   "elder": {
+    "id": "1f0e2d3c-4b5a-4968-8776-655443322111",
+    "name": "Maria Aparecida",
+    "shortName": "Maria",
+    "initials": "MA",
+    "pronoun": "ela",
+    "phone": "+5534998112040",
+    "livingSituation": "mora sozinha",
+    "addressLine": "Rua Olegário Maciel, 412",
+    "district": "Centro",
+    "city": "Patos de Minas",
+    "accessNotes": "Chave reserva com a vizinha, Dona Célia, casa 418",
+    "accessNotesShort": "Chave com a Dona Célia, casa 418",
+    "homeWifiSsid": "Souza_Casa",
+    "birthDate": "1948-03-10",
+    "hrNormalMin": 60,
+    "hrNormalMax": 100,
+    "spo2NormalMin": 95,
+    "age": 78,
+    "consentAt": "2026-08-17T13:00:00.000Z",
+    "consentBy": "Ana Souza (filha)",
+    "caregiverIds": [
+     "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+     "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22"
+    ]
+   },
+   "hr24h": [],
+   "spo2_24h": [],
+   "falls": [],
+   "device": {
+    "id": "d1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a01",
+    "serial": "EW-0001",
+    "status": "active",
+    "testMode": false,
+    "batteryPct": 61,
+    "charging": false,
+    "onWrist": true,
+    "lastSeenAt": "2026-09-27T19:04:51.000Z",
+    "online": true,
+    "wifiSsid": "Souza_Casa",
+    "rssi": -58,
+    "fwVersion": "1.0.3",
+    "fwUpdatedAt": "2026-09-20T13:14:05.000Z",
+    "batteryEmptyAt": null,
+    "atHome": true
+   },
+   "recentAlerts": [],
+   "canEdit": true
+  },
+  "GET /api/elders/2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22": {
+   "serverTime": "2026-09-27T19:05:00.000Z",
+   "person": {
+    "elder": {
+     "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+     "name": "José Carlos",
+     "shortName": "José",
+     "initials": "JC",
+     "pronoun": "ele",
+     "age": 82,
+     "livingSituation": "mora com a esposa"
+    },
+    "state": "ok",
+    "attention": null,
+    "activeAlert": null,
+    "lastHr": {
+     "bpm": 70,
+     "at": "2026-09-27T19:04:56.000Z"
+    },
+    "lastSpo2": {
+     "pct": 96,
+     "at": "2026-09-27T19:04:56.000Z"
+    },
+    "device": {
+     "id": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+     "serial": "EW-0002",
+     "status": "active",
+     "testMode": false,
+     "batteryPct": 79,
+     "charging": false,
+     "onWrist": true,
+     "lastSeenAt": "2026-09-27T19:04:56.000Z",
+     "online": true,
+     "wifiSsid": "Carlos_2G",
+     "rssi": -64,
+     "fwVersion": "1.0.3",
+     "fwUpdatedAt": "2026-09-20T13:14:05.000Z"
+    }
+   },
+   "elder": {
+    "id": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+    "name": "José Carlos",
+    "shortName": "José",
+    "initials": "JC",
+    "pronoun": "ele",
+    "phone": "+5534997335120",
+    "livingSituation": "mora com a esposa",
+    "addressLine": "Rua Major Gote, 1080",
+    "district": "Centro",
+    "city": "Patos de Minas",
+    "accessNotes": "A esposa, Dona Lourdes, fica em casa; portão com interfone",
+    "accessNotesShort": "Dona Lourdes abre o portão",
+    "homeWifiSsid": "Carlos_2G",
+    "birthDate": "1944-05-02",
+    "hrNormalMin": 60,
+    "hrNormalMax": 100,
+    "spo2NormalMin": 95,
+    "age": 82,
+    "consentAt": "2026-08-17T13:00:00.000Z",
+    "consentBy": "Ana Souza (filha)",
+    "caregiverIds": [
+     "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+     "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22"
+    ]
+   },
+   "hr24h": [],
+   "spo2_24h": [],
+   "falls": [],
+   "device": {
+    "id": "d2b3c4d5-e6f7-4a81-9b2c-3d4e5f6a7b02",
+    "serial": "EW-0002",
+    "status": "active",
+    "testMode": false,
+    "batteryPct": 79,
+    "charging": false,
+    "onWrist": true,
+    "lastSeenAt": "2026-09-27T19:04:56.000Z",
+    "online": true,
+    "wifiSsid": "Carlos_2G",
+    "rssi": -64,
+    "fwVersion": "1.0.3",
+    "fwUpdatedAt": "2026-09-20T13:14:05.000Z",
+    "batteryEmptyAt": null,
+    "atHome": true
+   },
+   "recentAlerts": [],
+   "canEdit": true
+  },
+  "GET /api/elders/3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33": {
+   "serverTime": "2026-09-27T19:05:00.000Z",
+   "person": {
+    "elder": {
+     "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+     "name": "Helena Ferreira",
+     "shortName": "Helena",
+     "initials": "HF",
+     "pronoun": "ela",
+     "age": 74,
+     "livingSituation": "mora com o neto"
+    },
+    "state": "attention",
+    "attention": {
+     "kind": "off_wrist",
+     "since": "2026-09-27T18:10:00.000Z",
+     "batteryPct": 31
+    },
+    "activeAlert": null,
+    "lastHr": {
+     "bpm": 73,
+     "at": "2026-09-27T19:04:40.000Z"
+    },
+    "lastSpo2": {
+     "pct": 98,
+     "at": "2026-09-27T19:04:40.000Z"
+    },
+    "device": {
+     "id": "d3c4d5e6-f7a8-4b92-ac3d-4e5f6a7b8c03",
+     "serial": "EW-0003",
+     "status": "active",
+     "testMode": false,
+     "batteryPct": 31,
+     "charging": true,
+     "onWrist": false,
+     "lastSeenAt": "2026-09-27T19:04:40.000Z",
+     "online": true,
+     "wifiSsid": "Ferreira_Net",
+     "rssi": -58,
+     "fwVersion": "1.0.3",
+     "fwUpdatedAt": "2026-09-20T13:14:05.000Z"
+    }
+   },
+   "elder": {
+    "id": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+    "name": "Helena Ferreira",
+    "shortName": "Helena",
+    "initials": "HF",
+    "pronoun": "ela",
+    "phone": "+5534996527781",
+    "livingSituation": "mora com o neto",
+    "addressLine": "Avenida Getúlio Vargas, 255",
+    "district": "Brasil",
+    "city": "Patos de Minas",
+    "accessNotes": null,
+    "accessNotesShort": null,
+    "homeWifiSsid": "Ferreira_Net",
+    "birthDate": "1952-07-18",
+    "hrNormalMin": 60,
+    "hrNormalMax": 100,
+    "spo2NormalMin": 95,
+    "age": 74,
+    "consentAt": null,
+    "consentBy": null,
+    "caregiverIds": [
+     "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+     "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22"
+    ]
+   },
+   "hr24h": [],
+   "spo2_24h": [],
+   "falls": [],
+   "device": {
+    "id": "d3c4d5e6-f7a8-4b92-ac3d-4e5f6a7b8c03",
+    "serial": "EW-0003",
+    "status": "active",
+    "testMode": false,
+    "batteryPct": 31,
+    "charging": true,
+    "onWrist": false,
+    "lastSeenAt": "2026-09-27T19:04:40.000Z",
+    "online": true,
+    "wifiSsid": "Ferreira_Net",
+    "rssi": -58,
+    "fwVersion": "1.0.3",
+    "fwUpdatedAt": "2026-09-20T13:14:05.000Z",
+    "batteryEmptyAt": null,
+    "atHome": true
+   },
+   "recentAlerts": [],
+   "canEdit": true
+  },
+  "GET /api/elders/1f0e2d3c-4b5a-4968-8776-655443322111/contacts": [
+   {
+    "id": "c1100000-0000-4000-8000-000000000011",
+    "elderId": "1f0e2d3c-4b5a-4968-8776-655443322111",
+    "userId": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+    "isMe": true,
+    "name": "Ana Souza",
+    "phone": "+5534999011122",
+    "relationship": "filha",
+    "channels": [
+     "panel",
+     "push"
+    ],
+    "delaySeconds": 0,
+    "triggerFilter": "all",
+    "scheduleStart": null,
+    "scheduleEnd": null,
+    "active": true,
+    "position": 0
+   },
+   {
+    "id": "c1200000-0000-4000-8000-000000000012",
+    "elderId": "1f0e2d3c-4b5a-4968-8776-655443322111",
+    "userId": "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22",
+    "isMe": false,
+    "name": "Pedro Souza",
+    "phone": "+5534999023344",
+    "relationship": "filho",
+    "channels": [
+     "push"
+    ],
+    "delaySeconds": 60,
+    "triggerFilter": "all",
+    "scheduleStart": null,
+    "scheduleEnd": null,
+    "active": true,
+    "position": 1
+   },
+   {
+    "id": "c1300000-0000-4000-8000-000000000013",
+    "elderId": "1f0e2d3c-4b5a-4968-8776-655443322111",
+    "userId": null,
+    "isMe": false,
+    "name": "Dra. Lúcia Mendes",
+    "phone": "+5534999035566",
+    "relationship": "médica",
+    "channels": [
+     "sms"
+    ],
+    "delaySeconds": 0,
+    "triggerFilter": "falls_only",
+    "scheduleStart": null,
+    "scheduleEnd": null,
+    "active": true,
+    "position": 2
+   }
+  ],
+  "GET /api/elders/2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22/contacts": [
+   {
+    "id": "c2100000-0000-4000-8000-000000000021",
+    "elderId": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+    "userId": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+    "isMe": true,
+    "name": "Ana Souza",
+    "phone": "+5534999011122",
+    "relationship": "filha",
+    "channels": [
+     "panel",
+     "push"
+    ],
+    "delaySeconds": 0,
+    "triggerFilter": "all",
+    "scheduleStart": null,
+    "scheduleEnd": null,
+    "active": true,
+    "position": 0
+   },
+   {
+    "id": "c2200000-0000-4000-8000-000000000022",
+    "elderId": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+    "userId": "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22",
+    "isMe": false,
+    "name": "Pedro Souza",
+    "phone": "+5534999023344",
+    "relationship": "filho",
+    "channels": [
+     "push"
+    ],
+    "delaySeconds": 60,
+    "triggerFilter": "all",
+    "scheduleStart": null,
+    "scheduleEnd": null,
+    "active": true,
+    "position": 1
+   },
+   {
+    "id": "c2300000-0000-4000-8000-000000000023",
+    "elderId": "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c22",
+    "userId": null,
+    "isMe": false,
+    "name": "Dra. Lúcia Mendes",
+    "phone": "+5534999035566",
+    "relationship": "médica",
+    "channels": [
+     "sms"
+    ],
+    "delaySeconds": 0,
+    "triggerFilter": "falls_only",
+    "scheduleStart": null,
+    "scheduleEnd": null,
+    "active": true,
+    "position": 2
+   }
+  ],
+  "GET /api/elders/3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33/contacts": [
+   {
+    "id": "c3100000-0000-4000-8000-000000000031",
+    "elderId": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+    "userId": "7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",
+    "isMe": true,
+    "name": "Ana Souza",
+    "phone": "+5534999011122",
+    "relationship": "filha",
+    "channels": [
+     "panel",
+     "push"
+    ],
+    "delaySeconds": 0,
+    "triggerFilter": "all",
+    "scheduleStart": null,
+    "scheduleEnd": null,
+    "active": true,
+    "position": 0
+   },
+   {
+    "id": "c3200000-0000-4000-8000-000000000032",
+    "elderId": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+    "userId": "8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22",
+    "isMe": false,
+    "name": "Pedro Souza",
+    "phone": "+5534999023344",
+    "relationship": "filho",
+    "channels": [
+     "push"
+    ],
+    "delaySeconds": 60,
+    "triggerFilter": "all",
+    "scheduleStart": null,
+    "scheduleEnd": null,
+    "active": true,
+    "position": 1
+   },
+   {
+    "id": "c3300000-0000-4000-8000-000000000033",
+    "elderId": "3b2c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d33",
+    "userId": null,
+    "isMe": false,
+    "name": "Dra. Lúcia Mendes",
+    "phone": "+5534999035566",
+    "relationship": "médica",
+    "channels": [
+     "sms"
+    ],
+    "delaySeconds": 0,
+    "triggerFilter": "falls_only",
+    "scheduleStart": null,
+    "scheduleEnd": null,
+    "active": true,
+    "position": 2
+   }
+  ]
+ }
+}

@@ -1,0 +1,8 @@
+{
+  "description": "SOS cancelado em 4 s (UC02 2a): só o registro de cancelamento chega ao servidor",
+  "steps": [
+    { "at": 10, "action": "sos" },
+    { "at": 15, "action": "cancel" },
+    { "at": 30, "action": "exit" }
+  ]
+}

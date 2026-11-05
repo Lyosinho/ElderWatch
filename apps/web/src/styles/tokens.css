@@ -1,0 +1,98 @@
+/*
+ * Tokens de design do ElderWatch — medidos pixel a pixel nas telas dos slides
+ * (1440×900 @2x). Ver docs/DESIGN.md. Não crie cores novas: verde = tudo bem,
+ * roxo = atenção com a pulseira, laranja = alguém pode precisar de ajuda.
+ */
+:root {
+  /* Superfícies */
+  --ew-bg: #edf0f0;
+  --ew-surface: #ffffff;
+  --ew-sidebar: #3a4346;
+  --ew-sidebar-active: #444e52;
+  --ew-sidebar-divider: #536064;
+  --ew-sidebar-avatar: #5a676b;
+
+  /* Texto */
+  --ew-text: #1c2326;
+  --ew-text-2: #5e6a6e;
+  --ew-text-3: #8a9598;
+  --ew-on-dark: #eef1f1;
+  --ew-on-dark-2: #a7b1b3;
+
+  /* Linhas e preenchimentos neutros */
+  --ew-border: #dce1e2;
+  --ew-avatar: #dde3e4;
+  --ew-band: #eef2f1;
+  --ew-grid: #e6eaeb;
+  --ew-track: #e6eaeb;
+  --ew-ink: #3a4346;
+
+  /* Estados */
+  --ew-green: #2f8a62;
+  --ew-green-tint: #e3f1ea;
+  --ew-green-text: #1f6647;
+  --ew-purple: #7b61c9;
+  --ew-purple-tint: #efecfa;
+  --ew-purple-text: #5a43a8;
+  --ew-orange: #e0602e;
+  --ew-orange-dark: #c05227;
+  --ew-orange-text: #b84a1e;
+  --ew-orange-tint: #fcefe8;
+  --ew-orange-hatch: #f8d9c9;
+  --ew-disabled: #afb1b2;
+  --ew-focus: #2f8a62;
+
+  /* Raios */
+  --ew-radius-card: 20px;
+  --ew-radius-button: 10px;
+  --ew-radius-field: 10px;
+  --ew-radius-pill: 999px;
+  --ew-radius-nav: 8px;
+
+  /* Grade (1440×900) */
+  --ew-sidebar-width: 280px;
+  --ew-page-padding-x: 44px;
+  --ew-card-padding-x: 28px;
+  --ew-card-gap: 26px;
+
+  /* Fonte */
+  --ew-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /*
+   * Papéis tipográficos (tamanho / peso / espaçamento). Cada papel tem a altura de linha
+   * usada nas telas medidas. Use as classes utilitárias de typography.css ou as variáveis.
+   */
+  --ew-type-page-title: 600 31px/38px var(--ew-font);
+  --ew-ls-page-title: -0.015em;
+  --ew-type-hero-title: 600 34.25px/42px var(--ew-font);
+  --ew-ls-hero-title: -0.01em;
+  --ew-type-hero-title-compact: 600 28.25px/34px var(--ew-font);
+  --ew-type-card-title: 600 19.75px/24px var(--ew-font);
+  --ew-ls-card-title: -0.02em;
+  --ew-type-subtitle: 400 15.25px/22px var(--ew-font);
+  --ew-ls-subtitle: -0.01em;
+  --ew-type-hero-text: 400 16.25px/24px var(--ew-font);
+  --ew-type-name: 600 15px/20px var(--ew-font);
+  --ew-type-nav: 500 15.25px/20px var(--ew-font);
+  --ew-type-body: 400 14.5px/20px var(--ew-font);
+  --ew-type-button: 600 14.75px/20px var(--ew-font);
+  --ew-type-secondary: 400 13.5px/18px var(--ew-font);
+  --ew-type-small: 400 13px/18px var(--ew-font);
+  --ew-type-meta: 400 13.75px/18px var(--ew-font);
+  --ew-type-table-header: 400 13px/18px var(--ew-font);
+  --ew-type-axis: 400 12px/16px var(--ew-font);
+  --ew-type-clock: 600 21.75px/26px var(--ew-font);
+  --ew-type-metric: 600 36px/44px var(--ew-font);
+  --ew-type-timer: 600 40px/48px var(--ew-font);
+  --ew-type-value: 600 17.25px/22px var(--ew-font);
+
+  /* Movimento */
+  --ew-ease: cubic-bezier(0.2, 0, 0, 1);
+  --ew-duration: 160ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ew-duration: 0ms;
+  }
+}

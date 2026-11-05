@@ -1,0 +1,155 @@
+# Telas do painel
+
+As telas 1–6 abaixo existem nos slides e são reproduzidas *pixel perfect*. As demais foram
+desenhadas na mesma linguagem (ver [`DESIGN.md`](./DESIGN.md)): barra lateral, título de página
+de 31 px, subtítulo de 15,25 px em `--ew-text-2`, cards brancos de raio 20 px com padding
+horizontal de 28 px e título de 19,75 px, divisórias de 1 px, botões secundários brancos com
+borda, selos verde/roxo/laranja. Nenhuma cor nova. Textos em linguagem do dia a dia.
+
+## Telas dos slides
+
+| # | Tela | Rota | Referência | Estado |
+|---|------|------|------------|--------|
+| 1 | Visão geral (calma) | `/` | `01-visao-geral.png` (14:30) | sem alertas abertos |
+| 2 | Visão geral com alerta | `/` | `02-alerta-chegando.png` (14:33:02) | alerta aberto, ninguém a caminho |
+| 3 | Detalhe do alerta | `/alertas/:id` | `03-detalhe-alerta.png` (14:34:10) | "Estou a caminho" já informado |
+| 4 | Página da pessoa | `/pessoas/:id` | `04-pagina-pessoa.png` (16:05) | alerta encerrado |
+| 5 | Histórico de alertas | `/historico` | `05-historico.png` | setembro de 2026 |
+| 6 | Socorro no celular | `/alertas/:id` em tela < 600 px | `06-celular.png` (direita, 14:32:40) | alerta aberto |
+
+### Estados derivados que os slides não mostram
+* **Visão geral com alerta, depois do "Estou a caminho"**: o herói continua; o terceiro botão vira
+  um estado confirmado ("Você está a caminho", com ícone de check, sem ação); o texto passa a ser
+  "Você avisou às 14:33:05 que está a caminho, então o Pedro não foi chamado." A linha do tempo
+  horizontal mostra o evento "Você está a caminho" e não mostra mais o aviso futuro.
+* **Mais de um alerta aberto**: herói do mais antigo sem atendimento; os demais aparecem logo
+  abaixo como faixas laranja compactas ("José Carlos pediu ajuda · há 0:30 · Abrir").
+* **Detalhe antes do "Estou a caminho"**: herói compacto com os três botões (Ligar, SAMU, Estou a
+  caminho) e o texto do slide 5 adaptado ("Alerta aberto há 1 min 10 s. Se ninguém responder até
+  14:33:20, avisamos o Pedro.").
+* **Detalhe de alerta encerrado**: herói vira um card neutro (fundo branco, título "Maria
+  Aparecida caiu às 14:32" / "José Carlos pediu ajuda às 19:47", texto "Encerrado por Ana Souza às
+  14:51: recebeu ajuda." e a observação); a área "Encerrar o alerta" é substituída por "Como
+  terminou" com o desfecho e a observação.
+* **Detalhe de cancelamento na pulseira**: card neutro "José apertou o botão SOS às 10:02 e
+  cancelou em 4 segundos. Ninguém foi chamado."
+* **Alerta de SOS**: título "José Carlos pediu ajuda"; métrica "Impacto" substituída por "Botão
+  SOS" (horário do toque); textos "Ele apertou o botão às …".
+* **Pessoa voltou a se mexer**: "Sem se mexer" vira "Mexeu-se às 14:48" e a linha do tempo ganha
+  "A Maria voltou a se mexer".
+* **Modo de teste**: selo roxo "Teste" ao lado do título do alerta e na linha do histórico.
+
+## Login — `/entrar`
+
+* Desktop (≥ 1024 px): duas colunas de 50%. Esquerda: imagem da pulseira
+  (`00-pulseira-render.jpg`, `object-fit: cover`, posição à direita) com o logo no canto superior
+  esquerdo em `--ew-text` e, logo abaixo dele, "Uma pulseira que detecta quedas e avisa quem cuida."
+  (slide 1) em 31 px/600 (a parte de baixo da imagem é ocupada pela pulseira). Direita: fundo `--ew-bg`, card branco centralizado (largura 400, raio 20, padding
+  36) com "Entrar" (31 px/600), "Acompanhe quem você cuida." (15,25 px, secundário), campos
+  E-mail e Senha (rótulo 13,5 px/500, campo 48 px de altura, borda `--ew-border`, raio 12, foco com
+  anel `--ew-ink`), botão primário escuro "Entrar" (48 px, largura total), mensagem de erro em
+  `--ew-orange-text`, e rodapé "O ElderWatch é um recurso de apoio e não substitui avaliação
+  médica." (13 px, secundário).
+* Celular: imagem no topo (220 px), card ocupando a largura com margem de 16 px.
+* Depois de entrar volta para `next` ou `/`.
+
+## Pulseiras — `/pulseiras`
+
+* Título "Pulseiras". Subtítulo-resumo: "3 pulseiras ativas, todas na versão 1.0.3." /
+  "A pulseira da Helena precisa carregar." (prioriza o que exige atenção).
+* Ações (administrador), alinhadas à direita do título como o "Baixar relatório em PDF" do
+  histórico: "Versões de firmware" (secundário, ícone `Cpu`) e "Cadastrar pulseira" (secundário,
+  ícone `Plus`).
+* Card com tabela no padrão "Agora": Pulseira (serial em 15 px/600 + apelido), Pessoa (avatar 40 +
+  nome ou "Sem vínculo"), Bateria (barra 194×8 + %), Último sinal ("há 12 s"; roxo "Sem sinal há
+  12 min"), Versão ("1.0.3"; "Atualizando para 1.0.4…" em secundário), Situação (selo: "Ativa"
+  verde, "Teste" roxo, "Inativa"/"Sem vínculo" neutro). Linha inteira clicável.
+* Cadastrar: modal com Serial (ex.: EW-0004) e Apelido → ao salvar mostra o token **uma única vez**
+  com botão "Copiar" e o comando do console serial `token ewd.EW-0004.…`.
+* Cuidador vê só as pulseiras das pessoas vinculadas, sem ações.
+
+## Detalhe da pulseira — `/pulseiras/:id`
+
+* Título "Pulseira EW-0001" (ou apelido), subtítulo "Da Maria Aparecida · versão 1.0.3 · última
+  comunicação há 12 s". Ações (administrador): "Atualizar firmware", "Modo de teste" (interruptor),
+  menu com "Gerar novo token", "Desvincular", "Desativar".
+* Linha 1 (3 cards iguais, como a página da pessoa):
+  * **Agora**: selo "No pulso"/"Fora do pulso"; bateria (barra + % + estimativa "Dura até…" ou
+    "Carregando"); Wi-Fi (rede, sinal); Última comunicação; Ligada desde (último boot + motivo).
+  * **Bateria nas últimas 24 horas**: gráfico de linha 0–100% com faixa roxa até 20%.
+  * **Detecções em 30 dias**: números grandes (alertas, quedas, SOS, cancelados na pulseira,
+    alarmes falsos) e latência mediana / p95 até o servidor (RNF01: meta ≤ 10 s).
+* **Atualização remota** (largura total): job atual como trilha de etapas (Oferecida → Baixando →
+  Instalada → Confirmada; falhas em roxo — atenção com a pulseira, já que o laranja é reservado a quem
+  pode precisar de ajuda — com o motivo em linguagem simples: "O arquivo chegou
+  corrompido e foi descartado", "A versão nova não confirmou a inicialização e a pulseira voltou
+  para a 1.0.3", "Adiada: bateria abaixo de 40%", "Adiada: há um alerta aberto"); formulário
+  (administrador): versão publicada, "Corromper o download (teste)", "Enviar atualização" —
+  desabilitado com explicação quando há alerta aberto (RN06) ou bateria < 40% (RNF09); histórico
+  em tabela (Quando, De → Para, Resultado, Detalhe).
+* **Calibração da detecção** (administrador): limiares editáveis (impacto em g, queda livre em g e
+  ms, janela do impacto, imobilidade, limiar sem queda livre, segurar SOS em ms, intervalos de
+  telemetria e medição) com "Salvar" (versão de configuração aumenta e a pulseira recebe na próxima
+  telemetria) e a tabela das últimas detecções (Quando, Impacto, Queda livre, Orientação, Como
+  terminou, Teste).
+* **Vínculo e acesso** (administrador): pessoa vinculada (seletor), ativar/desativar com as
+  mensagens das regras RN04/RN05 e do consentimento, token (dica dos últimos caracteres + gerar
+  novo).
+
+## Versões de firmware — `/pulseiras/firmware` (administrador)
+
+* Título "Versões de firmware", subtítulo "Publique uma versão para que as pulseiras se atualizem
+  pela rede, sem cabo."
+* Card "Enviar nova versão": área de soltar arquivo `.bin` (borda tracejada `--ew-border`, raio 12),
+  Versão (preenchida a partir do nome do arquivo quando possível), Notas, "Enviar". Erros de
+  validação em português ("Este arquivo não é um firmware de ESP32-C3", "A versão gravada no
+  arquivo é 1.0.4, mas você informou 1.0.5", "O arquivo passa do tamanho da partição").
+* Card com a tabela: Versão, Situação (Rascunho neutro / Publicada verde / Retirada neutro),
+  Tamanho, SHA-256 (8 primeiros caracteres, copiar), Enviada (quem/quando), Resultado ("3
+  atualizadas · 1 revertida · 0 em andamento"), ações (Publicar, Retirar, Excluir rascunho) com
+  confirmação.
+
+## Ajustes — `/ajustes`
+
+Coluna de seções à esquerda (desktop) ou lista no celular; cada seção é um card.
+* **Seu perfil**: nome, e-mail (somente leitura), telefone; "Salvar". **Senha**: atual, nova,
+  confirmar.
+* **Notificações neste aparelho**: situação (Ativadas / Desativadas / Bloqueadas no navegador /
+  Este navegador não recebe notificações), "Ativar notificações", "Enviar notificação de teste",
+  dica para iPhone ("Adicione o ElderWatch à Tela de Início para receber alertas"), alarme sonoro
+  do painel (ligado/desligado, "Testar alarme").
+* **Pessoas acompanhadas**: lista (avatar, nome, idade, endereço curto, selo de consentimento) com
+  "Editar" → modal com os dados de cuidado (telefone, situação, endereço, bairro, cidade, como
+  entrar e versão curta, Wi-Fi da casa, faixa normal de batimentos, oxigenação mínima) e o
+  consentimento ("Registrado por Ana Souza em 17/08/2026" ou "Registrar consentimento").
+  Administrador: "Adicionar pessoa", exportar dados (JSON) e excluir (confirmação digitando o
+  nome; avisa que apaga leituras e histórico).
+* **Contatos de emergência**: por pessoa, lista com a descrição do slide 4 ("SMS, só quedas"),
+  adicionar/editar/remover, mensagens RN05.
+* **Usuários** (administrador): tabela (Nome, E-mail, Papel, Pessoas, Último acesso, Situação) e
+  modal de criação/edição.
+* **Privacidade**: o que é coletado e para quê, retenção de 90 dias das leituras, quem acessa,
+  direitos do titular (exportação, exclusão) e o aviso de que o ElderWatch não faz diagnóstico.
+* **Sobre**: versão do painel, versão de firmware mais recente, equipe (Alex Barros, Lucas Pereira
+  Silva, Rafael Mariano de Paula Dias — Projeto Integrador V, UNIPAM; orientação do Prof. Ms. Eder
+  Manoel de Santana).
+
+## Batimentos e oxigenação — `/pessoas/:id/batimentos` (RF14)
+
+* Título "Batimentos e oxigenação", subtítulo "Maria Aparecida · uma média a cada 10 minutos" e
+  link "Voltar para a Maria".
+* Seletor de período (botões segmentados no estilo dos filtros do histórico): 24 horas, 7 dias,
+  30 dias, 90 dias.
+* Linha de números (cards): batimentos média/mín./máx., oxigenação média/mín., quantidade de
+  leituras.
+* Gráficos de linha (batimentos com "Faixa normal dela"; oxigenação com "Normal"), marcadores de
+  quedas do período.
+* Rodapé: "As leituras ficam guardadas por 90 dias. Valores de acompanhamento, não são
+  diagnóstico."
+
+## Celular (todas as telas)
+
+* Barra superior escura (56 px) com logo, resumo de estado e menu (abre a barra lateral).
+* Conteúdo com margem de 16 px; cards empilhados; tabelas viram listas de cards.
+* Com alerta aberto, `/` e `/alertas/:id` mostram a tela de socorro do slide 9; "Abrir o painel
+  completo" leva a `/alertas/:id?completo=1`.

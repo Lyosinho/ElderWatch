@@ -1,0 +1,34 @@
+{
+  "api": "http://localhost:3000",
+  "devices": [
+    {
+      "serial": "EW-0001",
+      "token": "ewd.EW-0001.SUBSTITUA_PELO_TOKEN_GERADO_NO_CADASTRO_000",
+      "name": "Maria Aparecida",
+      "hrBase": 72,
+      "spo2Base": 97,
+      "battery": 64,
+      "drain": 2.23,
+      "ssid": "Souza_Casa"
+    },
+    {
+      "serial": "EW-0002",
+      "token": "ewd.EW-0002.SUBSTITUA_PELO_TOKEN_GERADO_NO_CADASTRO_000",
+      "name": "José Carlos",
+      "hrBase": 67,
+      "spo2Base": 96,
+      "battery": 82,
+      "ssid": "Carlos_2G"
+    },
+    {
+      "serial": "EW-0003",
+      "token": "ewd.EW-0003.SUBSTITUA_PELO_TOKEN_GERADO_NO_CADASTRO_000",
+      "name": "Helena Ferreira",
+      "hrBase": 69,
+      "spo2Base": 98,
+      "battery": 14,
+      "drain": 3,
+      "ssid": "Ferreira_Net"
+    }
+  ]
+}

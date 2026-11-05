@@ -1,0 +1,21 @@
+.skeleton {
+  display: block;
+  background: linear-gradient(90deg, #eef1f1 0%, #f6f8f8 50%, #eef1f1 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

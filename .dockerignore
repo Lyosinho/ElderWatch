@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+**/.pio
+**/data
+**/coverage
+**/playwright-report
+**/test-results
+**/.sim-data
+tools/pixel/out
+tools/pixel/reference
+docs/referencias
+firmware
+.git
+.env
+.env.*
+!.env.example

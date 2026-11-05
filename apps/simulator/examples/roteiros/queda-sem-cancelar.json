@@ -1,0 +1,8 @@
+{
+  "description": "Queda sem cancelamento (UC01): a pessoa fica parada, depois se mexe",
+  "steps": [
+    { "at": 20, "action": "fall", "impactG": 3.8 },
+    { "at": 200, "action": "move" },
+    { "at": 600, "action": "exit" }
+  ]
+}

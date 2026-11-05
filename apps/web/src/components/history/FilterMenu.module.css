@@ -1,0 +1,97 @@
+/* Pílula de filtro do histórico — slide 8: 36 px de altura, borda 1 px, raio 10 px. */
+.root {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 15.5px 0 15.5px;
+  gap: 0;
+  border: 0;
+  border-radius: var(--ew-radius-button);
+  background: var(--ew-surface);
+  /* borda de 1,5 px, como nos botões brancos do slide 8 */
+  box-shadow: inset 0 0 0 1.5px var(--ew-border);
+  color: var(--ew-text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--ew-duration) var(--ew-ease);
+}
+
+.pill:hover,
+.pillOpen {
+  background: #f6f8f8;
+}
+
+.pill:focus-visible {
+  outline: 2px solid var(--ew-focus);
+  outline-offset: 2px;
+}
+
+.icon {
+  display: inline-flex;
+  width: 18px;
+  margin-right: 9.5px;
+}
+
+.label {
+  letter-spacing: -0.008em;
+}
+
+.chevron {
+  margin-left: 9.5px;
+  flex: none;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  min-width: 100%;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--ew-surface);
+  box-shadow:
+    0 0 0 1px var(--ew-border),
+    0 12px 32px rgba(28, 35, 38, 0.14);
+  outline: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ew-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.option[aria-selected='true'] {
+  font-weight: 600;
+}
+
+.optionActive {
+  background: var(--ew-bg);
+}
+
+@media (max-width: 1023px) {
+  .pill {
+    height: 40px;
+  }
+}

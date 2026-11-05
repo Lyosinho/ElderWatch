@@ -1,0 +1,47 @@
+.card {
+  background: var(--ew-surface);
+  border-radius: var(--ew-radius-card);
+  padding: 24.5px var(--ew-card-padding-x) 24px;
+  min-width: 0;
+}
+
+.flush {
+  padding: 0;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 24px;
+}
+
+.title {
+  margin-left: -0.5px;
+  font: var(--ew-type-card-title);
+  letter-spacing: var(--ew-ls-card-title);
+  color: var(--ew-text);
+  white-space: nowrap;
+}
+
+.meta {
+  font: var(--ew-type-meta);
+  letter-spacing: -0.0095em;
+  color: var(--ew-text-2);
+  text-align: right;
+  min-width: 0;
+}
+
+@media (max-width: 1023px) {
+  .card {
+    padding: 20px 18px;
+    border-radius: 16px;
+  }
+  .header {
+    flex-wrap: wrap;
+  }
+  .meta {
+    text-align: left;
+  }
+}

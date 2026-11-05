@@ -1,0 +1,11 @@
+# HTTPS automático (Let's Encrypt) na frente da API do ElderWatch.
+# O SSE (/api/stream) passa sem buffer: o Caddy repassa text/event-stream imediatamente.
+{$DOMAIN} {
+	encode gzip zstd
+	reverse_proxy app:3000 {
+		flush_interval -1
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+}

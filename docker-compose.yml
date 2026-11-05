@@ -1,0 +1,72 @@
+# ElderWatch em produção: PostgreSQL + API (que também serve o painel).
+#   docker compose up -d --build                       → http://localhost:3000
+#   DOMAIN=elderwatch.exemplo.com.br docker compose --profile https up -d --build
+#                                                      → https://elderwatch.exemplo.com.br (certificado automático)
+# Variáveis em .env (copie de .env.example). Detalhes em docs/DEPLOY.md.
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: elderwatch
+      POSTGRES_USER: elderwatch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-troque-esta-senha}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U elderwatch -d elderwatch']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://elderwatch:${POSTGRES_PASSWORD:-troque-esta-senha}@db:5432/elderwatch
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-}
+      APP_TIMEZONE: ${APP_TIMEZONE:-America/Sao_Paulo}
+      # true quando houver proxy na frente (perfil https/Caddy); false com acesso direto à porta 3000
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      # vazio = Secure em produção; use false para acessar por http://IP-da-rede (sem HTTPS)
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:equipe@elderwatch.app}
+      SMS_PROVIDER: ${SMS_PROVIDER:-console}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_FROM: ${TWILIO_FROM:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Equipe ElderWatch}
+      SEED: ${SEED:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - '${APP_PORT:-3000}:3000'
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ['https']
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      DOMAIN: ${DOMAIN:?Defina DOMAIN no .env para usar HTTPS}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

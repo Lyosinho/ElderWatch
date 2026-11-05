@@ -1,0 +1,39 @@
+.track {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+}
+
+.green {
+  background: var(--ew-green-tint);
+}
+.green .fill {
+  background: var(--ew-green);
+}
+
+.purple {
+  background: var(--ew-purple-tint);
+}
+.purple .fill {
+  background: var(--ew-purple);
+}
+
+.ink {
+  background: var(--ew-track);
+}
+.ink .fill {
+  background: var(--ew-ink);
+}
+
+.orange {
+  background: var(--ew-orange-tint);
+}
+.orange .fill {
+  background: var(--ew-orange);
+}

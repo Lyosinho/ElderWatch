@@ -1,0 +1,180 @@
+/* Tabela do histórico — slide 8. Colunas em x = 352 / 463 / 637,5 / 762,5 / 990 / 1152 (largura útil 1016). */
+.table {
+  margin-top: -0.25px;
+}
+
+.row {
+  display: grid;
+  /* As larguras do slide como frações da largura útil (1016 px em 1440 px de tela): no tamanho do
+     slide ficam idênticas; um pouco abaixo disso encolhem juntas em vez de cortar a última coluna. */
+  grid-template-columns:
+    minmax(0, 111fr) minmax(0, 174.5fr) minmax(0, 125fr) minmax(0, 227.5fr) minmax(0, 162fr)
+    minmax(0, 216fr);
+  align-items: center;
+}
+
+.head {
+  padding: 0.5px 0 10.25px;
+  border-bottom: 1px solid var(--ew-border);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ew-text-2);
+}
+
+.head > span {
+  white-space: nowrap;
+}
+
+.body {
+  position: relative;
+  height: 50px;
+  font-size: 14.5px;
+  line-height: 20px;
+  color: var(--ew-text);
+}
+
+.body + .body {
+  height: 51px;
+  border-top: 1px solid var(--ew-border);
+}
+
+.body > span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.muted {
+  color: var(--ew-text-3);
+}
+
+.highlighted {
+  background: var(--ew-bg);
+  border-radius: 10px;
+}
+
+.body:hover {
+  background: linear-gradient(90deg, transparent, #f8fafa 4%, #f8fafa 96%, transparent);
+}
+
+.when {
+  font-variant-numeric: tabular-nums;
+}
+
+/* a linha inteira é clicável */
+.rowLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.rowLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+}
+
+.rowLink:focus-visible {
+  outline: none;
+}
+
+.rowLink:focus-visible::after {
+  outline: 2px solid var(--ew-focus);
+  outline-offset: -2px;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10.75px;
+}
+
+.avatar {
+  flex: none;
+}
+
+.personName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* no slide o avatar das linhas canceladas fica a 60% (fundo #eaeeee, letras #8a9598) */
+.muted .avatar {
+  opacity: 0.6;
+}
+
+.test {
+  margin-left: 8px;
+  height: 22px;
+  font-size: 12px;
+}
+
+.response {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.bar {
+  flex: none;
+}
+
+.responseText {
+  font-variant-numeric: tabular-nums;
+}
+
+.none {
+  color: var(--ew-text-3);
+}
+
+/* ---------- Telas menores: cada alerta vira um cartão ----------
+   Abaixo de 1366 px a coluna "Tempo de resposta" (barra de 109 px + valor) não cabe mais. */
+@media (max-width: 1365px) {
+  .head {
+    display: none;
+  }
+  .row.body {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'person when'
+      'what what'
+      'ended ended'
+      'who response';
+    height: auto;
+    row-gap: 4px;
+    padding: 14px 0;
+    font-size: 14px;
+  }
+  .body > :nth-child(1) {
+    grid-area: when;
+    justify-self: end;
+    color: var(--ew-text-2);
+  }
+  .body > :nth-child(2) {
+    grid-area: person;
+  }
+  .body > :nth-child(3) {
+    grid-area: what;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .body > :nth-child(4) {
+    grid-area: ended;
+    white-space: normal;
+  }
+  .body > :nth-child(5) {
+    grid-area: who;
+    margin-top: 6px;
+    color: var(--ew-text-2);
+  }
+  .body > :nth-child(6) {
+    grid-area: response;
+    justify-self: end;
+    margin-top: 6px;
+  }
+  .bar {
+    display: none;
+  }
+}

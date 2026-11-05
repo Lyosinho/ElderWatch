@@ -1,0 +1,151 @@
+/* Ajustes: seções à esquerda (sobre o fundo cinza) e conteúdo em cards brancos. */
+.page {
+  padding-bottom: 44px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 26px;
+  margin-top: 26.75px;
+  align-items: start;
+}
+
+.nav {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5px;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--ew-radius-nav);
+  font: var(--ew-type-nav);
+  letter-spacing: -0.005em;
+  color: var(--ew-text-2);
+  transition: background-color var(--ew-duration) var(--ew-ease), color var(--ew-duration) var(--ew-ease);
+}
+
+.navItem:hover {
+  color: var(--ew-text);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.navActive,
+.navActive:hover {
+  background: var(--ew-surface);
+  color: var(--ew-text);
+}
+
+.navIcon {
+  flex: none;
+}
+
+.navText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.navLabel {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.navDescription {
+  font: var(--ew-type-secondary);
+  color: var(--ew-text-2);
+}
+
+.navChevron {
+  flex: none;
+  color: var(--ew-text-3);
+}
+
+.logout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-top: 1px solid var(--ew-border);
+  border-radius: 0;
+  padding-top: 14px;
+  font: var(--ew-type-nav);
+  color: var(--ew-text-2);
+  text-align: left;
+}
+
+.logout:hover:not(:disabled) {
+  color: var(--ew-orange-text);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-width: 0;
+}
+
+/* ---------- celular ---------- */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 16px;
+  margin-left: -6px;
+  padding: 6px;
+  border-radius: 8px;
+  font-size: 14.5px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--ew-text-2);
+}
+
+.mobileList {
+  margin-top: 20px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--ew-surface);
+}
+
+.mobileList .nav {
+  position: static;
+  gap: 8px;
+}
+
+.mobileList .navItem {
+  min-height: 60px;
+  color: var(--ew-text);
+}
+
+.mobileList .navItem + .navItem,
+.mobileList li + li .navItem {
+  border-top: 1px solid var(--ew-border);
+  border-radius: 0;
+}
+
+.mobileList .logout {
+  min-height: 52px;
+}
+
+@media (max-width: 1023px) {
+  .content {
+    gap: 16px;
+    margin-top: 20px;
+  }
+}

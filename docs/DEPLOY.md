@@ -1,0 +1,125 @@
+# Como rodar e publicar
+
+## 1. No computador, sem Docker (desenvolvimento e apresentação)
+
+Requisitos: Node.js 22 e pnpm 8 (`npm install -g pnpm@8` ou `corepack enable`).
+
+```bash
+pnpm install
+pnpm dev
+```
+
+* Painel: http://localhost:5173 (o Vite repassa `/api` para a API em http://localhost:3000).
+* O banco embutido (PGlite, o próprio PostgreSQL em WebAssembly) fica em `apps/api/data/pglite`
+  e nasce com a demonstração: as pessoas, as pulseiras e o histórico dos slides, deslocados para
+  hoje.
+* Contas (senha `elderwatch`): `ana@elderwatch.app` (cuidadora), `pedro@elderwatch.app`
+  (cuidador) e `equipe@elderwatch.app` (administrador).
+* Para as pulseiras aparecerem "conectadas", rode o simulador em outro terminal
+  ([`SIMULADOR.md`](./SIMULADOR.md)) ou ligue a pulseira real apontando para
+  `http://IP-DO-COMPUTADOR:3000`.
+* Para recomeçar do zero, apague `apps/api/data/`.
+
+### Reproduzir exatamente uma tela dos slides
+
+```bash
+DATABASE_URL=pglite:memory SEED=slides DEMO_CLOCK=2026-09-27T14:33:02-03:00 DEMO_CLOCK_MODE=frozen pnpm --filter @elderwatch/api dev
+pnpm --filter @elderwatch/web dev
+```
+
+Horários de cada tela em [`apps/api/README.md`](../apps/api/README.md). Com
+`DEMO_CLOCK_MODE=flowing` o relógio anda a partir do horário escolhido (a história continua: o
+Pedro é avisado às 14:33:20 se ninguém clicar em "Estou a caminho").
+
+### Celular na mesma rede (sem HTTPS)
+
+O Vite de desenvolvimento só atende o próprio computador. Para abrir o painel no celular pela
+rede, rode o painel com `pnpm --filter @elderwatch/web dev --host` e acesse
+`http://IP-DO-COMPUTADOR:5173` (o firewall do Windows pode pedir permissão). Mesmo assim,
+**notificações push exigem HTTPS** (exceto em `localhost`): para testar o push no celular, use o
+item 3 com um domínio ou um túnel HTTPS (por exemplo `cloudflared tunnel --url
+http://localhost:3000` apontando para o build de produção do item 2).
+
+## 2. Build de produção sem Docker
+
+```bash
+pnpm install
+pnpm build                                   # shared + painel (apps/web/dist) + API (apps/api/dist)
+cd apps/api
+DATABASE_URL=postgres://usuario:senha@localhost:5432/elderwatch \
+WEB_DIST=../web/dist NODE_ENV=production APP_URL=https://seu-dominio \
+ADMIN_EMAIL=voce@exemplo.com ADMIN_PASSWORD='uma-senha-forte' \
+node dist/server.js
+```
+
+A API aplica as migrações ao subir e serve o painel na mesma porta. `ADMIN_EMAIL` e
+`ADMIN_PASSWORD` criam o primeiro administrador numa instalação vazia. Para experimentar o build
+no próprio computador, sem PostgreSQL e sem HTTPS, troque por `DATABASE_URL=pglite:memory`,
+`APP_URL=http://localhost:3000` e `COOKIE_SECURE=false` (em produção o cookie de sessão é
+`Secure` e só trafega por HTTPS).
+
+## 3. Servidor com Docker Compose (PostgreSQL + HTTPS)
+
+```bash
+cp .env.example .env        # ajuste senhas, APP_URL, VAPID e SMS
+docker compose up -d --build                          # http://SERVIDOR:3000
+# com domínio próprio e certificado automático (Let's Encrypt):
+DOMAIN=elderwatch.exemplo.com.br docker compose --profile https up -d --build
+```
+
+* O DNS do domínio precisa apontar para o servidor, com as portas 80 e 443 abertas.
+* Com o perfil `https`, defina `TRUST_PROXY=true` e `APP_URL=https://SEU_DOMINIO` no `.env`.
+* Sem HTTPS, acessando por `http://IP`, defina `COOKIE_SECURE=false` (senão o navegador não
+  guarda o cookie de sessão).
+* Atualizar: `git pull && docker compose up -d --build`. Backup do banco:
+  `docker compose exec db pg_dump -U elderwatch elderwatch > backup.sql`.
+
+Qualquer serviço que rode contêineres e PostgreSQL gerenciado (Render, Railway, Fly.io, uma VPS
+comum) serve: use o `Dockerfile` da raiz e as variáveis de `apps/api/.env.example`.
+
+> O `Dockerfile` e o `docker-compose.yml` não foram executados durante o desenvolvimento (o
+> Docker da máquina de desenvolvimento estava desligado). O CI do GitHub
+> (`.github/workflows/ci.yml`) compila a imagem a cada push; faça um teste completo antes da
+> apresentação. O caminho de produção verificado é o do item 2 (o mesmo build, sem contêiner).
+
+## 4. Notificações no celular (Web Push)
+
+1. Gere as chaves: `pnpm --filter @elderwatch/api vapid` e copie `VAPID_PUBLIC_KEY` e
+   `VAPID_PRIVATE_KEY` para o `.env`.
+2. Acesse o painel **por HTTPS** no celular, entre e vá em **Ajustes → Notificações neste
+   aparelho → Ativar notificações**.
+3. No iPhone (iOS 16.4 ou mais novo) é preciso primeiro **Compartilhar → Adicionar à Tela de
+   Início** e abrir o ElderWatch por esse ícone.
+4. O botão **Enviar teste**, na mesma seção, confirma que está funcionando.
+
+Notificações da web não furam o modo silencioso (ver [`DECISOES.md`](./DECISOES.md), D06); por
+isso o SMS existe como canal complementar.
+
+## 5. SMS (Twilio)
+
+1. Crie uma conta no Twilio e um número com SMS.
+2. No `.env`: `SMS_PROVIDER=twilio`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`
+   (formato `+55…` ou o número do Twilio).
+3. Opcional: para registrar a entrega ("entregue às 14:32:21"), a API informa ao Twilio a URL
+   `API_PUBLIC_URL/api/webhooks/twilio/status` (precisa ser pública).
+
+Com `SMS_PROVIDER=console`, as mensagens só aparecem no log da API.
+
+## 6. Pulseiras
+
+1. No painel, como administrador: **Pulseiras → Cadastrar pulseira** (ex.: `EW-0004`). O token
+   aparece **uma única vez**; copie.
+2. Grave o firmware ([`FIRMWARE.md`](./FIRMWARE.md)) e, no console serial:
+   `wifi NOME_DA_REDE SENHA`, `api https://SEU_DOMINIO`, `token ewd.EW-0004.…`, `reboot`.
+3. Vincule a pulseira à pessoa e ative (exige consentimento registrado e pelo menos um contato
+   de emergência — RN04, RN05).
+4. Para os testes de aceite, ligue o **Modo de teste** da pulseira ([`TESTES.md`](./TESTES.md)).
+
+## 7. Atualizar o firmware pela rede (OTA)
+
+1. `cd firmware && pio run -e esp32c3` (ou `esp32c3-lowpower`) com a nova `FW_VERSION`.
+2. Painel → **Pulseiras → Versões de firmware → Enviar nova versão** com o
+   `.pio/build/<env>/firmware.bin`. O servidor confere chip, tamanho e versão gravada.
+3. **Publicar**: as pulseiras com versão menor recebem a oferta na próxima telemetria (se a
+   bateria estiver acima de 40% e não houver alerta aberto) e o resultado aparece no detalhe de
+   cada pulseira.

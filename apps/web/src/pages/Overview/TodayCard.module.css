@@ -1,0 +1,65 @@
+/* Card "Hoje" — slide 4 (x 324, y 496,5, 601 × 295,5). */
+.card {
+  padding-bottom: 20px;
+}
+
+.count {
+  font-size: 13.5px;
+  letter-spacing: 0;
+}
+
+.list {
+  margin-top: 6.5px;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 72.5px minmax(0, 1fr);
+  align-items: start;
+  padding: 14.25px 0 14.75px;
+}
+
+.item + .item {
+  border-top: 1px solid var(--ew-border);
+}
+
+.time {
+  margin-top: -0.5px;
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text-2);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 6px;
+}
+
+.text:hover .main {
+  text-decoration: underline;
+  text-decoration-color: var(--ew-border);
+  text-underline-offset: 3px;
+}
+
+.main {
+  font-size: 14.5px;
+  line-height: 20px;
+  color: var(--ew-text);
+}
+
+.sub {
+  margin-top: 1.75px;
+  margin-left: -0.5px;
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--ew-text-2);
+}
+
+@media (max-width: 599px) {
+  .item {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+}

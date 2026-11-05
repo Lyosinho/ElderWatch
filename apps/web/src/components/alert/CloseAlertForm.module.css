@@ -1,0 +1,131 @@
+/* "Encerrar o alerta" — slide 6: opções 185 × 48 (borda 1,5 px), área de texto 575 × 69, botão 151 × 46. */
+.form {
+  margin-top: 16.5px;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding-left: 14px;
+  border: 1.5px solid var(--ew-border);
+  border-radius: 11px;
+  background: var(--ew-surface);
+  cursor: pointer;
+  transition: border-color var(--ew-duration) var(--ew-ease), box-shadow var(--ew-duration) var(--ew-ease);
+}
+
+.option:hover {
+  border-color: #c6cdcf;
+}
+
+.checked,
+.checked:hover {
+  border-color: var(--ew-ink);
+  box-shadow: inset 0 0 0 0.5px var(--ew-ink);
+}
+
+/* o rádio nativo cobre o cartão inteiro (invisível): o clique em qualquer ponto o marca */
+.radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.circle {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.75px var(--ew-text-3);
+  background: #ffffff;
+  transition: box-shadow var(--ew-duration) var(--ew-ease);
+}
+
+.checked .circle {
+  box-shadow: inset 0 0 0 6px var(--ew-ink);
+}
+
+.radio:focus-visible + .circle {
+  outline: 2px solid var(--ew-focus);
+  outline-offset: 2px;
+}
+
+.optionLabel {
+  margin-left: 10.5px;
+  font-size: 14.5px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--ew-text);
+  white-space: nowrap;
+}
+
+.note {
+  display: block;
+  width: 100%;
+  height: 69px;
+  margin-top: 12px;
+  padding: 12.5px 13.5px;
+  border: 1.5px solid var(--ew-border);
+  border-radius: 11px;
+  background: var(--ew-surface);
+  font-size: 14.5px;
+  line-height: 20px;
+  color: var(--ew-text);
+  resize: none;
+  outline: none;
+  transition: border-color var(--ew-duration) var(--ew-ease), box-shadow var(--ew-duration) var(--ew-ease);
+}
+
+.note::placeholder {
+  color: var(--ew-text-3);
+}
+
+.note:focus {
+  border-color: var(--ew-green);
+  box-shadow: 0 0 0 3px var(--ew-green-tint);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.hint,
+.error {
+  font-size: 14.5px;
+  line-height: 20px;
+  letter-spacing: -0.02em;
+  color: var(--ew-text-2);
+}
+
+.error {
+  color: var(--ew-orange-text);
+}
+
+@media (max-width: 719px) {
+  .options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

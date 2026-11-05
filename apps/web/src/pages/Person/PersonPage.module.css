@@ -1,0 +1,293 @@
+/* Página da pessoa — medidas do slide 7 (1440×900). Cards: 324→1396; linha de baixo 3 × 340 px. */
+.page {
+  padding-bottom: 44px;
+}
+
+.avatar {
+  margin-top: 1.75px;
+  /* o cabeçalho separa os blocos em 24 px; no slide o título começa 18 px depois do avatar */
+  margin-right: -6px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 8.75px;
+}
+
+.badgeLink {
+  display: inline-flex;
+  border-radius: var(--ew-radius-pill);
+  text-decoration: none;
+}
+
+.badgeLink:focus-visible {
+  outline: 2px solid var(--ew-focus);
+  outline-offset: 2px;
+}
+
+.call {
+  padding: 0 21.5px 0 21px;
+}
+
+/* borda de 1,5 px como no slide 7 (o botão padrão usa 1 px) */
+.actions .call {
+  box-shadow: inset 0 0 0 1.5px var(--ew-border);
+}
+
+/* Selos do cabeçalho e do card da pulseira: letras um pouco mais juntas que o selo padrão. */
+.actions .statusBadge,
+.cardBadge.cardBadge {
+  letter-spacing: -0.026em;
+}
+
+/* No slide 7 o subtítulo fica 2 px acima do da visão geral. */
+.subtitleText {
+  position: relative;
+  top: -2px;
+}
+
+.hrTitle {
+  margin-left: 1px;
+}
+
+/* ---------- Batimentos nas últimas 24 horas ---------- */
+.hrCard {
+  margin-top: 24.75px;
+}
+
+.titleLink {
+  color: inherit;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.titleLink:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.titleLink:focus-visible {
+  outline: 2px solid var(--ew-focus);
+  outline-offset: 3px;
+}
+
+.hrChart {
+  margin-top: 20px;
+}
+
+/* ---------- Linha de baixo ---------- */
+.bottomRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+  margin-top: 26px;
+}
+
+.smallCard {
+  min-height: 293px;
+}
+
+.spo2Chart {
+  margin-top: 11.5px;
+}
+
+/* Pulseira */
+.battery {
+  margin-top: 17.5px;
+}
+
+.batteryLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14.25px;
+  line-height: 18px;
+}
+
+.batteryLabel {
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--ew-text);
+}
+
+.batteryLow {
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ew-purple-text);
+}
+
+.batteryPct {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text);
+}
+
+.batteryBar {
+  margin-top: 9px;
+}
+
+.batteryHint {
+  margin-top: 8.5px;
+  font: var(--ew-type-meta);
+  letter-spacing: 0;
+  color: var(--ew-text-2);
+}
+
+.facts {
+  margin-top: 15.5px;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 76.5px minmax(0, 1fr);
+  padding: 11.5px 0 12.5px;
+  border-top: 1px solid var(--ew-border);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.fact dt {
+  color: var(--ew-text-2);
+}
+
+.fact dd {
+  font-size: 14.25px;
+  letter-spacing: -0.01em;
+  color: var(--ew-text);
+  overflow-wrap: anywhere;
+}
+
+/* Alertas recentes */
+.seeAll {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--ew-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  border-radius: 4px;
+}
+
+.seeAll:hover {
+  color: var(--ew-ink);
+}
+
+.seeAll:focus-visible {
+  outline: 2px solid var(--ew-focus);
+  outline-offset: 2px;
+}
+
+.recent {
+  margin-top: 20.75px;
+}
+
+.recentItem + .recentItem {
+  border-top: 1px solid var(--ew-border);
+}
+
+.recentLink {
+  display: block;
+  padding: 0 0 14.5px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.recentItem + .recentItem .recentLink {
+  padding-top: 14.5px;
+}
+
+.recentLink:hover .recentType {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.recentLink:focus-visible {
+  outline: 2px solid var(--ew-focus);
+  outline-offset: 2px;
+}
+
+.recentTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.recentType {
+  font-size: 14.25px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ew-text);
+}
+
+.recentWhen {
+  font-size: 13.5px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text-2);
+  white-space: nowrap;
+}
+
+.recentSub {
+  display: block;
+  margin-top: 3.75px;
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--ew-text-2);
+}
+
+.recentMuted .recentType {
+  color: var(--ew-text);
+}
+
+.skeletonHeader {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding-top: 34.5px;
+}
+
+/* ---------- Telas menores ---------- */
+@media (max-width: 1199px) {
+  .header.header {
+    flex-wrap: wrap;
+    row-gap: 16px;
+  }
+  .actions {
+    padding-top: 0;
+  }
+  .bottomRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .bottomRow > :last-child {
+    grid-column: 1 / -1;
+  }
+  .smallCard {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .avatar {
+    display: none;
+  }
+  .actions {
+    padding-top: 0;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hrCard {
+    margin-top: 20px;
+  }
+  .bottomRow {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 16px;
+  }
+}

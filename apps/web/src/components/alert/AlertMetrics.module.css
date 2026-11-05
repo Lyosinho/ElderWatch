@@ -1,0 +1,95 @@
+/* Três colunas iguais com divisórias de 1 px (slides 5 e 6). */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+
+.metric {
+  min-width: 0;
+  height: 95px;
+  padding-top: 3.25px;
+}
+
+.metric + .metric {
+  border-left: 1px solid var(--ew-border);
+  padding-left: 22px;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+  font-size: 13.25px;
+  line-height: 20px;
+  color: var(--ew-text-2);
+  white-space: nowrap;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.value {
+  margin: 4.25px 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 9.5px;
+  height: 44px;
+  white-space: nowrap;
+}
+
+.part {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.number {
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text);
+}
+
+.unit {
+  font-size: 15.25px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--ew-text-2);
+}
+
+.sub {
+  margin: 0.75px 0 0 -0.5px;
+  font-size: 13.5px;
+  line-height: 18px;
+  letter-spacing: -0.015em;
+  color: var(--ew-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.highlight {
+  color: var(--ew-orange-text);
+}
+
+@media (max-width: 719px) {
+  .metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .metric {
+    height: auto;
+    padding: 12px 0;
+  }
+  .metric + .metric {
+    border-left: 0;
+    border-top: 1px solid var(--ew-border);
+    padding-left: 0;
+  }
+}

@@ -1,0 +1,59 @@
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ew-avatar);
+  color: var(--ew-ink);
+  font-weight: 600;
+  letter-spacing: 0;
+  user-select: none;
+}
+
+.dark {
+  background: var(--ew-sidebar-avatar);
+  color: #ffffff;
+}
+
+.s26 {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+  line-height: 26px;
+}
+
+.s36 {
+  width: 36px;
+  height: 36px;
+  font-size: 14px;
+  line-height: 36px;
+}
+
+.s40 {
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+  line-height: 40px;
+}
+
+.s84 {
+  width: 84px;
+  height: 84px;
+  font-size: 19px;
+  line-height: 84px;
+}
+
+.s28 {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+  line-height: 28px;
+}
+
+.s60 {
+  width: 60px;
+  height: 60px;
+  font-size: 19px;
+  line-height: 60px;
+}

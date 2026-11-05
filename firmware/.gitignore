@@ -1,0 +1,6 @@
+.pio/
+# configuração resolvida do ESP-IDF (gerada a partir de sdkconfig.defaults a cada build)
+sdkconfig.esp32c3-lowpower
+sdkconfig.esp32c3-lowpower.old
+include/secrets.h
+dependencies.lock

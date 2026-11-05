@@ -1,0 +1,35 @@
+{
+  "name": "elderwatch",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ElderWatch: pulseira de monitoramento e alerta para idosos (firmware, backend e painel web)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@8.15.9",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @elderwatch/api --filter @elderwatch/web dev",
+    "build": "pnpm --filter @elderwatch/shared build && pnpm --filter @elderwatch/web build && pnpm --filter @elderwatch/api build",
+    "start": "pnpm --filter @elderwatch/api start",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "simulator": "pnpm --filter @elderwatch/simulator start",
+    "e2e": "pnpm --filter @elderwatch/web e2e",
+    "e2e:system": "pnpm --filter @elderwatch/web e2e:system",
+    "smoke:prod": "node apps/web/scripts/prod-smoke.mjs",
+    "pixel": "pnpm --filter @elderwatch/pixel compare"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.9.9",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.71.0"
+  }
+}

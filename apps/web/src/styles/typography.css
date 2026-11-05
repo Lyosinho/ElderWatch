@@ -1,0 +1,82 @@
+/*
+ * Classes utilitárias de tipografia (papéis medidos nas telas). Use-as em vez de repetir
+ * tamanho/peso/espaçamento. Todas herdam 'cv11' do body.
+ */
+.t-page-title {
+  font: var(--ew-type-page-title);
+  letter-spacing: var(--ew-ls-page-title);
+  color: var(--ew-text);
+}
+
+.t-hero-title {
+  font: var(--ew-type-hero-title);
+  letter-spacing: var(--ew-ls-hero-title);
+}
+
+.t-hero-title-compact {
+  font: var(--ew-type-hero-title-compact);
+  letter-spacing: var(--ew-ls-hero-title);
+}
+
+.t-card-title {
+  font: var(--ew-type-card-title);
+  letter-spacing: var(--ew-ls-card-title);
+  color: var(--ew-text);
+}
+
+.t-subtitle {
+  font: var(--ew-type-subtitle);
+  letter-spacing: var(--ew-ls-subtitle);
+  color: var(--ew-text-2);
+}
+
+.t-name {
+  font: var(--ew-type-name);
+  color: var(--ew-text);
+}
+
+.t-body {
+  font: var(--ew-type-body);
+  color: var(--ew-text);
+}
+
+.t-secondary {
+  font: var(--ew-type-secondary);
+  color: var(--ew-text-2);
+}
+
+.t-small {
+  font: var(--ew-type-small);
+  color: var(--ew-text-2);
+}
+
+.t-meta {
+  font: var(--ew-type-meta);
+  letter-spacing: -0.01em;
+  color: var(--ew-text-2);
+}
+
+.t-table-header {
+  font: var(--ew-type-table-header);
+  color: var(--ew-text-2);
+}
+
+.t-axis {
+  font: var(--ew-type-axis);
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text-2);
+}
+
+.t-value {
+  font: var(--ew-type-value);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text);
+}
+
+.t-metric {
+  font: var(--ew-type-metric);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text);
+}

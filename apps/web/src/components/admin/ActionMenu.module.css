@@ -1,0 +1,66 @@
+.root {
+  position: relative;
+  display: inline-flex;
+}
+
+.iconOnly {
+  width: 36px;
+  padding: 0;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  min-width: 220px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--ew-surface);
+  box-shadow:
+    0 0 0 1px var(--ew-border),
+    0 16px 40px rgba(28, 35, 38, 0.16);
+  animation: pop var(--ew-duration) var(--ew-ease);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 14.5px;
+  line-height: 20px;
+  text-align: left;
+  color: var(--ew-text);
+  white-space: nowrap;
+}
+
+.item:hover:not(:disabled),
+.item:focus-visible {
+  background: var(--ew-bg);
+  outline: none;
+}
+
+.item:disabled {
+  color: var(--ew-text-3);
+}
+
+.danger:not(:disabled) {
+  color: var(--ew-orange-text);
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: inherit;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}

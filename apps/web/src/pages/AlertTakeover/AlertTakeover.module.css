@@ -1,0 +1,66 @@
+/* Visão geral em modo alerta — medidas do slide 5 (1440×900). */
+.page {
+  padding: 34px 0 42px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.heroLoading {
+  height: 243px;
+  border-radius: var(--ew-radius-card);
+  background: var(--ew-orange);
+  padding: 60px 212px;
+  opacity: 0.6;
+}
+
+.others {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.timeline {
+  min-width: 0;
+}
+
+.bottomRow {
+  display: grid;
+  grid-template-columns: minmax(0, 601fr) minmax(0, 445fr);
+  gap: 26px;
+  align-items: stretch;
+}
+
+.now,
+.where {
+  min-height: 324px;
+}
+
+.metrics {
+  margin-top: 16.5px;
+}
+
+.chart {
+  margin-top: 30px;
+}
+
+@media (max-width: 1199px) {
+  .bottomRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .now,
+  .where {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .page {
+    padding-top: 20px;
+    gap: 16px;
+  }
+  .chart {
+    margin-bottom: 24px;
+  }
+}

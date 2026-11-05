@@ -1,0 +1,24 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.stack {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+/* Botões grandes do celular (slide 9): rótulo de 17,75 px, 10 px entre ícone e texto */
+.xl > :is(a, button) {
+  gap: 10px;
+  font-size: 17.75px;
+}
+
+/* "Você está a caminho": confirmado, sem ação */
+.done:disabled {
+  background: var(--ew-orange-dark);
+  color: #ffffff;
+  opacity: 0.92;
+  cursor: default;
+}
