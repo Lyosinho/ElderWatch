@@ -28,6 +28,23 @@ export const isDeviceRoute = (url: string): boolean => url.startsWith(DEVICE_API
 const isWebhook = (url: string): boolean => url.startsWith('/api/webhooks/');
 const pathOf = (url: string): string => url.split('?')[0] ?? url;
 
+/**
+ * Caminho da API pela rota que o Fastify casou ou, sem rota, pela URL decodificada. A URL crua não
+ * serve: o roteador decodifica `%61pi` para `api` e o pedido pulava a checagem de CSRF e de sessão.
+ */
+function apiPath(req: FastifyRequest): string | null {
+  const route = req.routeOptions.url;
+  if (route?.startsWith('/api/')) return route;
+  const raw = pathOf(req.url);
+  let decoded = raw;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch {
+    // sequência % inválida: o roteador também não casa nenhuma rota
+  }
+  return decoded.startsWith('/api/') ? decoded : null;
+}
+
 export function requireUser(req: FastifyRequest): AuthUser {
   if (!req.user) throw unauthorized();
   return req.user;
@@ -44,8 +61,8 @@ export const authPlugin = fp<{ ctx: AppContext }>(async (app, { ctx }) => {
   app.decorateRequest('device', null);
 
   app.addHook('onRequest', async (req: FastifyRequest, reply: FastifyReply) => {
-    const path = pathOf(req.url);
-    if (!path.startsWith('/api/')) return;
+    const path = apiPath(req);
+    if (path === null) return;
 
     if (isDeviceRoute(path)) {
       const header = req.headers.authorization ?? '';

@@ -81,6 +81,14 @@ describe('login e sessão (RF19)', () => {
     expect(login2.statusCode).toBe(403);
   });
 
+  it('aplica CSRF e sessão também com o caminho codificado (%61pi)', async () => {
+    const login = await env.app.inject({ method: 'POST', url: '/%61pi/auth/login', payload: { email: 'ana@teste.app', password: PASSWORD } });
+    expect(login.statusCode).toBe(403);
+    expect(login.json().error).toBe('csrf');
+    const overview = await env.app.inject({ method: 'GET', url: '/%61pi/overview' });
+    expect(overview.statusCode).toBe(401);
+  });
+
   it('expira a sessão após 7 dias sem uso', async () => {
     const cookie = await login(env.app, 'ana@teste.app');
     env.clock.advance(6 * 24 * 3600_000);

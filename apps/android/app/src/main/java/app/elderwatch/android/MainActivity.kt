@@ -184,7 +184,13 @@ class MainActivity : ComponentActivity() {
 
     private fun packageUri(): Uri = Uri.parse("package:$packageName")
 
-    private fun urlFor(intent: Intent?): String = Config.baseUrl + (intent?.getStringExtra(EXTRA_PATH) ?: "/")
+    /** Só caminhos do próprio painel: outro app poderia mandar "@outro-site/entrar" e trocar o host. */
+    private fun urlFor(intent: Intent?): String {
+        val path = intent?.getStringExtra(EXTRA_PATH) ?: return Config.baseUrl + "/"
+        val url = Config.baseUrl + path
+        val safe = path.startsWith("/") && !path.startsWith("//") && Uri.parse(url).host == Config.host
+        return if (safe) url else Config.baseUrl + "/"
+    }
 
     companion object {
         private const val EXTRA_PATH = "path"
