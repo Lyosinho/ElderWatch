@@ -370,6 +370,43 @@ describe('acompanhamento pela telemetria', () => {
     expect(t2.json().followUp).toBeNull();
   });
 
+  it('volta a contar "sem se mexer" a cada nova parada e registra cada vez que a pessoa se mexe', async () => {
+    const { alertId } = await sendFall();
+    const dc = deviceClient(env.app, w.token);
+    const motion = async (at: string, still: boolean, stillMs: number) => {
+      env.clock.set(T(at));
+      await dc.telemetry({ ts: T(at).getTime(), motion: { still, stillMs } });
+    };
+    const detail = async () => alertDetailSchema.parse((await panel(env.app, w.anaCookie).get(`/api/alerts/${alertId}`)).json());
+    const movedEvents = (d: { timeline: Array<{ type: string }> }) => d.timeline.filter((e) => e.type === 'moved').length;
+
+    await motion('2026-09-27T14:32:40', true, 35_000);
+    await motion('2026-09-27T14:33:00', true, 55_000);
+    expect((await detail()).measurements.stillSince).toBe(T('2026-09-27T14:32:05').toISOString());
+
+    await motion('2026-09-27T14:33:20', false, 500);
+    let d = await detail();
+    expect(d.measurements.movedAt).toBe(T('2026-09-27T14:33:19.5').toISOString());
+    expect(movedEvents(d)).toBe(1);
+
+    // parou de novo: o contador recomeça da nova parada
+    await motion('2026-09-27T14:33:40', true, 12_000);
+    expect((await detail()).measurements.stillSince).toBe(T('2026-09-27T14:33:28').toISOString());
+
+    // mexeu entre duas telemetrias e já parou: registra o movimento e a parada nova
+    await motion('2026-09-27T14:34:00', true, 5_000);
+    d = await detail();
+    expect(d.measurements.stillSince).toBe(T('2026-09-27T14:33:55').toISOString());
+    expect(movedEvents(d)).toBe(2);
+
+    // se mexendo sem parar: só a hora do último movimento muda
+    await motion('2026-09-27T14:34:20', false, 0);
+    await motion('2026-09-27T14:34:40', false, 1_000);
+    d = await detail();
+    expect(d.measurements.movedAt).toBe(T('2026-09-27T14:34:39').toISOString());
+    expect(movedEvents(d)).toBe(3);
+  });
+
   it('lista os alertas ativos', async () => {
     await sendFall();
     const res = await panel(env.app, w.anaCookie).get('/api/alerts/active');

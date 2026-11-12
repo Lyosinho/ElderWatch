@@ -139,13 +139,18 @@ describe('estados derivados', () => {
   it('pessoa que voltou a se mexer', () => {
     const { d, now } = detailFrom('alert-detail-moved.json');
     const ctx = { now, meId: ANA };
-    expect(stillMetric(d, ctx, 'detail')).toEqual({
-      parts: [{ value: '15', unit: 'min' }, { value: '55', unit: 's' }],
-      sub: 'Mexeu-se às 14:48',
-      highlight: false,
-    });
+    // "Sem se mexer" vira "Mexeu-se às 14:48" (TELAS.md): sem contador parado na tela
+    expect(stillMetric(d, ctx, 'detail')).toEqual({ parts: [{ value: '—' }], sub: 'Mexeu-se às 14:48', highlight: false });
     expect(verticalEntries(d, ctx).at(-1)!.desc).toBe('A Maria se mexeu às 14:48.');
     expect(heroText(d, ctx)).toContain('ela voltou a se mexer às 14:48');
+  });
+
+  it('pessoa que parou de novo depois de se mexer', () => {
+    const { d, now } = detailFrom('alert-detail-moved.json');
+    const again: AlertDetail = { ...d, measurements: { ...d.measurements, stillSince: '2026-09-27T17:48:30.000Z' } };
+    const ctx = { now, meId: ANA };
+    expect(stillMetric(again, ctx, 'detail')).toEqual({ parts: [{ value: '30', unit: 's' }], sub: 'Desde 14:48:30', highlight: false });
+    expect(verticalEntries(again, ctx).at(-1)!.desc).toBe('A Maria está sem se mexer desde 14:48.');
   });
 
   it('ninguém respondeu: o aviso ao Pedro já saiu', () => {

@@ -516,7 +516,52 @@ export async function openAlertForDevice(db: DbOrTx, deviceId: string): Promise<
   return a ?? null;
 }
 
-/** Atualiza "Sem se mexer" e registra quando a pessoa voltou a se mexer. */
+/** Margem para considerar a mesma parada entre duas telemetrias (arredondamentos do relógio). */
+const SAME_STILL_MS = 3000;
+
+interface MotionState {
+  stillSince: number | null;
+  movedAt: number | null;
+}
+
+interface MotionUpdate extends MotionState {
+  movedEvent: number | null;
+}
+
+/** Começo da parada atual, ou null se a pessoa se mexeu depois da última parada. */
+function currentStill(s: MotionState): number | null {
+  if (s.stillSince === null) return null;
+  if (s.movedAt !== null && s.movedAt > s.stillSince) return null;
+  return s.stillSince;
+}
+
+function nextWhenStill(s: MotionState, lastMove: number): MotionUpdate | null {
+  const since = currentStill(s);
+  if (since === null) return { stillSince: Math.max(lastMove, s.movedAt ?? lastMove), movedAt: s.movedAt, movedEvent: null };
+  if (lastMove - since < SAME_STILL_MS) return null;
+  // a pulseira se mexeu entre duas telemetrias e já parou de novo
+  return { stillSince: lastMove, movedAt: lastMove - 1, movedEvent: lastMove - 1 };
+}
+
+function nextWhenMoving(s: MotionState, lastMove: number): MotionUpdate | null {
+  const since = currentStill(s);
+  if (since !== null) {
+    const at = Math.max(lastMove, since + 1);
+    return { stillSince: s.stillSince, movedAt: at, movedEvent: at };
+  }
+  if (s.movedAt === null) return { stillSince: s.stillSince, movedAt: lastMove, movedEvent: lastMove };
+  if (lastMove - s.movedAt < SAME_STILL_MS) return null;
+  return { stillSince: s.stillSince, movedAt: lastMove, movedEvent: null };
+}
+
+const toDate = (ms: number | null) => (ms === null ? null : new Date(ms));
+
+/**
+ * Acompanha o movimento enquanto o alerta está aberto. A cada telemetria a pulseira diz se está
+ * parada e há quanto tempo não se mexe: `stillSince` guarda o começo da parada atual e `movedAt`, o
+ * último movimento. Cada vez que a pessoa volta a se mexer depois de uma parada, a linha do tempo
+ * ganha "moved"; se parar de novo, "Sem se mexer" volta a contar desde a nova parada.
+ */
 export async function applyMotion(
   ctx: AppContext,
   tx: DbOrTx,
@@ -524,23 +569,13 @@ export async function applyMotion(
   motion: NonNullable<TelemetryRequest['motion']>,
   deviceNow: Date,
 ): Promise<boolean> {
-  if (motion.still) {
-    if (alert.stillSince || alert.movedAt) return false;
-    await tx
-      .update(alerts)
-      .set({ stillSince: new Date(deviceNow.getTime() - motion.stillMs) })
-      .where(and(eq(alerts.id, alert.id), isNull(alerts.stillSince)));
-    return true;
+  const state: MotionState = { stillSince: alert.stillSince?.getTime() ?? null, movedAt: alert.movedAt?.getTime() ?? null };
+  const lastMove = deviceNow.getTime() - motion.stillMs;
+  const next = motion.still ? nextWhenStill(state, lastMove) : nextWhenMoving(state, lastMove);
+  if (!next) return false;
+  await tx.update(alerts).set({ stillSince: toDate(next.stillSince), movedAt: toDate(next.movedAt) }).where(eq(alerts.id, alert.id));
+  if (next.movedEvent !== null) {
+    await tx.insert(alertEvents).values({ alertId: alert.id, type: 'moved', at: new Date(next.movedEvent), data: {} });
   }
-  if (alert.movedAt) return false;
-  const won = await tx
-    .update(alerts)
-    .set({ movedAt: deviceNow })
-    .where(and(eq(alerts.id, alert.id), isNull(alerts.movedAt)))
-    .returning({ id: alerts.id });
-  if (won.length > 0) {
-    await tx.insert(alertEvents).values({ alertId: alert.id, type: 'moved', at: deviceNow, data: {} });
-    return true;
-  }
-  return false;
+  return true;
 }

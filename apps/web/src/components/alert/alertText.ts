@@ -203,14 +203,22 @@ export function durationParts(ms: number): MetricPart[] {
   return [{ value: String(h), unit: 'h' }, { value: String(min % 60).padStart(2, '0'), unit: 'min' }];
 }
 
-/** "Sem se mexer": desde a queda (takeover) ou desde HH:MM:SS (detalhe); "Mexeu-se às 14:48" quando voltou. */
+/** Começo da parada atual, ou null se a pessoa se mexeu depois dela (o servidor guarda as duas horas). */
+function currentStillSince(m: AlertDetail['measurements']): number | null {
+  if (!m.stillSince) return null;
+  const since = t(m.stillSince);
+  if (m.movedAt && t(m.movedAt) > since) return null;
+  return since;
+}
+
+/**
+ * "Sem se mexer" conta enquanto a pessoa está parada: desde a queda (takeover) ou desde HH:MM:SS
+ * (detalhe). Quando ela se mexe, vira "Mexeu-se às 14:48"; se parar de novo, volta a contar.
+ */
 export function stillMetric(d: AlertDetail, ctx: AlertTextContext, variant: 'takeover' | 'detail'): MetricText {
   const m = d.measurements;
-  if (m.stillSince && m.movedAt) {
-    return { parts: durationParts(t(m.movedAt) - t(m.stillSince)), sub: `Mexeu-se às ${hm(m.movedAt, ctx.tz)}`, highlight: false };
-  }
-  if (m.stillSince) {
-    const since = t(m.stillSince);
+  const since = currentStillSince(m);
+  if (since !== null) {
     const fromTrigger = Math.abs(since - t(d.triggeredAt)) < 1500;
     const event = d.trigger === 'fall' ? 'a queda' : 'o pedido';
     const sub = variant === 'takeover' && fromTrigger ? `Desde ${event}` : `Desde ${hms(since, ctx.tz)}`;
@@ -432,6 +440,16 @@ function eventEntry(d: AlertDetail, e: AlertTimelineEvent, ctx: AlertTextContext
   }
 }
 
+/** Última linha da linha do tempo enquanto o alerta está aberto. */
+function nowText(d: AlertDetail, ctx: AlertTextContext): string {
+  const m = d.measurements;
+  const since = currentStillSince(m);
+  if (since !== null && m.movedAt) return `${TheElder(d)} está sem se mexer desde ${hm(since, ctx.tz)}.`;
+  if (since !== null) return `${TheElder(d)} continua sem se mexer.`;
+  if (m.movedAt) return `${TheElder(d)} se mexeu às ${hm(m.movedAt, ctx.tz)}.`;
+  return 'Aguardando quem cuida.';
+}
+
 /** Itens da linha do tempo vertical (slide 6), já em ordem, com "Agora" no fim enquanto aberto. */
 export function verticalEntries(d: AlertDetail, ctx: AlertTextContext): TimelineEntry[] {
   const list = [...d.timeline]
@@ -439,13 +457,7 @@ export function verticalEntries(d: AlertDetail, ctx: AlertTextContext): Timeline
     .map((e) => eventEntry(d, e, ctx, 'vertical'))
     .filter((x): x is TimelineEntry => x !== null);
   if (d.status === 'open') {
-    const m = d.measurements;
-    const desc = m.movedAt
-      ? `${TheElder(d)} se mexeu às ${hm(m.movedAt, ctx.tz)}.`
-      : m.stillSince
-        ? `${TheElder(d)} continua sem se mexer.`
-        : 'Aguardando quem cuida.';
-    list.push({ id: 'now', at: ctx.now, dot: 'hollow', title: 'Agora', desc, priority: 1 });
+    list.push({ id: 'now', at: ctx.now, dot: 'hollow', title: 'Agora', desc: nowText(d, ctx), priority: 1 });
   }
   return list;
 }
