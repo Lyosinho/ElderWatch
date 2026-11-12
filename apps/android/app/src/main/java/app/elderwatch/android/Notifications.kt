@@ -62,7 +62,7 @@ object Notifications {
             AlertService.intent(context, AlertService.ACTION_ON_THE_WAY, info.id),
             FLAGS,
         )
-        val notification = NotificationCompat.Builder(context, CHANNEL_ALERTS)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_elderwatch)
             .setContentTitle(info.title)
             .setContentText(context.getString(R.string.alarm_text, time))
@@ -71,11 +71,12 @@ object Notifications {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setSilent(silent)
-            .setFullScreenIntent(screen, true)
             .setContentIntent(screen)
             .addAction(0, context.getString(R.string.on_the_way), onTheWay)
             .addAction(0, context.getString(R.string.open_panel), openPanel(context, "/alertas/${info.id}"))
-            .build()
+        // silenciado, o alerta fica na lista sem reabrir a tela cheia
+        if (!silent) builder.setFullScreenIntent(screen, true)
+        val notification = builder.build()
         // repete o som até alguém responder, como um despertador
         if (!silent) notification.flags = notification.flags or Notification.FLAG_INSISTENT
         return notification

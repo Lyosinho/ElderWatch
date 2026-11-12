@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- A moldura recebe as barras do sistema (Android 15 desenha atrás delas); a margem de 28 dp fica por dentro. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
+    android:fitsSystemWindows="true">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
     android:gravity="center_horizontal"
     android:orientation="vertical"
     android:padding="28dp">
@@ -75,3 +80,4 @@
         android:textColor="@color/white"
         android:textSize="16sp" />
 </LinearLayout>
+</FrameLayout>

@@ -118,11 +118,13 @@ export function responseSentence(d: AlertDetail, ctx: AlertTextContext): string 
 function afterFall(d: AlertDetail, ctx: AlertTextContext, pronoun: string): string {
   const moved = d.measurements.movedAt;
   if (!moved) return `${pronoun} não se mexeu desde então`;
-  const back = `${pronoun} voltou a se mexer às ${hm(moved, ctx.tz)}`;
   const since = currentStillSince(d.measurements);
+  // no mesmo minuto, "às 17:41, mas está parado desde 17:41" parece contradição: vão os segundos
+  const time = since !== null && hm(moved, ctx.tz) === hm(since, ctx.tz) ? hms : hm;
+  const back = `${pronoun} voltou a se mexer às ${time(moved, ctx.tz)}`;
   if (since === null) return back;
   const still = d.elder.pronoun === 'ela' ? 'parada' : 'parado';
-  return `${back}, mas está ${still} desde ${hm(since, ctx.tz)}`;
+  return `${back}, mas está ${still} desde ${time(since, ctx.tz)}`;
 }
 
 /** O que a pulseira percebeu (primeiras frases do herói grande). */

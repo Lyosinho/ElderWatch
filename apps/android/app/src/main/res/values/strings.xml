@@ -21,6 +21,10 @@
     <string name="session_ended_title">Entre de novo no ElderWatch</string>
     <string name="session_ended_text">A sessão terminou e os alertas pararam de tocar neste celular.</string>
 
+    <string name="offline_title">Sem internet</string>
+    <string name="offline_text">O painel abre sozinho quando a conexão voltar.</string>
+    <string name="offline_retry">Tentar de novo</string>
+
     <string name="perm_title">Para o alarme tocar</string>
     <string name="perm_fullscreen">Permita que o ElderWatch abra o alarme em tela cheia, como um despertador, mesmo com o celular bloqueado.</string>
     <string name="perm_battery">Deixe o ElderWatch rodar sem restrição de bateria. Sem isso, o Android pode cortar a conexão e o alarme não toca.</string>

@@ -98,6 +98,11 @@
 .heroWhite:hover:not(:disabled) {
   background: #fff6f2;
 }
+/* ex.: sem telefone cadastrado: não liga, então não pode parecer a ação principal da tela */
+.heroWhite:disabled {
+  background: rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.85);
+}
 
 .heroOutline {
   background: transparent;

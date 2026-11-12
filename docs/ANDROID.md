@@ -15,9 +15,16 @@ tela cheia por cima da tela de bloqueio, até alguém responder. Decisão em
 * **Botões do alarme:**
   * "Estou a caminho" chama `POST /api/alerts/:id/on-the-way`.
   * "Ver no painel" abre o alerta.
-  * "Silenciar" para o som, mas mantém o aviso.
+  * "Silenciar" para o som, mas mantém o aviso (sem tela cheia). O app cancela a notificação e
+    publica de novo em silêncio, porque atualizar em silêncio não interrompe o som insistente.
 * **Reconexão:** ao voltar a conexão, o app confere `GET /api/alerts/active`, para não perder
   alerta aberto enquanto estava sem rede.
+* **Sem internet ao abrir** (ex.: logo depois de ligar o celular): no lugar da página de erro do
+  Chrome aparece "Sem internet" com "Tentar de novo", e o painel abre sozinho quando a rede volta.
+* **Depois de reiniciar ou atualizar o app,** o serviço volta sozinho (`BootReceiver`), sem abrir
+  o app.
+* **Android 15** desenha o app atrás das barras do sistema: o fundo grafite atrás da barra de
+  status e a moldura da tela do alarme mantêm a margem e os ícones legíveis.
 * **Ajustes:** dentro do app, Ajustes → Notificações mostra "Pelo app", porque o Web Push não
   existe no WebView.
 

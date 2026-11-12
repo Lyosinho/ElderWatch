@@ -153,6 +153,8 @@ class AlertService : Service() {
 
     private fun silence(id: String) {
         silenced.add(id)
+        // atualizar em silêncio não interrompe o som insistente que já está tocando; cancelar interrompe
+        getSystemService(NotificationManager::class.java).cancel(id, Notifications.ID_ALARM)
         ringing[id]?.let(::notifyAlarm)
     }
 

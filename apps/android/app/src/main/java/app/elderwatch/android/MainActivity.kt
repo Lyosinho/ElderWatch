@@ -8,6 +8,9 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.net.ConnectivityManager
+import android.net.Network
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -15,9 +18,11 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
+import android.view.View
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -32,8 +37,17 @@ import androidx.core.view.WindowInsetsCompat
 /** O painel do ElderWatch num WebView, com o mesmo login; o alarme nativo fica no AlertService. */
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
+    private lateinit var offline: View
+    private var loadFailed = false
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private val main = Handler(Looper.getMainLooper())
+
+    // sem rede (ex.: logo depois de ligar o celular) o painel não abre: tenta de novo quando ela voltar
+    private val network = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            main.post { if (loadFailed) web.reload() }
+        }
+    }
 
     // o painel é uma SPA: login e logout não recarregam a página, então a sessão é conferida em ciclo
     private val sessionCheck = object : Runnable {
@@ -57,8 +71,14 @@ class MainActivity : ComponentActivity() {
         Notifications.createChannels(this)
         web = WebView(this)
         val root = FrameLayout(this)
+        // no Android 15 o app fica atrás das barras: o grafite do painel mantém os ícones brancos legíveis
+        root.setBackgroundColor(getColor(R.color.sidebar))
         root.addView(web)
+        offline = layoutInflater.inflate(R.layout.view_offline, root, false)
+        offline.findViewById<View>(R.id.offline_retry).setOnClickListener { web.reload() }
+        root.addView(offline)
         setContentView(root)
+        getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
@@ -90,6 +110,11 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 
+    override fun onDestroy() {
+        getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network)
+        super.onDestroy()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         web.saveState(outState)
@@ -110,6 +135,21 @@ class MainActivity : ComponentActivity() {
                 if (request.url.host == Config.host) return false
                 openOutside(request.url)
                 return true
+            }
+
+            override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                loadFailed = false
+            }
+
+            // no lugar da página de erro do Chrome (em inglês e sem como tentar de novo)
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                if (!request.isForMainFrame) return
+                loadFailed = true
+                offline.visibility = View.VISIBLE
+            }
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                if (!loadFailed) offline.visibility = View.GONE
             }
         }
         web.webChromeClient = object : WebChromeClient() {
