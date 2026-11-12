@@ -302,6 +302,18 @@ describe('abrir, exibir e responder (D04, D13, RN03)', () => {
     expect(d.timeline.filter((t) => t.type === 'opened').map((t) => t.user?.name)).toEqual(['Ana Souza', 'Pedro Souza']);
   });
 
+  it('contato de reserva que abre antes de ser avisado não vira "quem respondeu"', async () => {
+    const { alertId } = await sendFall();
+    // o aviso do Pedro só sai 60 s depois; ele estava com o painel aberto
+    env.clock.set(T('2026-09-27T14:32:25'));
+    await panel(env.app, w.pedroCookie).post(`/api/alerts/${alertId}/seen`);
+    env.clock.set(T('2026-09-27T14:32:40'));
+    await panel(env.app, w.anaCookie).post(`/api/alerts/${alertId}/seen`);
+    const d = alertDetailSchema.parse((await panel(env.app, w.anaCookie).get(`/api/alerts/${alertId}`)).json());
+    expect(d.firstSeen).toMatchObject({ by: { name: 'Ana Souza' }, at: T('2026-09-27T14:32:40').toISOString() });
+    expect(d.timeline.filter((e) => e.type === 'opened').map((e) => e.user?.name)).toEqual(['Pedro Souza', 'Ana Souza']);
+  });
+
   it('administrador que não recebeu o alerta não conta como resposta', async () => {
     const { alertId } = await sendFall();
     env.clock.set(T('2026-09-27T14:32:30'));

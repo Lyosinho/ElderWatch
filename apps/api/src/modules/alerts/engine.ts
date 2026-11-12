@@ -298,6 +298,32 @@ export async function getAlertForUser(db: DbOrTx, user: AuthUser, alertId: strin
   return a;
 }
 
+/** Avisos que já saíram (o que ainda está agendado ou foi cancelado não conta como recebido). */
+const DISPATCHED = ['sent', 'delivered', 'opened', 'skipped', 'failed'] as const;
+
+async function wasNotified(db: DbOrTx, alertId: string, userId: string): Promise<boolean> {
+  const rows = await db
+    .select({ id: alertNotifications.id })
+    .from(alertNotifications)
+    .where(
+      and(eq(alertNotifications.alertId, alertId), eq(alertNotifications.userId, userId), inArray(alertNotifications.status, [...DISPATCHED])),
+    )
+    .limit(1);
+  return rows.length > 0;
+}
+
+/** "Quem respondeu" é a primeira pessoa já avisada a abrir: um contato de reserva com o painel aberto não conta. */
+async function claimFirstSeen(tx: DbOrTx, alertId: string, userId: string, now: Date): Promise<boolean> {
+  if (!(await wasNotified(tx, alertId, userId))) return false;
+  // atualização condicional: a primeira pessoa a abrir vence, mesmo com pedidos simultâneos
+  const won = await tx
+    .update(alerts)
+    .set({ firstSeenAt: now, firstSeenBy: userId })
+    .where(and(eq(alerts.id, alertId), isNull(alerts.firstSeenAt)))
+    .returning({ id: alerts.id });
+  return won.length > 0;
+}
+
 async function isRecipient(db: DbOrTx, alertId: string, userId: string): Promise<boolean> {
   const rows = await db
     .select({ id: alertNotifications.id })
@@ -315,14 +341,7 @@ async function recordSeen(ctx: AppContext, tx: DbOrTx, alert: AlertRow, user: Au
   // só conta enquanto o alerta está aberto (consultas posteriores no histórico não são resposta)
   if (alert.status !== 'open') return false;
   if (!(await isRecipient(tx, alert.id, user.id))) return false;
-  let changed = false;
-  // atualização condicional: a primeira pessoa a abrir vence, mesmo com pedidos simultâneos
-  const won = await tx
-    .update(alerts)
-    .set({ firstSeenAt: now, firstSeenBy: user.id })
-    .where(and(eq(alerts.id, alert.id), isNull(alerts.firstSeenAt)))
-    .returning({ id: alerts.id });
-  if (won.length > 0) changed = true;
+  let changed = await claimFirstSeen(tx, alert.id, user.id, now);
   const opened = await tx
     .select({ id: alertEvents.id })
     .from(alertEvents)
@@ -339,7 +358,7 @@ async function recordSeen(ctx: AppContext, tx: DbOrTx, alert: AlertRow, user: Au
       and(
         eq(alertNotifications.alertId, alert.id),
         eq(alertNotifications.userId, user.id),
-        inArray(alertNotifications.status, ['sent', 'delivered', 'opened', 'skipped', 'failed']),
+        inArray(alertNotifications.status, [...DISPATCHED]),
         isNull(alertNotifications.openedAt),
       ),
     );
