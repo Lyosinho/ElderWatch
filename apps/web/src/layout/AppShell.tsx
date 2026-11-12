@@ -3,7 +3,7 @@
  * cima clara que some ao rolar e abas flutuantes no rodapé.
  */
 import { useEffect, useState } from 'react';
-import { Link, Outlet } from 'react-router';
+import { Link, Outlet, ScrollRestoration } from 'react-router';
 import { WifiOff } from 'lucide-react';
 import { alertTitle } from '@elderwatch/shared';
 import { usePeople } from '../api/hooks';
@@ -30,6 +30,8 @@ export function AppShell() {
         <Outlet />
       </main>
       {compact && <TabBar />}
+      {/* trocar de aba começa do topo; voltar devolve a posição de antes */}
+      <ScrollRestoration />
     </div>
   );
 }
