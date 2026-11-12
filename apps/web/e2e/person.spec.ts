@@ -84,7 +84,8 @@ test.describe('batimentos e oxigenação por período', () => {
 
     await page.getByRole('radio', { name: '90 dias' }).click();
     await expect(page.getByRole('heading', { name: 'Batimentos, 90 dias' })).toBeVisible();
-    expect(requests).toEqual(['?days=1', '?days=7', '?days=90']);
+    // o título muda junto com a URL; o pedido do período novo sai logo depois
+    await expect.poll(() => requests).toEqual(['?days=1', '?days=7', '?days=90']);
 
     await page.getByRole('link', { name: 'Voltar para a Maria' }).click();
     await expect(page).toHaveURL(new RegExp(`/pessoas/${MARIA}$`));
@@ -93,6 +94,5 @@ test.describe('batimentos e oxigenação por período', () => {
   test('a página avisa sobre retenção e uso não clínico', async ({ page }) => {
     await open(page, fixture('readings-maria'));
     await expect(page.getByText('As leituras ficam guardadas por 90 dias. São valores de acompanhamento, não são diagnóstico.')).toBeVisible();
-    await expect(page.getByText('Estimativa da pulseira, sem uso clínico')).toBeVisible();
   });
 });

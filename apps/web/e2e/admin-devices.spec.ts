@@ -81,7 +81,7 @@ test.describe('atualização remota', () => {
     await mockApi(page, { fixture: fx });
     await page.goto(fx.path);
     await expect(page.getByRole('heading', { name: 'Atualização remota' })).toBeVisible();
-    await expect(page.getByText('Há um alerta aberto desta pulseira. A atualização só pode começar depois que ele for encerrado (RN06).')).toBeVisible();
+    await expect(page.getByText('Há um alerta aberto desta pulseira. Encerre-o para atualizar.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Enviar atualização' })).toBeDisabled();
   });
 
@@ -89,7 +89,7 @@ test.describe('atualização remota', () => {
     const fx = loadFixture('admin-device-low-battery');
     await mockApi(page, { fixture: fx });
     await page.goto(fx.path);
-    await expect(page.getByText(/A bateria está em 14%\. A atualização só começa com 40% ou mais/)).toBeVisible();
+    await expect(page.getByText('A bateria está em 14%. Carregue até 40% para atualizar.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Enviar atualização' })).toBeDisabled();
   });
 
@@ -121,7 +121,7 @@ test.describe('atualização remota', () => {
     const send = page.getByRole('button', { name: 'Enviar atualização' });
     await expect(send).toBeEnabled();
     await send.click();
-    await expect(page.getByText('Versão 1.0.4 enviada. A pulseira recebe na próxima comunicação.')).toBeVisible();
+    await expect(page.getByText('Versão 1.0.4 enviada.')).toBeVisible();
     const post = api.writes().find((c) => c.path.endsWith('/ota'));
     expect(post?.body).toEqual({ releaseId: 'f1040000-0000-4000-8000-000000000104', faultInjection: 'corrupt_download' });
   });

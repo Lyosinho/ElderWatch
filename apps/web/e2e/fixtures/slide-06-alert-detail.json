@@ -1,6 +1,8 @@
 {
  "name": "slide-06-alert-detail",
  "reference": "03-detalhe-alerta.png",
+ "maxMismatchPct": 1.8,
+ "maxMismatchWhy": "D25: a tela perdeu frases redundantes que o slide tem; o limite cobre essa diferença",
  "time": "2026-09-27T17:34:10.000Z",
  "path": "/alertas/a1e1c2d3-b4a5-4c6d-8e7f-90a1b2c3d4e1",
  "viewport": {
@@ -949,6 +951,7 @@
      "data": {}
     }
    ],
+   "todayTotal": 4,
    "recipients": [
     {
      "key": "user:7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",

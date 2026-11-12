@@ -27,7 +27,6 @@ export function DetectionsCard({ device, className }: { device: DeviceDetail; cl
         <h2 id="ew-device-detections" className={styles.cardTitle}>
           Detecções em 30 dias
         </h2>
-        <span className={styles.cardMeta}>{s.alerts30d === 1 ? '1 registro' : `${s.alerts30d} registros`}</span>
       </header>
       <dl className={styles.tiles}>
         {tiles.map((t) => (
@@ -53,7 +52,7 @@ export function DetectionsCard({ device, className }: { device: DeviceDetail; cl
                 · 95% em até <strong className="tnum">{seconds(s.p95LatencyMs)}</strong>
               </>
             )}
-            . Meta: até 10 s depois da janela de 15 s.
+            .
           </p>
         )}
       </div>

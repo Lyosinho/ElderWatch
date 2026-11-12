@@ -77,7 +77,7 @@ export function AlertSettledHero({ alert, ctx }: { alert: AlertSummary; ctx: Ale
           {settledTitle(alert, ctx)}
         </h1>
         {alert.status === 'cancelled' ? (
-          <Badge tone="neutral">Cancelado na pulseira</Badge>
+          <Badge tone="neutral">Cancelado</Badge>
         ) : alert.closed ? (
           <Badge tone={alert.closed.outcome === 'false_alarm' ? 'neutral' : 'green'} ring>
             {outcomeLabel(alert.closed.outcome)}

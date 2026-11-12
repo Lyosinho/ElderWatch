@@ -31,7 +31,6 @@ export function PeopleSection() {
       <CardHeader
         title="Pessoas acompanhadas"
         titleId="ew-people"
-        meta={isAdmin ? undefined : list.length === 1 ? '1 pessoa' : `${list.length} pessoas`}
         action={
           isAdmin ? (
             <Button icon={<Plus size={18} strokeWidth={1.75} />} onClick={() => setCreating(true)}>
@@ -40,7 +39,6 @@ export function PeopleSection() {
           ) : undefined
         }
       />
-      <p className={s.lead}>Os dados de cuidado aparecem na tela de socorro: endereço, como entrar na casa e o telefone para ligar.</p>
       {people.isPending && (
         <div className={s.skeletonList}>
           {[0, 1, 2].map((i) => (

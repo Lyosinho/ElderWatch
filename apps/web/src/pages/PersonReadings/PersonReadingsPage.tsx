@@ -182,7 +182,7 @@ function ReadingsBody({
       </div>
 
       <Card className={styles.card} aria-labelledby="ew-readings-hr">
-        <CardHeader titleId="ew-readings-hr" title={`Batimentos, ${period}`} meta={bucketText(data.bucketMinutes).replace(/^uma/, 'Uma')} />
+        <CardHeader titleId="ew-readings-hr" title={`Batimentos, ${period}`} />
         {data.hr.length > 1 ? (
           <TimeSeriesChart
             className={styles.chart}
@@ -207,7 +207,7 @@ function ReadingsBody({
       </Card>
 
       <Card className={styles.card} aria-labelledby="ew-readings-spo2">
-        <CardHeader titleId="ew-readings-spo2" title={`Oxigenação, ${period}`} meta="Estimativa da pulseira, sem uso clínico" />
+        <CardHeader titleId="ew-readings-spo2" title={`Oxigenação, ${period}`} />
         {data.spo2.length > 1 ? (
           <TimeSeriesChart
             className={styles.chart}
@@ -226,7 +226,7 @@ function ReadingsBody({
             ariaLabel={`Oxigenação de ${elder.shortName}, ${period}`}
           />
         ) : (
-          <EmptyState title="Sem leituras neste período">Nenhuma medição de oxigenação no período.</EmptyState>
+          <EmptyState title="Sem leituras neste período" />
         )}
       </Card>
     </div>

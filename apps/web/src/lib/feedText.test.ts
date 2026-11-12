@@ -19,7 +19,7 @@ describe('textos do resumo do dia (slide 4)', () => {
     const texts = overview.today.map((i) => feedItemText(i, now));
     expect(texts).toEqual([
       { main: 'A pulseira da Helena está com 18% de bateria.', sub: 'Coloque no carregador antes de ela dormir.' },
-      { main: 'José apertou o botão SOS e cancelou em 4 segundos.', sub: 'Como ele cancelou, ninguém foi chamado.' },
+      { main: 'José apertou o botão SOS e cancelou em 4 segundos.', sub: 'Ninguém foi chamado.' },
       { main: 'Helena tirou a pulseira por 30 minutos.', sub: 'Provavelmente para o banho.' },
     ]);
   });

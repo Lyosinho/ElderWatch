@@ -31,7 +31,7 @@ test.describe('histórico de alertas', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Histórico de alertas' })).toBeVisible();
     await expect(
       page.getByText(
-        'Setembro teve 7 alertas. Em 3, a própria pessoa cancelou na pulseira antes dos 15 s. Os outros 4 foram respondidos em 38 s, na mediana.',
+        'Setembro teve 7 alertas. Em 3, a própria pessoa cancelou na pulseira. Os outros 4 foram respondidos em 38 s, na mediana.',
       ),
     ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Setembro, dia a dia' })).toBeVisible();

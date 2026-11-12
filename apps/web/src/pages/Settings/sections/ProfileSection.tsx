@@ -89,10 +89,9 @@ function ProfileCard() {
               setErrors((x) => ({ ...x, phone: undefined }));
             }}
             error={errors.phone}
-            hint="Usado quando você também recebe alertas por SMS."
           />
         </div>
-        <TextField label="E-mail" value={me.user.email} disabled hint="O e-mail é o seu login. Para mudar, fale com a equipe." />
+        <TextField label="E-mail" value={me.user.email} disabled hint={me.user.role === 'admin' ? undefined : 'Para mudar, fale com a equipe.'} />
         {errors.form && <FieldError>{errors.form}</FieldError>}
         <div className={s.actions}>
           <Button type="submit" variant="primary" disabled={!dirty} loading={update.isPending}>

@@ -140,7 +140,7 @@ describe('quem é avisado (RF12, D05)', () => {
     expect(env.push.sent[0]!.payload).toMatchObject({
       kind: 'alert',
       title: 'Maria Aparecida pode ter caído',
-      body: 'Queda às 14:32:05 e ela não cancelou na pulseira. Toque para ver e ligar.',
+      body: 'Queda às 14:32:05. Toque para ver e ligar.',
       critical: true,
       url: `https://painel.teste/alertas/${alertId}`,
     });

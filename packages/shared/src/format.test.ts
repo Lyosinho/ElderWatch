@@ -136,16 +136,17 @@ describe('contatos', () => {
     ).toBe('Celular, após 1 min sem resposta');
     expect(
       describeContact({ channels: ['sms'], delaySeconds: 0, triggerFilter: 'falls_only', scheduleStart: null, scheduleEnd: null }),
-    ).toBe('SMS, só quedas');
+    ).toBe('Só quedas');
     expect(
       describeContact({ channels: ['sms', 'push'], delaySeconds: 0, triggerFilter: 'all', scheduleStart: '08:00', scheduleEnd: '18:30' }),
-    ).toBe('Celular e SMS, das 8h às 18h30');
+    ).toBe('Celular, das 8h às 18h30');
   });
 
   it('descreve canais', () => {
-    expect(describeChannels(['panel', 'push', 'sms'])).toBe('Painel, celular e SMS');
+    // o SMS está fora do painel por enquanto (D24)
+    expect(describeChannels(['panel', 'push', 'sms'])).toBe('Painel e celular');
     expect(describeChannelsVia(['panel', 'push'])).toBe('no painel e no celular');
-    expect(describeChannelsVia(['sms'])).toBe('por SMS');
+    expect(describeChannelsVia(['sms'])).toBe('');
   });
 
   it('aplica a janela de horário, inclusive virando a meia-noite', () => {

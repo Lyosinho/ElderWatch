@@ -21,6 +21,8 @@ export interface Fixture {
   viewport?: { width: number; height: number; dpr: number };
   /** Limite de diferença (%) aceito no teste visual. */
   maxMismatchPct?: number;
+  /** Por que o limite do fixture é maior que o padrão. */
+  maxMismatchWhy?: string;
   routes: Record<string, unknown>;
 }
 

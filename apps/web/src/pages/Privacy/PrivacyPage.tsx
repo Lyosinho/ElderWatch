@@ -15,8 +15,8 @@ export default function PrivacyPage() {
         <h1 className={styles.title}>Privacidade no ElderWatch</h1>
         <p className={styles.updated}>Atualizado em 12 de novembro de 2026.</p>
         <p>
-          O ElderWatch é uma pulseira que percebe quedas e pedidos de socorro e avisa a família. É um projeto acadêmico do Projeto
-          Integrador V de Sistemas de Informação do UNIPAM, e a equipe do projeto decide como os dados são usados.
+          O ElderWatch é uma pulseira que percebe quedas e pedidos de socorro e avisa a família. Projeto acadêmico (Projeto Integrador
+          V, Sistemas de Informação, UNIPAM): a equipe do projeto decide como os dados são usados.
         </p>
 
         <section>

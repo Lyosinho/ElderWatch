@@ -57,7 +57,7 @@ export default function DeviceDetailPage() {
     const notFound = device.error instanceof ApiError && (device.error.status === 404 || device.error.status === 403);
     return (
       <div className={styles.page}>
-        <PageHeader title="Pulseira" subtitle={notFound ? 'Não encontramos esta pulseira.' : 'Não foi possível carregar esta pulseira.'} />
+        <PageHeader title="Pulseira" />
         <Card className={styles.firstRowCard}>
           <EmptyState
             title={notFound ? 'Pulseira não encontrada' : 'Algo deu errado'}

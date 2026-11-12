@@ -1,6 +1,8 @@
 {
  "name": "slide-04-overview",
  "reference": "01-visao-geral.png",
+ "maxMismatchPct": 1.0,
+ "maxMismatchWhy": "D25: a tela perdeu frases redundantes que o slide tem; o limite cobre essa diferença",
  "time": "2026-09-27T17:30:00.000Z",
  "path": "/",
  "viewport": {
@@ -784,6 +786,7 @@
      "data": {}
     }
    ],
+   "todayTotal": 3,
    "recipients": [
     {
      "key": "user:7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11",

@@ -185,4 +185,19 @@ o backend não mudou. No iPhone continua valendo a D06 (Web Push + SMS).
   continua só com o logo e o formulário.
 * **SMS:** fora do painel por enquanto. O backend continua com o envio, e em produção o provedor
   `console` registra o aviso como "não enviado", com o número mascarado no log. Sem SMS, o
-  iPhone fica só com o Web Push da D06.
+  iPhone fica só com o Web Push da D06. No painel, quem recebe precisa de uma conta, e o contato
+  não tem mais telefone; um contato antigo só por SMS abre sem canal e pede um ao salvar. O
+  cenário de demonstração não tem mais a Dra. Lúcia, que só recebia por SMS.
+
+## D25 — Menos texto nas telas
+**Origem:** pedido do Lucas (12/11/2026): tirar o que é óbvio ou redundante. Uma revisão de todas as
+telas cortou:
+* códigos de requisito à vista ("(RN08)", "(RN05)", "(RNF09)");
+* frases que repetem o título, o selo ou a linha ao lado ("O e-mail é o seu login", "Ela não
+  cancelou o alerta na pulseira" num alerta que só chega porque ela não cancelou, "Tudo certo depois
+  da atualização");
+* explicações técnicas sem ação para quem cuida ("Uma leitura a cada 20 s").
+
+Ficam o SAMU 192 e o essencial da LGPD. As telas dos slides mudaram onde havia essas frases, então
+os testes de pixel aceitam uma diferença maior nesses casos. A volta do sinal deixou de ser um
+registro separado no "Hoje": o aviso de sem sinal encerrado já diz quanto tempo durou.

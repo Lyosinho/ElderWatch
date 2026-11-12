@@ -33,9 +33,7 @@ export function RecipientsCard({ recipients, people, className }: RecipientsCard
         </Button>
       </header>
       {recipients.length === 0 ? (
-        <EmptyState title="Ninguém recebe os alertas ainda">
-          Cadastre pelo menos um contato. A pulseira só é ativada com alguém para avisar.
-        </EmptyState>
+        <EmptyState title="Ninguém recebe os alertas ainda">Cadastre pelo menos um contato para ativar a pulseira.</EmptyState>
       ) : (
         <ul className={styles.list}>
           {recipients.map((r) => (
@@ -50,7 +48,7 @@ export function RecipientsCard({ recipients, people, className }: RecipientsCard
                   <span className={styles.sub}>{describeContact(r)}</span>
                 </span>
                 <Badge tone={r.active ? 'green' : 'neutral'} className={styles.badge}>
-                  {r.active ? 'Ativa' : 'Pausada'}
+                  {r.active ? 'Ativo' : 'Pausado'}
                 </Badge>
               </button>
             </li>

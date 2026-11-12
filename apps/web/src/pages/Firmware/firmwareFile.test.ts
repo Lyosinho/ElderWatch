@@ -20,7 +20,7 @@ describe('conferência do firmware no navegador', () => {
   });
 
   it('recusa arquivo que não é .bin', () => {
-    expect(inspectFirmwareBytes(image(), 'firmware.elf').error).toBe('Escolha o arquivo .bin gerado pelo PlatformIO (firmware.bin).');
+    expect(inspectFirmwareBytes(image(), 'firmware.elf').error).toBe('Escolha o arquivo .bin do firmware.');
   });
 
   it('recusa cabeçalho que não é de ESP32', () => {

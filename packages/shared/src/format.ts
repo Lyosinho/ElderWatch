@@ -305,18 +305,16 @@ export function describeChannels(channels: readonly Channel[]): string {
   const names: string[] = [];
   if (channels.includes('panel')) names.push('painel');
   if (channels.includes('push')) names.push('celular');
-  if (channels.includes('sms')) names.push('SMS');
   if (names.length === 0) return '';
   const joined = names.length === 1 ? names[0]! : `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
   return capitalize(joined);
 }
 
-/** "no painel e no celular", "por SMS", "no celular". */
+/** "no painel e no celular", "no celular". O SMS está fora do painel por enquanto (D24). */
 export function describeChannelsVia(channels: readonly Channel[]): string {
   const parts: string[] = [];
   if (channels.includes('panel')) parts.push('no painel');
   if (channels.includes('push')) parts.push('no celular');
-  if (channels.includes('sms')) parts.push('por SMS');
   if (parts.length <= 1) return parts[0] ?? '';
   return `${parts.slice(0, -1).join(', ')} e ${parts[parts.length - 1]}`;
 }
@@ -337,7 +335,8 @@ export function describeContact(c: ContactRule): string {
   if (c.triggerFilter === 'sos_only') q.push('só SOS');
   if (c.scheduleStart && c.scheduleEnd) q.push(`das ${formatHourOfDay(c.scheduleStart)} às ${formatHourOfDay(c.scheduleEnd)}`);
   if (q.length === 0) q.push('24 horas');
-  return [describeChannels(c.channels), ...q].filter(Boolean).join(', ');
+  // contato antigo só por SMS não tem canal no painel (D24): a frase começa pela regra
+  return capitalize([describeChannels(c.channels), ...q].filter(Boolean).join(', '));
 }
 
 /** Verdadeiro se o horário (no fuso) está dentro da janela do contato. Janela vazia = 24 horas. */

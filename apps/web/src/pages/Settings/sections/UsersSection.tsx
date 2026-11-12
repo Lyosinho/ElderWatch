@@ -4,7 +4,7 @@
  */
 import { useMemo, useState, type FormEvent } from 'react';
 import { UserPlus } from 'lucide-react';
-import { formatAgo, formatPhone, initials, type UserSummary } from '@elderwatch/shared';
+import { formatAgo, initials, type UserSummary } from '@elderwatch/shared';
 import { ApiError } from '../../../api/client';
 import { useCreateUser, useDeleteUser, usePeople, useUpdateUser, useUsers } from '../../../api/hooks';
 import { useNow } from '../../../api/clock';
@@ -106,7 +106,6 @@ export function UsersSection() {
           </Button>
         }
       />
-      <p className={s.lead}>Cuidadores só veem as pessoas vinculadas a eles (RN08). Administradores veem tudo e gerenciam pulseiras e firmware.</p>
       {users.isPending && (
         <div className={s.skeletonList}>
           {[0, 1, 2].map((i) => (
@@ -193,7 +192,6 @@ function UserModal({ open, user, onClose }: { open: boolean; user: UserSummary |
       dismissible={!busy}
       width={600}
       title={user ? `Editar ${user.name}` : 'Adicionar usuário'}
-      description={user ? user.email : 'A pessoa entra no painel com este e-mail e a senha que você definir.'}
       footer={
         confirmDeactivate ? (
           <div className={s.confirmBox}>
@@ -305,9 +303,8 @@ function UserModal({ open, user, onClose }: { open: boolean; user: UserSummary |
           </fieldset>
         )}
         {user && !user.active && (
-          <Switch label="Reativar a conta" description="A pessoa volta a entrar no painel." checked={form.active} onChange={(e) => set('active', e.target.checked)} />
+          <Switch label="Reativar a conta" checked={form.active} onChange={(e) => set('active', e.target.checked)} />
         )}
-        {user?.phone && <p className={s.lead}>Telefone atual: {formatPhone(user.phone)}</p>}
         {errors.form && <FieldError>{errors.form}</FieldError>}
       </form>
     </Modal>

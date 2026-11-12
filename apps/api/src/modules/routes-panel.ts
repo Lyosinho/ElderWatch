@@ -26,6 +26,7 @@ import {
   meSchema,
   otaJobSchema,
   otaRequestSchema,
+  overviewQuerySchema,
   overviewResponseSchema,
   passwordChangeSchema,
   peopleResponseSchema,
@@ -151,8 +152,8 @@ export async function panelRoutes(app: FastifyInstance, { ctx }: { ctx: AppConte
   // -------------------------------------------------------------------------
   // Pessoas e visão geral
   r.get('/api/people', { schema: { response: { 200: peopleResponseSchema } } }, async (req) => getPeople(ctx, requireUser(req)));
-  r.get('/api/overview', { schema: { response: { 200: overviewResponseSchema } } }, async (req) =>
-    getOverview(ctx, requireUser(req)),
+  r.get('/api/overview', { schema: { querystring: overviewQuerySchema, response: { 200: overviewResponseSchema } } }, async (req) =>
+    getOverview(ctx, requireUser(req), req.query.todayLimit),
   );
 
   r.get('/api/elders/:id', { schema: { params: idParams, response: { 200: elderDetailSchema } } }, async (req) => {

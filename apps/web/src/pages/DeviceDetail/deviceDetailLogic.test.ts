@@ -67,7 +67,7 @@ describe('trilha da atualização remota', () => {
 
   it('adiada por bateria ou alerta', () => {
     expect(otaView(job({ status: 'postponed', error: 'low_battery' })).detail).toContain('bateria está abaixo de 40%');
-    expect(otaErrorText('alert_pending', job({}))).toBe('Adiada: há um alerta aberto. A atualização espera o alerta ser encerrado.');
+    expect(otaErrorText('alert_pending', job({}))).toBe('Há um alerta aberto. A atualização espera o alerta ser encerrado.');
     expect(isOtaRunning(job({ status: 'postponed' }))).toBe(true);
     expect(isOtaRunning(job({ status: 'failed' }))).toBe(false);
   });

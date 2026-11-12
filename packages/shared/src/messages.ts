@@ -22,8 +22,8 @@ export function alertPushText(a: AlertMessageInput): { title: string; body: stri
   const title = alertTitle(a.name, a.trigger);
   const body =
     a.trigger === 'fall'
-      ? `Queda às ${at} e ${a.pronoun} não cancelou na pulseira. Toque para ver e ligar.`
-      : `Pediu ajuda às ${at} pelo botão SOS e não cancelou. Toque para ver e ligar.`;
+      ? `Queda às ${at}. Toque para ver e ligar.`
+      : `Botão SOS às ${at}. Toque para ver e ligar.`;
   return { title, body };
 }
 

@@ -73,7 +73,7 @@ async function loginPage(browser: Browser, email: string): Promise<{ context: Br
   const page = await context.newPage();
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill(PASSWORD);
+  await page.getByLabel('Senha', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).toHaveURL(`${WEB}/`);
   return { context, page };
@@ -214,9 +214,9 @@ test.describe('sistema completo: pulseira → servidor → painel', () => {
     expect(d.latency.serverToPanelMs!).toBeLessThan(10_000);
     expect(d.firstSeen?.by.name).toBe('Ana Souza');
     expect(d.timeline.map((e) => e.type)).toEqual(expect.arrayContaining(['detected', 'sent', 'opened']));
-    // Pedro agendado (60 s sem resposta) e Dra. Lúcia por SMS (só quedas)
+    // Pedro agendado (60 s sem resposta); o cenário não tem mais contato só por SMS (D24)
     expect(d.nextEscalation?.name).toBe('Pedro Souza');
-    expect(d.notifications.find((n) => n.channel === 'sms')?.name).toBe('Dra. Lúcia Mendes');
+    expect(d.notifications.some((n) => n.channel === 'sms')).toBe(false);
   });
 
   test('c) "Estou a caminho" cancela o escalonamento e o encerramento volta tudo ao normal', async () => {

@@ -76,7 +76,10 @@ describe('avisos do dia', () => {
     const rows = await env.ctx.db.select().from(notices);
     const offline = rows.find((r) => r.type === 'device_offline')!;
     expect(offline.endedAt?.toISOString()).toBe(T('2026-09-27T10:20:00').toISOString());
-    const online = rows.find((r) => r.type === 'device_online')!;
-    expect(online.data.offlineMs).toBe(20 * 60_000);
+    expect(rows.some((r) => r.type === 'device_online')).toBe(false);
+    const overview = overviewResponseSchema.parse((await panel(env.app, w.anaCookie).get('/api/overview')).json());
+    const feed = overview.today.filter((i) => i.kind === 'device_offline');
+    expect(feed).toHaveLength(1);
+    expect(feed[0]!.data.durationMs).toBe(offline.endedAt!.getTime() - offline.at.getTime());
   });
 });

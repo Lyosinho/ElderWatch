@@ -20,7 +20,7 @@ import {
   type UserSummary,
   type UserUpdate,
 } from '@elderwatch/shared';
-import { emptyRecipientForm, type RecipientFormState } from '../Overview/recipientForm';
+import { emptyRecipientForm, panelChannels, type RecipientFormState } from '../Overview/recipientForm';
 
 export type FormErrors<K extends string> = Partial<Record<K | 'form', string>>;
 export type Validation<T, K extends string> = { ok: true; value: T } | { ok: false; errors: FormErrors<K> };
@@ -259,10 +259,9 @@ export function contactToForm(c: Contact): RecipientFormState {
   return {
     ...emptyRecipientForm([c.elderId]),
     name: c.name,
-    phone: formatPhone(c.phone),
     relationship: c.relationship ?? '',
     userId: c.userId ?? '',
-    channels: [...c.channels],
+    channels: panelChannels(c.channels),
     delaySeconds: c.delaySeconds,
     triggerFilter: c.triggerFilter,
     useSchedule: c.scheduleStart !== null && c.scheduleEnd !== null,

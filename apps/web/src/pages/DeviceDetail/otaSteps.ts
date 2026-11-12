@@ -55,9 +55,9 @@ export function otaErrorText(error: string | null, job: Pick<OtaJob, 'fromVersio
     case 'self_test_failed':
       return `A versão nova não confirmou a inicialização e a pulseira voltou para a ${job.fromVersion ?? 'versão anterior'}.`;
     case 'low_battery':
-      return 'Adiada: a bateria está abaixo de 40%. A pulseira tenta de novo depois de carregar.';
+      return 'A bateria está abaixo de 40%. A pulseira tenta de novo depois de carregar.';
     case 'alert_pending':
-      return 'Adiada: há um alerta aberto. A atualização espera o alerta ser encerrado.';
+      return 'Há um alerta aberto. A atualização espera o alerta ser encerrado.';
     case 'timeout':
       return `A pulseira parou de responder durante a atualização. Ela continua ${from}.`;
     case 'release_retired':
@@ -125,7 +125,7 @@ export function otaView(job: OtaJob): OtaView {
       return {
         steps: build(2, 'downloading', null),
         title: `Oferecida à pulseira${fault}`,
-        detail: `A pulseira recebeu a oferta da versão ${to} e deve começar o download em instantes.`,
+        detail: 'O download começa em instantes.',
         tone: 'progress',
         finished: false,
       };
@@ -133,7 +133,7 @@ export function otaView(job: OtaJob): OtaView {
       return {
         steps: build(2, 'downloading', null),
         title: `Baixando a versão ${to}${fault}`,
-        detail: 'A pulseira confere o arquivo enquanto baixa. Se ele chegar corrompido, é descartado.',
+        detail: 'A pulseira confere o arquivo enquanto baixa.',
         tone: 'progress',
         finished: false,
       };
@@ -141,7 +141,7 @@ export function otaView(job: OtaJob): OtaView {
       return {
         steps: build(3, 'installed', null),
         title: `Instalando a versão ${to}`,
-        detail: 'O arquivo foi verificado e está sendo gravado na outra área de memória.',
+        detail: '',
         tone: 'progress',
         finished: false,
       };
@@ -157,7 +157,7 @@ export function otaView(job: OtaJob): OtaView {
       return {
         steps: build(5, null, null),
         title: `Atualizada para a versão ${to}`,
-        detail: 'A pulseira reiniciou, passou no autoteste e confirmou a versão nova.',
+        detail: '',
         tone: 'success',
         finished: true,
       };
@@ -193,7 +193,7 @@ export function otaView(job: OtaJob): OtaView {
       return {
         steps: build(1, null, null),
         title: 'Atualização cancelada',
-        detail: 'Ela foi cancelada antes de a pulseira começar a gravar a versão nova.',
+        detail: '',
         tone: 'neutral',
         finished: true,
       };

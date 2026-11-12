@@ -11,7 +11,6 @@ import { Button } from '../../components/Button/Button';
 import { FieldError, TextField } from '../../components/Field/Field';
 import { Modal } from '../../components/Modal/Modal';
 import { TokenReveal } from '../../components/admin/TokenReveal';
-import { useToast } from '../../components/Toast/Toast';
 import styles from './RegisterDeviceModal.module.css';
 
 interface RegisterDeviceModalProps {
@@ -25,7 +24,6 @@ export function RegisterDeviceModal({ open, onClose }: RegisterDeviceModalProps)
   const [errors, setErrors] = useState<{ serial?: string; label?: string; form?: string }>({});
   const [created, setCreated] = useState<DeviceTokenResponse | null>(null);
   const create = useCreateDevice();
-  const toast = useToast();
   const navigate = useNavigate();
 
   const onSubmit = (e: FormEvent) => {
@@ -46,10 +44,7 @@ export function RegisterDeviceModal({ open, onClose }: RegisterDeviceModalProps)
       return;
     }
     create.mutate(parsed.data, {
-      onSuccess: (res) => {
-        setCreated(res);
-        toast.show(`Pulseira ${res.device.serial} cadastrada.`, 'success');
-      },
+      onSuccess: (res) => setCreated(res),
       onError: (err) => {
         if (err instanceof ApiError && err.code === 'serial_exists') setErrors({ serial: err.message });
         else setErrors({ form: err.message });
@@ -63,7 +58,7 @@ export function RegisterDeviceModal({ open, onClose }: RegisterDeviceModalProps)
         open={open}
         onClose={onClose}
         title={`Pulseira ${created.device.serial} cadastrada`}
-        description="Falta pouco: grave o código de acesso na pulseira e depois vincule-a a uma pessoa."
+        description="Depois de gravar o código, vincule a pulseira a uma pessoa."
         width={600}
         footer={
           <>
@@ -85,7 +80,7 @@ export function RegisterDeviceModal({ open, onClose }: RegisterDeviceModalProps)
       onClose={onClose}
       dismissible={!create.isPending}
       title="Cadastrar pulseira"
-      description="O número de série está na etiqueta da pulseira. O código de acesso é gerado na hora."
+      description="O número de série está na etiqueta da pulseira."
       width={520}
       footer={
         <>
@@ -116,7 +111,6 @@ export function RegisterDeviceModal({ open, onClose }: RegisterDeviceModalProps)
         <TextField
           label="Apelido (opcional)"
           placeholder="Ex.: Pulseira reserva"
-          hint="Ajuda a reconhecer a pulseira na lista."
           value={label}
           onChange={(e) => {
             setLabel(e.target.value);

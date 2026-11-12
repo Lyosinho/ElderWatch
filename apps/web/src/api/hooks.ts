@@ -4,6 +4,7 @@
  * mudanças feitas por outras pessoas ou pela pulseira.
  */
 import { useMutation, useQuery, useQueryClient, type UseQueryOptions } from '@tanstack/react-query';
+import { TODAY_PAGE_SIZE } from '@elderwatch/shared';
 import type {
   AlertCall,
   AlertClose,
@@ -107,8 +108,12 @@ export function usePeople(opts?: QOpts<PeopleResponse>) {
   return useQuery({ queryKey: qk.people, queryFn: () => api.get<PeopleResponse>('/api/people'), ...opts });
 }
 
-export function useOverview(opts?: QOpts<OverviewResponse>) {
-  return useQuery({ queryKey: qk.overview, queryFn: () => api.get<OverviewResponse>('/api/overview'), ...opts });
+export function useOverview(todayLimit: number, opts?: QOpts<OverviewResponse>) {
+  return useQuery({
+    queryKey: qk.overviewToday(todayLimit),
+    queryFn: () => api.get<OverviewResponse>(`/api/overview${qs({ todayLimit: todayLimit === TODAY_PAGE_SIZE ? undefined : todayLimit })}`),
+    ...opts,
+  });
 }
 
 export function useElder(id: string | undefined, opts?: QOpts<ElderDetail>) {

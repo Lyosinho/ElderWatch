@@ -108,7 +108,6 @@ export interface SeedContact {
 export const SEED_CONTACTS: SeedContact[] = [
   { user: 'ana', name: 'Ana Souza', phone: '+5534999011122', relationship: 'família', channels: ['panel', 'push'], delaySeconds: 0, triggerFilter: 'all' },
   { user: 'pedro', name: 'Pedro Souza', phone: '+5534999023344', relationship: 'família', channels: ['push'], delaySeconds: 60, triggerFilter: 'all' },
-  { user: null, name: 'Dra. Lúcia Mendes', phone: '+5534999035566', relationship: 'médica', channels: ['sms'], delaySeconds: 0, triggerFilter: 'falls_only' },
 ];
 
 /**

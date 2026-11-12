@@ -81,7 +81,7 @@ test.describe('versões de firmware', () => {
     await page.locator('input[type="file"]').setInputFiles({ name: 'firmware.bin', mimeType: 'application/octet-stream', buffer: firmwareBin('1.0.5') });
     await page.getByLabel('O que mudou (opcional)').fill('Ajuste fino.');
     await page.getByRole('button', { name: 'Enviar', exact: true }).click();
-    await expect(page.getByText('Versão 1.0.5 enviada como rascunho. Publique quando quiser liberar.')).toBeVisible();
+    await expect(page.getByText('Versão 1.0.5 enviada como rascunho.')).toBeVisible();
 
     const row = page.getByRole('row').filter({ hasText: '1.0.5' });
     await row.getByRole('button', { name: 'Publicar' }).click();

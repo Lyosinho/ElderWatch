@@ -101,12 +101,10 @@ export function countSentence(devices: DeviceSummary[]): string {
 
 /**
  * Subtítulo da tela Pulseiras: prioriza o que exige atenção ("A pulseira da Helena precisa
- * carregar.") e completa com a contagem e as versões.
+ * carregar.") e completa com a contagem e as versões. Sem pulseiras fica vazio: o card já diz isso.
  */
-export function devicesSubtitle(devices: DeviceSummary[], now: number, isAdmin: boolean): string {
-  if (devices.length === 0) {
-    return isAdmin ? 'Nenhuma pulseira cadastrada ainda.' : 'Nenhuma pulseira vinculada às pessoas que você acompanha.';
-  }
+export function devicesSubtitle(devices: DeviceSummary[], now: number): string {
+  if (devices.length === 0) return '';
   const attention = attentionItems(devices, now);
   const count = countSentence(devices);
   if (attention.length === 0) return count;

@@ -27,9 +27,7 @@ export function AgoraCard({ data, className }: AgoraCardProps) {
     <Card className={cx(styles.card, className)} aria-labelledby="ew-agora-title">
       <CardHeader title="Agora" titleId="ew-agora-title" meta={meta} />
       {data.people.length === 0 ? (
-        <EmptyState title="Ninguém acompanhado ainda">
-          Quando a equipe cadastrar uma pessoa e vincular a pulseira, ela aparece aqui.
-        </EmptyState>
+        <EmptyState title="Ninguém acompanhado ainda">A equipe cadastra as pessoas e vincula as pulseiras.</EmptyState>
       ) : (
         <div role="table" aria-labelledby="ew-agora-title" className={styles.table}>
           <div role="rowgroup">
@@ -104,12 +102,8 @@ function AgoraRow({ person, now }: { person: OverviewPerson; now: number }) {
           )}
         </span>
         {device?.batteryPct !== null && device?.batteryPct !== undefined && (
-          <span className={styles.batteryBar}>
-            <ProgressBar
-              value={device.batteryPct}
-              tone={lowBattery ? 'purple' : 'green'}
-              label={`Bateria da pulseira de ${elder.shortName}`}
-            />
+          <span className={styles.batteryBar} aria-hidden="true">
+            <ProgressBar value={device.batteryPct} tone={lowBattery ? 'purple' : 'green'} />
           </span>
         )}
       </span>

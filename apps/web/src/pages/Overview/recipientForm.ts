@@ -4,7 +4,6 @@
  */
 import {
   contactInputSchema,
-  normalizePhone,
   recipientInputSchema,
   type Channel,
   type ContactInput,
@@ -15,9 +14,8 @@ import {
 
 export interface RecipientFormState {
   name: string;
-  phone: string;
   relationship: string;
-  /** '' = sem conta de acesso. */
+  /** '' = conta ainda não escolhida. */
   userId: string;
   channels: Channel[];
   delaySeconds: number;
@@ -31,6 +29,26 @@ export interface RecipientFormState {
 
 export type RecipientFormErrors = Partial<Record<keyof RecipientFormState | 'form', string>>;
 
+/** O SMS está fora do painel por enquanto (D24): quem recebe precisa de uma conta. */
+export const PANEL_CHANNELS = ['panel', 'push'] as const satisfies readonly Channel[];
+
+export const CHANNEL_LABELS: Record<(typeof PANEL_CHANNELS)[number], { label: string; description: string }> = {
+  panel: { label: 'Painel', description: 'O alerta aparece na tela do painel, com alarme.' },
+  push: { label: 'Celular', description: 'Notificação no celular com o painel instalado.' },
+};
+
+/** Um contato antigo por SMS abre só com os canais do painel; salvar pede pelo menos um. */
+export function panelChannels(channels: readonly Channel[]): Channel[] {
+  return channels.filter((c) => c !== 'sms');
+}
+
+/** Escolher a conta preenche o nome, se ele ainda estiver vazio. */
+export function withAccount(s: RecipientFormState, userId: string, users: ReadonlyArray<{ id: string; name: string }>): RecipientFormState {
+  const user = users.find((u) => u.id === userId);
+  if (!user || s.name.trim()) return { ...s, userId };
+  return { ...s, userId, name: user.name };
+}
+
 export const DELAY_OPTIONS: Array<{ value: number; label: string }> = [
   { value: 0, label: 'Na hora' },
   { value: 60, label: 'Após 1 min sem resposta' },
@@ -41,10 +59,9 @@ export const DELAY_OPTIONS: Array<{ value: number; label: string }> = [
 export function emptyRecipientForm(elderIds: string[]): RecipientFormState {
   return {
     name: '',
-    phone: '',
     relationship: '',
     userId: '',
-    channels: ['sms'],
+    channels: [...PANEL_CHANNELS],
     delaySeconds: 0,
     triggerFilter: 'all',
     useSchedule: false,
@@ -58,10 +75,9 @@ export function emptyRecipientForm(elderIds: string[]): RecipientFormState {
 export function recipientToForm(r: Recipient): RecipientFormState {
   return {
     name: r.name,
-    phone: r.phone ?? '',
     relationship: r.relationship ?? '',
     userId: r.userId ?? '',
-    channels: [...r.channels],
+    channels: panelChannels(r.channels),
     delaySeconds: r.delaySeconds,
     triggerFilter: r.triggerFilter,
     useSchedule: r.scheduleStart !== null && r.scheduleEnd !== null,
@@ -74,7 +90,7 @@ export function recipientToForm(r: Recipient): RecipientFormState {
 
 const FIELD_MESSAGES: Partial<Record<keyof RecipientFormState, string>> = {
   name: 'Informe o nome (pelo menos 2 letras).',
-  phone: 'Telefone inválido. Use o DDD, por exemplo (34) 99999-0000.',
+  userId: 'Escolha a conta de quem vai receber os alertas.',
   relationship: 'Use no máximo 40 caracteres.',
   channels: 'Escolha pelo menos um canal.',
   scheduleStart: 'Informe um horário válido.',
@@ -82,12 +98,11 @@ const FIELD_MESSAGES: Partial<Record<keyof RecipientFormState, string>> = {
   elderIds: 'Escolha pelo menos uma pessoa.',
 };
 
-/** Converte o formulário no corpo da API. Telefone vai normalizado para E.164 (+55…). */
+/** Converte o formulário no corpo da API. */
 export function formToContactInput(s: RecipientFormState): ContactInput {
-  const phone = s.phone.trim();
   return {
     name: s.name.trim(),
-    phone: phone ? normalizePhone(phone) : null,
+    phone: null,
     relationship: s.relationship.trim() || null,
     userId: s.userId || null,
     channels: s.channels,
@@ -114,11 +129,8 @@ function collect(issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>; messa
 }
 
 export function validateContact(s: RecipientFormState): ValidationResult<ContactInput> {
-  const input = formToContactInput(s);
-  if (s.phone.trim() && !/^\+?[\d\s().-]{8,20}$/.test(s.phone.trim())) {
-    return { ok: false, errors: { phone: FIELD_MESSAGES.phone } };
-  }
-  const r = contactInputSchema.safeParse(input);
+  if (!s.userId) return { ok: false, errors: { userId: FIELD_MESSAGES.userId } };
+  const r = contactInputSchema.safeParse(formToContactInput(s));
   return r.success ? { ok: true, value: r.data } : { ok: false, errors: collect(r.error.issues) };
 }
 
@@ -131,7 +143,3 @@ export function validateRecipient(s: RecipientFormState): ValidationResult<Recip
   return { ok: true, value: r.data };
 }
 
-/** Painel e celular exigem conta; sem conta, só SMS. */
-export function availableChannels(s: Pick<RecipientFormState, 'userId'>): Channel[] {
-  return s.userId ? ['panel', 'push', 'sms'] : ['sms'];
-}

@@ -4,7 +4,7 @@
  */
 import { useEffect, useState, type FormEvent } from 'react';
 import { Plus } from 'lucide-react';
-import { describeContact, initials, type Channel, type Contact, type TriggerFilter } from '@elderwatch/shared';
+import { describeContact, initials, type Contact, type TriggerFilter } from '@elderwatch/shared';
 import { useContacts, useCreateContact, useDeleteContact, usePeople, useUpdateContact, useUserOptions } from '../../../api/hooks';
 import { Avatar } from '../../../components/Avatar/Avatar';
 import { Badge } from '../../../components/Badge/Badge';
@@ -16,22 +16,18 @@ import { Modal } from '../../../components/Modal/Modal';
 import { Skeleton } from '../../../components/Skeleton/Skeleton';
 import { useToast } from '../../../components/Toast/Toast';
 import {
-  availableChannels,
+  CHANNEL_LABELS,
   DELAY_OPTIONS,
   emptyRecipientForm,
+  PANEL_CHANNELS,
   validateContact,
+  withAccount,
   type RecipientFormErrors,
   type RecipientFormState,
 } from '../../Overview/recipientForm';
 import { cx } from '../../../lib/cx';
 import { contactToForm } from '../forms';
 import s from '../settings.module.css';
-
-const CHANNEL_LABELS: Record<Channel, { label: string; description: string }> = {
-  panel: { label: 'Painel', description: 'O alerta aparece na tela do painel, com alarme.' },
-  push: { label: 'Celular', description: 'Notificação no celular com o painel instalado.' },
-  sms: { label: 'SMS', description: 'Mensagem de texto, para quem não usa o painel.' },
-};
 
 const TRIGGER_OPTIONS: Array<{ value: TriggerFilter; label: string }> = [
   { value: 'all', label: 'Todos' },
@@ -54,7 +50,7 @@ export function ContactsSection() {
   if (people.data && list.length === 0) {
     return (
       <Card className={s.card}>
-        <EmptyState title="Ninguém acompanhado ainda">Os contatos de emergência são cadastrados para cada pessoa acompanhada.</EmptyState>
+        <EmptyState title="Ninguém acompanhado ainda" />
       </Card>
     );
   }
@@ -83,8 +79,8 @@ export function ContactsSection() {
       </div>
       <p className={cx(s.lead, s.leadSpaced)}>
         {active === 0 && items.length > 0
-          ? 'Todos os contatos estão pausados: ninguém seria avisado. A pulseira só fica ativa com pelo menos um contato ativo (RN05).'
-          : 'A pulseira só fica ativa com pelo menos um contato ativo (RN05). Quem tem atraso só é chamado se ninguém disser que está a caminho.'}
+          ? 'Todos os contatos estão pausados: ninguém será avisado.'
+          : 'A pulseira só fica ativa com pelo menos um contato ativo.'}
       </p>
       {contacts.isPending && elderId && (
         <div className={s.skeletonList}>
@@ -94,7 +90,7 @@ export function ContactsSection() {
         </div>
       )}
       {contacts.data && items.length === 0 && (
-        <EmptyState title="Nenhum contato cadastrado">Cadastre quem deve ser avisado quando a pulseira detectar uma queda ou um pedido de socorro.</EmptyState>
+        <EmptyState title="Nenhum contato cadastrado" />
       )}
       {items.length > 0 && (
         <ul className={s.list}>
@@ -115,7 +111,7 @@ export function ContactsSection() {
                     </span>
                   </span>
                   <span className={s.rowEnd}>
-                    <Badge tone={c.active ? 'green' : 'neutral'}>{c.active ? 'Ativa' : 'Pausada'}</Badge>
+                    <Badge tone={c.active ? 'green' : 'neutral'}>{c.active ? 'Ativo' : 'Pausado'}</Badge>
                   </span>
                 </button>
               </li>
@@ -156,16 +152,13 @@ function ContactModal({ open, elderId, elderName, contact, onClose }: ContactMod
   const busy = create.isPending || update.isPending || remove.isPending;
 
   const set = <K extends keyof RecipientFormState>(key: K, value: RecipientFormState[K]) => {
-    setForm((f) => {
-      const next = { ...f, [key]: value };
-      if (key === 'userId') {
-        const allowed = availableChannels(next);
-        next.channels = next.channels.filter((c) => allowed.includes(c));
-        if (next.channels.length === 0) next.channels = value ? ['panel', 'push'] : ['sms'];
-      }
-      return next;
-    });
+    setForm((f) => ({ ...f, [key]: value }));
     setErrors((e) => ({ ...e, [key]: undefined, form: undefined }));
+  };
+
+  const setAccount = (userId: string) => {
+    setForm((f) => withAccount(f, userId, users.data ?? []));
+    setErrors((e) => ({ ...e, userId: undefined, name: undefined, form: undefined }));
   };
 
   const onSubmit = (e: FormEvent) => {
@@ -200,8 +193,7 @@ function ContactModal({ open, elderId, elderName, contact, onClose }: ContactMod
     );
   };
 
-  const allowed = availableChannels(form);
-  const userOptions = [{ value: '', label: 'Sem conta (só SMS)' }, ...(users.data ?? []).map((u) => ({ value: u.id, label: u.name }))];
+  const userOptions = [{ value: '', label: 'Escolha a conta' }, ...(users.data ?? []).map((u) => ({ value: u.id, label: u.name }))];
 
   return (
     <Modal
@@ -210,7 +202,6 @@ function ContactModal({ open, elderId, elderName, contact, onClose }: ContactMod
       dismissible={!busy}
       width={560}
       title={editing ? `Editar ${contact.name}` : `Adicionar contato de ${elderName}`}
-      description={editing ? `Recebe os alertas de ${elderName}.` : `Quem você cadastrar aqui é avisado quando a pulseira de ${elderName} detectar uma queda ou um pedido de socorro.`}
       footer={
         confirmDelete ? (
           <div className={s.confirmBox}>
@@ -254,29 +245,16 @@ function ContactModal({ open, elderId, elderName, contact, onClose }: ContactMod
             error={errors.relationship}
           />
         </div>
-        <div className={s.grid2}>
-          <TextField
-            label="Telefone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder="(34) 99999-0000"
-            value={form.phone}
-            onChange={(e) => set('phone', e.target.value)}
-            error={errors.phone}
-          />
-          <SelectField label="Conta de acesso ao painel" value={form.userId} onChange={(e) => set('userId', e.target.value)} options={userOptions} error={errors.userId} />
-        </div>
+        <SelectField label="Conta de acesso ao painel" value={form.userId} onChange={(e) => setAccount(e.target.value)} options={userOptions} error={errors.userId} />
         <fieldset className={s.group}>
           <legend className={s.smallLegend}>Como avisar</legend>
           <div className={cx(s.checks, s.oneColumn)}>
-            {(['panel', 'push', 'sms'] as const).map((c) => (
+            {PANEL_CHANNELS.map((c) => (
               <Checkbox
                 key={c}
                 label={CHANNEL_LABELS[c].label}
-                description={allowed.includes(c) ? CHANNEL_LABELS[c].description : 'Precisa de uma conta de acesso.'}
+                description={CHANNEL_LABELS[c].description}
                 checked={form.channels.includes(c)}
-                disabled={!allowed.includes(c)}
                 onChange={(e) => set('channels', e.target.checked ? [...form.channels, c] : form.channels.filter((x) => x !== c))}
               />
             ))}
@@ -294,7 +272,6 @@ function ContactModal({ open, elderId, elderName, contact, onClose }: ContactMod
         <div className={s.group}>
           <Switch
             label="Avisar só em um horário"
-            description="Fora dele, este contato não é chamado."
             checked={form.useSchedule}
             onChange={(e) => set('useSchedule', e.target.checked)}
           />

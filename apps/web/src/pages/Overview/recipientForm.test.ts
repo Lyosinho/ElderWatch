@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import type { Recipient } from '@elderwatch/shared';
 import {
-  availableChannels,
   emptyRecipientForm,
   formToContactInput,
+  recipientToForm,
   validateContact,
   validateRecipient,
+  withAccount,
   type RecipientFormState,
 } from './recipientForm';
 
@@ -13,59 +15,60 @@ const USER = '8b2d4f63-4a5c-4d7f-8b2e-3c6a9f0d1b22';
 
 const base = (over: Partial<RecipientFormState> = {}): RecipientFormState => ({
   ...emptyRecipientForm([ELDER]),
-  name: 'Dra. Lúcia Mendes',
-  phone: '(34) 99903-5566',
-  relationship: 'médica',
-  channels: ['sms'],
+  name: 'Pedro Souza',
+  relationship: 'filho',
+  userId: USER,
   triggerFilter: 'falls_only',
   ...over,
 });
 
 describe('formulário de quem recebe os alertas', () => {
-  it('aceita um contato só por SMS e normaliza o telefone', () => {
+  it('começa com painel e celular e manda o contato sem telefone', () => {
+    expect(emptyRecipientForm([ELDER]).channels).toEqual(['panel', 'push']);
     const r = validateRecipient(base());
     expect(r.ok).toBe(true);
     if (r.ok) {
-      expect(r.value.contact.phone).toBe('+5534999035566');
-      expect(r.value.contact.scheduleStart).toBeNull();
+      expect(r.value.contact).toMatchObject({ userId: USER, phone: null, channels: ['panel', 'push'], scheduleStart: null });
       expect(r.value.elderIds).toEqual([ELDER]);
     }
+  });
+
+  it('exige a conta de quem vai receber (sem SMS, D24)', () => {
+    const r = validateContact(base({ userId: '' }));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.userId).toBe('Escolha a conta de quem vai receber os alertas.');
+  });
+
+  it('escolher a conta preenche o nome vazio e não troca um nome digitado', () => {
+    const users = [{ id: USER, name: 'Pedro Souza' }];
+    expect(withAccount(base({ name: '', userId: '' }), USER, users).name).toBe('Pedro Souza');
+    expect(withAccount(base({ name: 'Pedro (filho)', userId: '' }), USER, users).name).toBe('Pedro (filho)');
+  });
+
+  it('um contato antigo por SMS abre só com os canais do painel', () => {
+    const legacy: Recipient = {
+      key: 'phone:+5534999035566',
+      name: 'Dra. Lúcia Mendes',
+      isMe: false,
+      userId: null,
+      phone: '+5534999035566',
+      relationship: 'médica',
+      channels: ['sms', 'push'],
+      delaySeconds: 0,
+      triggerFilter: 'all',
+      scheduleStart: null,
+      scheduleEnd: null,
+      active: true,
+      contactIds: [],
+      elderIds: [ELDER],
+    };
+    expect(recipientToForm(legacy).channels).toEqual(['push']);
   });
 
   it('exige nome', () => {
     const r = validateRecipient(base({ name: 'A' }));
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors.name).toBe('Informe o nome (pelo menos 2 letras).');
-  });
-
-  it('exige telefone para SMS', () => {
-    const r = validateRecipient(base({ phone: '' }));
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors.phone).toBe('Informe o telefone para avisar por SMS');
-  });
-
-  it('rejeita telefone inválido', () => {
-    const r = validateContact(base({ phone: 'abc' }));
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors.phone).toMatch(/Telefone inválido/);
-  });
-
-  it('rejeita telefone sem dígitos suficientes, mesmo com pontuação', () => {
-    for (const phone of ['(34) 9999', '99999-0000', '(((())))']) {
-      const r = validateContact(base({ phone }));
-      expect(r.ok, phone).toBe(false);
-      if (!r.ok) expect(r.errors.phone).toMatch(/Telefone inválido/);
-    }
-    expect(validateContact(base({ phone: '+1 415 555 0100' })).ok).toBe(true);
-  });
-
-  it('painel e celular só com conta de acesso', () => {
-    expect(availableChannels({ userId: '' })).toEqual(['sms']);
-    expect(availableChannels({ userId: USER })).toEqual(['panel', 'push', 'sms']);
-    const r = validateContact(base({ channels: ['push'], userId: '' }));
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors.channels).toBe('Painel e celular exigem uma conta de acesso');
-    expect(validateContact(base({ channels: ['push'], userId: USER })).ok).toBe(true);
   });
 
   it('exige pelo menos um canal e uma pessoa', () => {

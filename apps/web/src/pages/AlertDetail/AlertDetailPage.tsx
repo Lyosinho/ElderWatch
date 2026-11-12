@@ -6,7 +6,7 @@
  */
 import { Hourglass, HeartPulse, BellRing, Zap } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { DEFAULTS, formatTime, g, outcomeLabel, periodOf, type AlertDetail } from '@elderwatch/shared';
+import { formatTime, g, periodOf, type AlertDetail } from '@elderwatch/shared';
 import { ApiError } from '../../api/client';
 import { useAlert } from '../../api/hooks';
 import { useNow } from '../../api/clock';
@@ -96,7 +96,6 @@ export default function AlertDetailPage() {
 /** "O que a pulseira mediu": impacto (ou SOS), imobilidade, batimentos e o gráfico. */
 function MeasuredCard({ alert, ctx }: { alert: AlertDetail; ctx: AlertTextContext }) {
   const p = alert.elder.pronoun;
-  const event = alert.trigger === 'fall' ? 'a queda' : 'o pedido';
   const first: MetricItem =
     alert.trigger === 'fall'
       ? { key: 'impact', icon: <Zap size={16} strokeWidth={1.75} />, label: 'Impacto', metric: impactMetric(alert) }
@@ -104,11 +103,7 @@ function MeasuredCard({ alert, ctx }: { alert: AlertDetail; ctx: AlertTextContex
   const hms = formatTime(alert.triggeredAt, { tz: ctx.tz, seconds: true });
   return (
     <Card className={cardStyles.card} aria-labelledby="ew-measured-title">
-      <CardHeader
-        title="O que a pulseira mediu"
-        titleId="ew-measured-title"
-        meta={alert.status === 'open' ? `Uma leitura a cada ${DEFAULTS.alertReadingEveryS} s desde ${event}` : 'Leituras durante o alerta'}
-      />
+      <CardHeader title="O que a pulseira mediu" titleId="ew-measured-title" />
       <div className={styles.metrics}>
         <AlertMetrics
           items={[
@@ -133,18 +128,14 @@ function MeasuredCard({ alert, ctx }: { alert: AlertDetail; ctx: AlertTextContex
   );
 }
 
-/** Como terminou (alerta encerrado): desfecho, quem encerrou e a observação. */
+/** Como terminou (alerta encerrado): quem encerrou, a primeira resposta e a observação; o desfecho fica no selo do herói. */
 function OutcomeCard({ alert, ctx }: { alert: AlertDetail; ctx: AlertTextContext }) {
   const closed = alert.closed!;
   const who = closed.by ? (closed.by.id === ctx.meId ? 'Você' : closed.by.name) : 'Alguém';
   return (
     <Card className={cardStyles.card} aria-labelledby="ew-outcome-title">
-      <CardHeader title="Como terminou" titleId="ew-outcome-title" meta={formatTime(closed.at, { tz: ctx.tz })} />
+      <CardHeader title="Como terminou" titleId="ew-outcome-title" />
       <dl className={styles.outcome}>
-        <div>
-          <dt>Desfecho</dt>
-          <dd>{outcomeLabel(closed.outcome)}</dd>
-        </div>
         <div>
           <dt>Encerrado por</dt>
           <dd>{who}</dd>

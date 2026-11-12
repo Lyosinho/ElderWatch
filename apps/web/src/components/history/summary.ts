@@ -1,10 +1,9 @@
 /**
  * Frase de resumo do histórico (slide 8):
- * "Setembro teve 7 alertas. Em 3, a própria pessoa cancelou na pulseira antes dos 15 s.
+ * "Setembro teve 7 alertas. Em 3, a própria pessoa cancelou na pulseira.
  *  Os outros 4 foram respondidos em 38 s, na mediana."
  */
 import { formatDuration, monthName, type HistoryResponse } from '@elderwatch/shared';
-import { CANCEL_WINDOW_S } from './alertText';
 
 /** Nome do período para começar a frase: "Setembro" ou "Os últimos 7 dias". */
 export function periodName(period: string): string {
@@ -30,16 +29,11 @@ export function historySummary(h: Pick<HistoryResponse, 'period' | 'summary'>): 
   const count = `${total} ${plural(total, 'alerta', 'alertas')}`;
   parts.push(h.period === 'last7' ? `Nos últimos 7 dias, houve ${count}.` : `${name} teve ${count}.`);
 
-  const window = `antes dos ${CANCEL_WINDOW_S} s`;
   if (cancelled > 0) {
     if (cancelled === total) {
-      parts.push(
-        total === 1
-          ? `A própria pessoa cancelou na pulseira ${window}.`
-          : `Em todos, a própria pessoa cancelou na pulseira ${window}.`,
-      );
+      parts.push(total === 1 ? 'A própria pessoa cancelou na pulseira.' : 'Em todos, a própria pessoa cancelou na pulseira.');
     } else {
-      parts.push(`Em ${cancelled}, a própria pessoa cancelou na pulseira ${window}.`);
+      parts.push(`Em ${cancelled}, a própria pessoa cancelou na pulseira.`);
     }
   }
 

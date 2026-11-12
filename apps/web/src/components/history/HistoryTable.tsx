@@ -70,7 +70,9 @@ function HistoryRow({ alert: a, highlighted, tz }: { alert: AlertSummary; highli
       <span role="cell" className={styles.response}>
         {a.responseMs !== null ? (
           <>
-            <ProgressBar value={responseBarPct(a.responseMs)} tone="ink" width={109} className={styles.bar} label={`Tempo de resposta: ${formatDuration(a.responseMs)}`} />
+            <span className={styles.bar} aria-hidden="true">
+              <ProgressBar value={responseBarPct(a.responseMs)} tone="ink" width={109} />
+            </span>
             <span className={styles.responseText}>{formatDuration(a.responseMs)}</span>
           </>
         ) : (

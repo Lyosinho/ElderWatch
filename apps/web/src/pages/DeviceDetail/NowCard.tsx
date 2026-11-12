@@ -2,13 +2,7 @@
  * Card "Agora" da pulseira, no formato do card "Pulseira" da página da pessoa (slide 7):
  * selo no pulso/fora do pulso, bateria com estimativa e linhas rótulo–valor.
  */
-import {
-  batteryEstimateText,
-  formatDayMonth,
-  formatDayMonthTime,
-  rssiLabel,
-  type DeviceDetail,
-} from '@elderwatch/shared';
+import { batteryEstimateText, formatDayMonthTime, rssiLabel, type DeviceDetail } from '@elderwatch/shared';
 import { Badge, type BadgeTone } from '../../components/Badge/Badge';
 import { Card } from '../../components/Card/Card';
 import { ProgressBar } from '../../components/ProgressBar/ProgressBar';
@@ -19,7 +13,6 @@ import { estimateBatteryEmptyAt } from './batteryEstimate';
 import styles from './DeviceDetail.module.css';
 
 const RESET_TEXT: Record<string, string> = {
-  poweron: 'ligada normalmente',
   software: 'reinício pelo sistema',
   panic: 'reinício após erro',
   watchdog: 'reinício de segurança',
@@ -38,15 +31,15 @@ export function wristBadge(d: DeviceDetail): { label: string; tone: BadgeTone } 
   return { label: 'Sem leitura', tone: 'neutral' };
 }
 
+function bootText(boot: DeviceDetail['boots'][number]): string {
+  const at = formatDayMonthTime(boot.at);
+  return boot.reason === 'poweron' ? at : `${at} (${RESET_TEXT[boot.reason] ?? boot.reason})`;
+}
+
 export function NowCard({ device: d, now, className }: { device: DeviceDetail; now: number; className?: string }) {
   const badge = wristBadge(d);
   const low = isLowBattery(d);
-  const emptyAt = d.charging ? null : estimateBatteryEmptyAt(d.batteryHistory, now);
-  const hint = d.charging
-    ? 'Carregando agora.'
-    : low
-      ? 'Coloque no carregador hoje.'
-      : (batteryEstimateText(emptyAt, now) ?? 'A estimativa aparece depois de algumas horas de uso.');
+  const hint = d.charging || low ? null : batteryEstimateText(estimateBatteryEmptyAt(d.batteryHistory, now), now);
   const signal = lastSignal(d, now);
   const boot = d.boots[0];
   const items: KeyValueItem[] = [
@@ -54,11 +47,7 @@ export function NowCard({ device: d, now, className }: { device: DeviceDetail; n
     { label: 'Último sinal', value: signal.text, attention: signal.attention },
     {
       label: 'Ligada desde',
-      value: boot ? `${formatDayMonthTime(boot.at)} (${RESET_TEXT[boot.reason] ?? boot.reason})` : 'Sem registro',
-    },
-    {
-      label: 'Versão',
-      value: d.fwVersion ? (d.fwUpdatedAt ? `${d.fwVersion}, atualizada em ${formatDayMonth(d.fwUpdatedAt)}` : d.fwVersion) : '—',
+      value: boot ? bootText(boot) : 'Sem registro',
     },
   ];
   return (
@@ -77,8 +66,10 @@ export function NowCard({ device: d, now, className }: { device: DeviceDetail; n
             <span className={cx(styles.batteryLabel, low && styles.batteryLow)}>{batteryLabel(d)}</span>
             <span className={styles.batteryPct}>{d.batteryPct}%</span>
           </p>
-          <ProgressBar value={d.batteryPct} tone={low ? 'purple' : 'green'} label={`Bateria da pulseira ${d.serial}`} className={styles.batteryBar} />
-          <p className={styles.batteryHint}>{hint}</p>
+          <div aria-hidden="true">
+            <ProgressBar value={d.batteryPct} tone={low ? 'purple' : 'green'} className={styles.batteryBar} />
+          </div>
+          {hint && <p className={styles.batteryHint}>{hint}</p>}
         </div>
       )}
       <KeyValueList items={items} labelWidth={104} className={styles.kv} />

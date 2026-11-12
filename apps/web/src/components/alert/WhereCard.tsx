@@ -26,7 +26,7 @@ export function whereLines(a: AlertDetail): { atHome: boolean; place: string; vi
     return {
       atHome,
       place: address,
-      via: 'Veio pelo Wi-Fi da casa. A pulseira não tem GPS.',
+      via: 'Pelo Wi-Fi da casa.',
     };
   }
   return {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { elderDetailSchema, historyResponseSchema, readingsResponseSchema } from '@elderwatch/shared';
+import { elderDetailSchema, historyResponseSchema, overviewResponseSchema, readingsResponseSchema } from '@elderwatch/shared';
 import { deviceHeartbeats, readings } from '../src/db/schema.js';
 import { retentionTick } from '../src/modules/privacy/retention.js';
 import { T, alertEv, basicWorld, deviceClient, hexId, makeEnv, panel, type TestEnv } from './helpers.js';
@@ -84,6 +84,20 @@ describe('histórico de alertas (RF13, slide 8)', () => {
     expect(lines).toHaveLength(8);
     expect(lines[0]).toContain('latencia_pulseira_servidor_ms');
     expect(lines[1]).toContain('2026-09-27 14:32:05.000');
+  });
+});
+
+describe('card "Hoje" da visão geral', () => {
+  it('traz só os mais recentes, com o total do dia', async () => {
+    await makeAlerts();
+    const p = panel(env.app, w.anaCookie);
+    const all = overviewResponseSchema.parse((await p.get('/api/overview?todayLimit=500')).json());
+    const one = overviewResponseSchema.parse((await p.get('/api/overview?todayLimit=1')).json());
+    expect(all.today.length).toBe(all.todayTotal);
+    expect(all.todayTotal).toBeGreaterThan(1);
+    expect(one.today).toEqual(all.today.slice(0, 1));
+    expect(one.todayTotal).toBe(all.todayTotal);
+    expect((await p.get('/api/overview?todayLimit=0')).statusCode).toBe(400);
   });
 });
 

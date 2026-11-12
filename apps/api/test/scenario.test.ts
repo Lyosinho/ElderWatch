@@ -92,7 +92,6 @@ describe('slide 4 — visão geral às 14:30', () => {
     expect(ov.recipients.map((r) => [r.name, r.isMe, describeContact(r), r.active])).toEqual([
       ['Ana Souza', true, 'Painel e celular, 24 horas', true],
       ['Pedro Souza', false, 'Celular, após 1 min sem resposta', true],
-      ['Dra. Lúcia Mendes', false, 'SMS, só quedas', true],
     ]);
   });
 });
@@ -133,9 +132,8 @@ describe('slides 5 e 9 — alerta chegando às 14:33:02', () => {
     expect(formatDuration(s.at.getTime() - Date.parse(d.measurements.stillSince!))).toBe('57 s');
     expect(d.elder).toMatchObject({ addressLine: 'Rua Olegário Maciel, 412', district: 'Centro', accessNotes: 'Chave reserva com a vizinha, Dona Célia, casa 418' });
     expect(d.device?.wifiSsid).toBe('Souza_Casa');
-    const sms = d.notifications.find((n) => n.channel === 'sms')!;
-    expect(sms.name).toBe('Dra. Lúcia Mendes');
-    expect(t(sms.deliveredAt)).toBe('14:32:21');
+    // o SMS está fora do painel por enquanto (D24): o cenário não tem mais contato só por SMS
+    expect(d.notifications.some((n) => n.channel === 'sms')).toBe(false);
     const anaPanel = d.notifications.find((n) => n.isMe && n.channel === 'panel')!;
     expect(t(anaPanel.openedAt)).toBe('14:32:40');
     expect(d.readings.at(-1)).toMatchObject({ hr: 118 });
@@ -164,7 +162,7 @@ describe('slide 6 — detalhe às 14:34:10', () => {
       expect(formatTime(d.ack!.at, { seconds: true })).toBe('14:33:05');
       expect(d.nextEscalation).toBeNull();
       expect(d.notifications.find((n) => n.name === 'Pedro Souza')!.status).toBe('cancelled');
-      expect(d.timeline.map((e) => e.type)).toEqual(['detected', 'sent', 'notified', 'notified', 'displayed', 'opened', 'on_the_way']);
+      expect(d.timeline.map((e) => e.type)).toEqual(['detected', 'sent', 'notified', 'displayed', 'opened', 'on_the_way']);
       expect(d.timeline.find((e) => e.type === 'on_the_way')!.data.cancelledContacts).toEqual([
         expect.objectContaining({ name: 'Pedro Souza' }),
       ]);

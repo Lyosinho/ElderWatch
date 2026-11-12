@@ -39,6 +39,14 @@ borda, selos verde/roxo/laranja. Nenhuma cor nova. Textos em linguagem do dia a 
   "A Maria voltou a se mexer". Se ela parar de novo, "Sem se mexer" volta a contar desde a nova
   parada ("Desde 14:49:10") e o "Agora" da linha do tempo diz "A Maria está sem se mexer desde 14:49".
 * **Modo de teste**: selo roxo "Teste" ao lado do título do alerta e na linha do histórico.
+* **Dia com muitos registros**: o card "Hoje" mostra os 8 mais recentes e, abaixo, "Ver os 17
+  registros de hoje", que traz o dia inteiro. A volta do sinal não vira um registro à parte: o
+  "ficou sem sinal por 12 minutos" já conta.
+* **Mês com muitos alertas**: o "dia a dia" mostra o mês inteiro; a tabela do histórico mostra 50
+  linhas e carrega mais sozinha ao chegar no fim, com o botão "Mostrar mais alertas".
+* **Menos texto (D25)**: as telas dos slides ficaram sem as frases que repetiam o que a tela já
+  mostra ("Ela não cancelou…", "tinha 15 s para cancelar", códigos como "(RN08)"). Os testes de
+  pixel aceitam essa diferença.
 
 ## Login — `/entrar`
 
@@ -123,7 +131,8 @@ Coluna de seções à esquerda (desktop) ou lista no celular; cada seção é um
   pausa a pulseira, ou "Registrar consentimento").
   Administrador: "Adicionar pessoa", exportar dados (JSON) e excluir (confirmação digitando o
   nome; avisa que apaga leituras e histórico).
-* **Contatos de emergência**: por pessoa, lista com a descrição do slide 4 ("SMS, só quedas"),
+* **Contatos de emergência**: por pessoa, lista com a descrição ("Celular, só quedas"); quem recebe
+  precisa de uma conta de acesso, porque o SMS está fora do painel por enquanto (D24),
   adicionar/editar/remover, mensagens RN05.
 * **Usuários** (administrador): tabela (Nome, E-mail, Papel, Pessoas, Último acesso, Situação) e
   modal de criação/edição.

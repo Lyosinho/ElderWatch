@@ -1,6 +1,8 @@
 {
  "name": "slide-07-person",
  "reference": "04-pagina-pessoa.png",
+ "maxMismatchPct": 1.0,
+ "maxMismatchWhy": "D25: a tela perdeu frases redundantes que o slide tem; o limite cobre essa diferença",
  "time": "2026-09-27T19:05:00.000Z",
  "path": "/pessoas/1f0e2d3c-4b5a-4968-8776-655443322111",
  "viewport": {

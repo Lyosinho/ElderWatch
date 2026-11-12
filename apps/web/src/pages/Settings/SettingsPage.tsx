@@ -102,7 +102,7 @@ export default function SettingsPage() {
               <ChevronLeft size={18} strokeWidth={1.75} />
               Ajustes
             </Link>
-            <PageHeader title={current.label} subtitle={current.description} />
+            <PageHeader title={current.label} />
             <div className={styles.content}>
               <current.Component />
             </div>

@@ -50,7 +50,7 @@ function findMarker(bytes: Uint8Array): string | null {
 export function inspectFirmwareBytes(bytes: Uint8Array, fileName: string): FirmwareInspection {
   const size = bytes.length;
   const fail = (error: string): FirmwareInspection => ({ ok: false, error, markerVersion: null, size });
-  if (!/\.bin$/i.test(fileName)) return fail('Escolha o arquivo .bin gerado pelo PlatformIO (firmware.bin).');
+  if (!/\.bin$/i.test(fileName)) return fail('Escolha o arquivo .bin do firmware.');
   if (size === 0) return fail('O arquivo está vazio.');
   if (size > OTA_PARTITION_BYTES) {
     return fail(`O arquivo tem ${formatBytes(size)} e passa do tamanho da partição (${formatBytes(OTA_PARTITION_BYTES)}).`);
@@ -59,7 +59,7 @@ export function inspectFirmwareBytes(bytes: Uint8Array, fileName: string): Firmw
   const chipId = bytes[12]! | (bytes[13]! << 8);
   if (chipId !== ESP32C3_CHIP_ID) return fail('Este firmware foi compilado para outro chip, não para o ESP32-C3.');
   const markerVersion = findMarker(bytes);
-  if (!markerVersion) return fail('O arquivo não tem a marca de versão do ElderWatch. Compile com o projeto firmware/.');
+  if (!markerVersion) return fail('O arquivo não tem a marca de versão do ElderWatch.');
   return { ok: true, error: null, markerVersion, size };
 }
 

@@ -2,6 +2,7 @@
 import { formatTime, type FeedItem } from '@elderwatch/shared';
 import { Link } from 'react-router';
 import { useNow } from '../../api/clock';
+import { Button } from '../../components/Button/Button';
 import { Card, CardHeader } from '../../components/Card/Card';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { cx } from '../../lib/cx';
@@ -9,18 +10,20 @@ import { feedItemText } from '../../lib/feedText';
 import styles from './TodayCard.module.css';
 
 interface TodayCardProps {
+  /** Os registros mais recentes; `total` conta o dia inteiro. */
   items: FeedItem[];
+  total: number;
+  onShowAll: () => void;
   className?: string;
 }
 
-export function TodayCard({ items, className }: TodayCardProps) {
+export function TodayCard({ items, total, onShowAll, className }: TodayCardProps) {
   const now = useNow(15_000);
-  const count = items.length === 1 ? '1 registro' : `${items.length} registros`;
   return (
     <Card className={cx(styles.card, className)} aria-labelledby="ew-today-title">
-      <CardHeader title="Hoje" titleId="ew-today-title" meta={<span className={styles.count}>{count}</span>} />
+      <CardHeader title="Hoje" titleId="ew-today-title" />
       {items.length === 0 ? (
-        <EmptyState title="Nada registrado hoje">Quedas, pedidos de ajuda e avisos das pulseiras aparecem aqui.</EmptyState>
+        <EmptyState title="Nada registrado hoje" />
       ) : (
         <ol className={styles.list}>
           {items.map((item) => {
@@ -33,12 +36,17 @@ export function TodayCard({ items, className }: TodayCardProps) {
                 </time>
                 <Link to={href} className={styles.text}>
                   <span className={styles.main}>{text.main}</span>
-                  <span className={styles.sub}>{text.sub}</span>
+                  {text.sub && <span className={styles.sub}>{text.sub}</span>}
                 </Link>
               </li>
             );
           })}
         </ol>
+      )}
+      {total > items.length && (
+        <Button variant="ghost" size="sm" onClick={onShowAll} className={styles.more}>
+          Ver os {total} registros de hoje
+        </Button>
       )}
     </Card>
   );

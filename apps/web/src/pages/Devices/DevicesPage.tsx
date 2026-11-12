@@ -5,7 +5,7 @@
  */
 import { useMemo, useState } from 'react';
 import { Cpu, Plus, Watch } from 'lucide-react';
-import { formatDayMonth, formatSyncAgo, type DeviceSummary } from '@elderwatch/shared';
+import { formatDayMonth, type DeviceSummary } from '@elderwatch/shared';
 import { useDevices } from '../../api/hooks';
 import { useNow } from '../../api/clock';
 import { Avatar } from '../../components/Avatar/Avatar';
@@ -52,10 +52,6 @@ export default function DevicesPage() {
   const [registering, setRegistering] = useState(false);
 
   const list = useMemo(() => sortDevices(devices.data ?? []), [devices.data]);
-  const lastSync = list.reduce<number | null>((acc, d) => {
-    const t = d.lastSeenAt ? Date.parse(d.lastSeenAt) : null;
-    return t !== null && (acc === null || t > acc) ? t : acc;
-  }, null);
 
   const columns: Array<DataColumn<DeviceSummary>> = [
     {
@@ -101,13 +97,9 @@ export default function DevicesPage() {
               <span className={cx(styles.batteryLabel, isLowBattery(d) && styles.batteryLow)}>{batteryLabel(d)}</span>
               <span className={styles.batteryPct}>{d.batteryPct}%</span>
             </span>
-            <ProgressBar
-              value={d.batteryPct}
-              tone={isLowBattery(d) ? 'purple' : 'green'}
-              width={194}
-              label={`Bateria da pulseira ${d.serial}`}
-              className={styles.batteryBar}
-            />
+            <span aria-hidden="true">
+              <ProgressBar value={d.batteryPct} tone={isLowBattery(d) ? 'purple' : 'green'} width={194} className={styles.batteryBar} />
+            </span>
           </span>
         ),
     },
@@ -152,7 +144,7 @@ export default function DevicesPage() {
     <div className={styles.page}>
       <PageHeader
         title="Pulseiras"
-        subtitle={devices.data ? devicesSubtitle(list, now, isAdmin) : ' '}
+        subtitle={devices.data ? devicesSubtitle(list, now) : ' '}
         aside={
           isAdmin ? (
             <div className={styles.actions}>
@@ -173,11 +165,7 @@ export default function DevicesPage() {
       />
 
       <Card className={styles.card} aria-labelledby="ew-devices-title">
-        <CardHeader
-          title="Agora"
-          titleId="ew-devices-title"
-          meta={lastSync !== null ? `Pulseiras sincronizadas ${formatSyncAgo(now - lastSync)}` : undefined}
-        />
+        <CardHeader title="Agora" titleId="ew-devices-title" />
         {devices.isPending && <DevicesSkeleton />}
         {devices.isError && (
           <p className={styles.error} role="alert">
@@ -196,9 +184,7 @@ export default function DevicesPage() {
               ) : undefined
             }
           >
-            {isAdmin
-              ? 'Cadastre a pulseira com o número de série da etiqueta. Depois, vincule-a a uma pessoa e grave o código de acesso nela.'
-              : 'Quando a equipe vincular uma pulseira a alguém que você acompanha, ela aparece aqui.'}
+            {isAdmin && 'Cadastre a pulseira com o número de série da etiqueta. Depois, vincule-a a uma pessoa e grave o código de acesso nela.'}
           </EmptyState>
         )}
         {list.length > 0 && (

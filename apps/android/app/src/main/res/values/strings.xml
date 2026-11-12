@@ -9,7 +9,7 @@
     <string name="channel_notices">Avisos do app</string>
 
     <string name="monitor_title">Acompanhando os alertas</string>
-    <string name="monitor_on">Conectado. Quedas e SOS tocam como alarme.</string>
+    <string name="monitor_on">Conectado.</string>
     <string name="monitor_reconnecting">Sem conexão com o servidor. Tentando de novo…</string>
 
     <string name="alarm_text">Alerta às %1$s. Ninguém respondeu ainda.</string>

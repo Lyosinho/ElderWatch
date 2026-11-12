@@ -81,10 +81,10 @@ describe('textos de notificação', () => {
     triggeredAt: '2026-09-27T17:32:05Z', addressLine: 'Rua Olegário Maciel, 412',
     accessNotesShort: 'Chave com a Dona Célia, casa 418',
   };
-  it('push do alerta igual ao slide 9', () => {
+  it('push do alerta: hora e o que fazer (quem recebe já sabe que ela não cancelou)', () => {
     expect(alertPushText(maria)).toEqual({
       title: 'Maria Aparecida pode ter caído',
-      body: 'Queda às 14:32:05 e ela não cancelou na pulseira. Toque para ver e ligar.',
+      body: 'Queda às 14:32:05. Toque para ver e ligar.',
     });
   });
   it('SMS autocontido', () => {

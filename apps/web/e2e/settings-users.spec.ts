@@ -79,7 +79,7 @@ test.describe('ajustes', () => {
     await page.getByRole('link', { name: 'Contatos de emergência' }).click();
     await expect(page).toHaveURL(/#contatos$/);
     await expect(page.getByRole('heading', { name: 'Contatos de Maria' })).toBeVisible();
-    await expect(page.getByText('SMS, só quedas', { exact: false })).toBeVisible();
+    await expect(page.getByText('Só quedas', { exact: false })).toBeVisible();
   });
 
   test('remover o último contato ativo mostra a regra RN05', async ({ page }) => {

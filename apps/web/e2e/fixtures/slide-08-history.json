@@ -1,6 +1,8 @@
 {
  "name": "slide-08-history",
  "reference": "05-historico.png",
+ "maxMismatchPct": 1.8,
+ "maxMismatchWhy": "D25: a tela perdeu frases redundantes que o slide tem; o limite cobre essa diferença",
  "time": "2026-09-27T21:00:00.000Z",
  "path": "/historico",
  "viewport": {

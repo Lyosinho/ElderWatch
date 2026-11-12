@@ -1,7 +1,7 @@
 /**
  * Notificações neste aparelho (Web Push, D06) e alarme sonoro do painel. No iPhone o push só
  * funciona com o painel instalado na tela de início; notificações da web não tocam no modo
- * silencioso — por isso existe o SMS como canal extra.
+ * silencioso (no Android, o app ElderWatch toca como alarme, D23).
  */
 import { useCallback, useEffect, useState } from 'react';
 import { BellRing, Volume2 } from 'lucide-react';
@@ -35,7 +35,7 @@ export function pushStatusView(state: PushState): { label: string; tone: BadgeTo
       return {
         label: 'Instale no iPhone',
         tone: 'neutral',
-        text: 'No iPhone, o ElderWatch precisa estar na Tela de Início para receber notificações.',
+        text: '',
       };
     case 'android-app':
       return {
@@ -49,10 +49,10 @@ export function pushStatusView(state: PushState): { label: string; tone: BadgeTo
       return {
         label: 'Não configurado',
         tone: 'neutral',
-        text: 'O servidor ainda não está configurado para enviar notificações ao celular. Os alertas continuam no painel e por SMS.',
+        text: 'O servidor ainda não está configurado para enviar notificações ao celular. Os alertas continuam no painel.',
       };
     default:
-      return { label: 'Verificando…', tone: 'neutral', text: 'Conferindo as notificações deste aparelho.' };
+      return { label: 'Verificando…', tone: 'neutral', text: '' };
   }
 }
 
@@ -135,16 +135,12 @@ function PushCard() {
   return (
     <Card className={s.card} aria-labelledby="ew-push">
       <CardHeader title="Notificações neste aparelho" titleId="ew-push" />
-      <p className={s.lead}>
-        Quando a pulseira detecta uma queda ou um pedido de socorro, o alerta chega como notificação, com vibração, e abre a tela de
-        socorro ao tocar.
-      </p>
       <div className={s.statusRow}>
         <span className={s.statusText}>
           <span className={s.statusTitle}>
             <Badge tone={view.tone}>{view.label}</Badge>
           </span>
-          <span className={s.statusSub}>{view.text}</span>
+          {view.text && <span className={s.statusSub}>{view.text}</span>}
         </span>
         <span className={s.rowEnd}>
           {state === 'off' && (
@@ -179,8 +175,7 @@ function PushCard() {
         </p>
       )}
       <p className={cx(s.text, s.muted)}>
-        Notificações da web não tocam com o celular no silencioso. Para quem precisa de um aviso que não dependa disso, cadastre
-        também o SMS em Contatos de emergência.
+        Notificações da web não tocam com o celular no silencioso.
       </p>
       {error && <FieldError>{error}</FieldError>}
     </Card>
@@ -190,7 +185,6 @@ function PushCard() {
 function AlarmCard() {
   const { alarm } = useSession();
   const [testing, setTesting] = useState(false);
-  const toast = useToast();
 
   const testAlarm = () => {
     const ctl = getAlarm();
@@ -201,7 +195,6 @@ function AlarmCard() {
       ctl.stop();
       setTesting(false);
     }, 3400);
-    toast.show('Tocando o alarme por 3 segundos.');
   };
 
   return (
@@ -213,7 +206,7 @@ function AlarmCard() {
       <div className={s.statusRow}>
         <Switch
           label="Tocar alarme quando chegar um alerta"
-          description={alarm.muted ? 'Desligado: o alerta aparece na tela e a aba pisca, sem som.' : 'Ligado.'}
+          description={alarm.muted ? 'Desligado: o alerta aparece na tela e a aba pisca, sem som.' : undefined}
           checked={!alarm.muted}
           onChange={(e) => alarm.setMuted(!e.target.checked)}
           className={s.grow}

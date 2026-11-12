@@ -19,14 +19,10 @@ export interface ConfigField {
   group: 'fall' | 'button' | 'timing';
 }
 
-export const CONFIG_GROUPS: Array<{ id: ConfigField['group']; title: string; description: string }> = [
-  {
-    id: 'fall',
-    title: 'Detecção de queda',
-    description: 'Queda livre, impacto e imobilidade depois do impacto (sem giroscópio). Calibre com as quedas simuladas.',
-  },
-  { id: 'button', title: 'Botão e janela de cancelamento', description: 'Como o idoso aciona e cancela o pedido de ajuda.' },
-  { id: 'timing', title: 'Comunicação e medições', description: 'Intervalos que mais pesam na bateria (RNF05).' },
+export const CONFIG_GROUPS: Array<{ id: ConfigField['group']; title: string; description?: string }> = [
+  { id: 'fall', title: 'Detecção de queda', description: 'Queda livre, impacto e imobilidade depois do impacto.' },
+  { id: 'button', title: 'Botão e janela de cancelamento' },
+  { id: 'timing', title: 'Comunicação e medições', description: 'Intervalos que mais pesam na bateria.' },
 ];
 
 export const CONFIG_FIELDS: ConfigField[] = [
@@ -40,12 +36,12 @@ export const CONFIG_FIELDS: ConfigField[] = [
   { key: 'fall.noFreeFallImpactG', label: 'Impacto sem queda livre', unit: 'g', decimals: 2, group: 'fall', help: 'Impacto que conta mesmo sem queda livre (ex.: desmaio).' },
   { key: 'fall.minOrientationDeg', label: 'Mudança mínima de posição', unit: '°', decimals: 0, group: 'fall', help: '0 desliga a exigência.' },
   { key: 'sosHoldMs', label: 'Segurar o SOS por', unit: 'ms', decimals: 0, group: 'button', help: '0 aciona com um toque simples.' },
-  { key: 'cancelWindowS', label: 'Janela de cancelamento', unit: 's', decimals: 0, group: 'button', help: 'A regra do sistema (RN01) é 15 s.' },
+  { key: 'cancelWindowS', label: 'Janela de cancelamento', unit: 's', decimals: 0, group: 'button', help: 'Padrão: 15 s.' },
   { key: 'telemetryS', label: 'Telemetria a cada', unit: 's', decimals: 0, group: 'timing' },
-  { key: 'readingEveryS', label: 'Medição de rotina a cada', unit: 's', decimals: 0, group: 'timing', help: '600 s = uma média a cada 10 minutos.' },
+  { key: 'readingEveryS', label: 'Medição de rotina a cada', unit: 's', decimals: 0, group: 'timing' },
   { key: 'readingWindowS', label: 'Duração de cada medição', unit: 's', decimals: 0, group: 'timing' },
   { key: 'alertReadingS', label: 'Leitura durante alerta a cada', unit: 's', decimals: 0, group: 'timing' },
-  { key: 'offlineVibrateMin', label: 'Vibrar sem rede a cada', unit: 'min', decimals: 0, group: 'timing', help: '0 desliga o aviso (RF08).' },
+  { key: 'offlineVibrateMin', label: 'Vibrar sem rede a cada', unit: 'min', decimals: 0, group: 'timing', help: '0 desliga o aviso.' },
 ];
 
 export type ConfigFormState = Record<ConfigFieldKey, string>;

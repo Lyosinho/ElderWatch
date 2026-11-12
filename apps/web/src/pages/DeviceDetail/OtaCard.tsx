@@ -36,11 +36,11 @@ export function otaBlockReason(
   faultInjection: boolean,
 ): string | null {
   if (openAlert) {
-    return 'Há um alerta aberto desta pulseira. A atualização só pode começar depois que ele for encerrado (RN06).';
+    return 'Há um alerta aberto desta pulseira. Encerre-o para atualizar.';
   }
   if (isOtaRunning(device.activeOtaJob)) return 'Já existe uma atualização em andamento para esta pulseira.';
   if (device.batteryPct !== null && device.batteryPct < DEFAULTS.otaMinBatteryPct) {
-    return `A bateria está em ${device.batteryPct}%. A atualização só começa com ${DEFAULTS.otaMinBatteryPct}% ou mais (RNF09): coloque a pulseira para carregar.`;
+    return `A bateria está em ${device.batteryPct}%. Carregue até ${DEFAULTS.otaMinBatteryPct}% para atualizar.`;
   }
   if (!release) return 'Nenhuma versão disponível. Envie uma em Versões de firmware.';
   if (release.version === device.fwVersion && !faultInjection) return `A pulseira já está na versão ${release.version}.`;
@@ -49,7 +49,7 @@ export function otaBlockReason(
 
 function jobDetail(job: OtaJob): string {
   if (job.status === 'succeeded') return job.finishedAt ? `Confirmada em ${formatDayMonthTime(job.finishedAt)}.` : 'Confirmada.';
-  if (job.status === 'cancelled') return 'Cancelada antes de começar.';
+  if (job.status === 'cancelled') return '';
   if (job.error) return otaErrorText(job.error, job);
   return otaView(job).title + '.';
 }
@@ -82,7 +82,7 @@ export function OtaCard({ device, openAlert, releases, isAdmin, className }: Ota
       { releaseId: selected.id, faultInjection: fault ? 'corrupt_download' : null },
       {
         onSuccess: () => {
-          toast.show(`Versão ${selected.version} enviada. A pulseira recebe na próxima comunicação.`, 'success');
+          toast.show(`Versão ${selected.version} enviada.`, 'success');
           setFault(false);
         },
         onError: (err) => setError(err.message),
@@ -148,7 +148,7 @@ export function OtaCard({ device, openAlert, releases, isAdmin, className }: Ota
             <>
               <StepTracker steps={view.steps} label={`Etapas da atualização para a versão ${current.release.version}`} />
               <p className={cx(styles.otaTitle, view.tone === 'failure' && styles.otaTitleAttention)}>{view.title}</p>
-              <p className={styles.otaDetail}>{view.detail}</p>
+              {view.detail && <p className={styles.otaDetail}>{view.detail}</p>}
               <p className={styles.otaMeta}>
                 {current.fromVersion ?? '—'} → {current.release.version} · pedida em {formatDayMonthTime(current.createdAt)}
                 {current.requestedBy ? ` por ${current.requestedBy.name}` : ''}
@@ -170,7 +170,7 @@ export function OtaCard({ device, openAlert, releases, isAdmin, className }: Ota
               )}
             </>
           ) : (
-            <p className={styles.otaDetail}>Nenhuma atualização foi enviada para esta pulseira ainda.</p>
+            <p className={styles.otaDetail}>Nenhuma atualização enviada.</p>
           )}
         </div>
 
@@ -199,7 +199,7 @@ export function OtaCard({ device, openAlert, releases, isAdmin, className }: Ota
             />
             <Checkbox
               label="Corromper o download (teste)"
-              description="Para o teste de aceite: o servidor altera alguns bytes e a pulseira deve descartar o arquivo e continuar na versão atual."
+              description="A pulseira deve descartar o arquivo e continuar na versão atual."
               checked={fault}
               onChange={(e) => setFault(e.target.checked)}
             />

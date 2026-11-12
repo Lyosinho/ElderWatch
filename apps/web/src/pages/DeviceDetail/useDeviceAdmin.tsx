@@ -146,7 +146,7 @@ export function useDeviceAdmin(device: DeviceDetail | undefined) {
           open={token !== null}
           onClose={() => setToken(null)}
           title={`Novo código da pulseira ${device.serial}`}
-          description="Grave este código na pulseira agora. O anterior já não funciona."
+          description="O código anterior já não funciona."
           width={600}
           footer={
             <Button variant="primary" onClick={() => setToken(null)}>

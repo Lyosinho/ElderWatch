@@ -115,8 +115,9 @@ describe('ajustes', () => {
   it('situação das notificações neste aparelho', () => {
     expect(pushStatusView('on')).toMatchObject({ label: 'Ativadas', tone: 'green' });
     expect(pushStatusView('denied').label).toBe('Bloqueadas no navegador');
-    expect(pushStatusView('needs-install').text).toContain('Tela de Início');
-    expect(pushStatusView('server-off').text).toContain('SMS');
+    // o passo a passo do iPhone fica na caixa abaixo do status
+    expect(pushStatusView('needs-install').text).toBe('');
+    expect(pushStatusView('server-off').text).toContain('continuam no painel');
     expect(pushStatusView('android-app')).toMatchObject({ label: 'Pelo app', tone: 'green' });
   });
 });

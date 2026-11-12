@@ -72,13 +72,6 @@
   color: var(--ew-text);
 }
 
-.cardMeta {
-  font: var(--ew-type-meta);
-  letter-spacing: -0.006em;
-  color: var(--ew-text-2);
-  white-space: nowrap;
-}
-
 /* ---------- Agora ---------- */
 .batteryBlock {
   margin-top: 19.5px;

@@ -49,7 +49,7 @@ export default function FirmwarePage() {
   if (me.user.role !== 'admin') {
     return (
       <div className={styles.page}>
-        <PageHeader title="Versões de firmware" subtitle="Só a equipe do ElderWatch envia e publica versões de firmware." />
+        <PageHeader title="Versões de firmware" />
         <Card className={styles.firstCard}>
           <EmptyState
             title="Acesso da equipe"
@@ -75,7 +75,6 @@ function FirmwareAdmin() {
     <div className={styles.page}>
       <PageHeader
         title="Versões de firmware"
-        subtitle="Publique uma versão para que as pulseiras se atualizem pela rede, sem cabo."
         aside={
           <div className={styles.actions}>
             <Button size="lg" href="/pulseiras" icon={<ArrowLeft size={18} strokeWidth={1.75} />} className={styles.headerButton}>
@@ -110,7 +109,7 @@ function UploadCard({ existing }: { existing: FirmwareRelease[] }) {
     mutationFn: (input: { version: string; notes: string; file: File }) => uploadFirmwareXhr(input, setProgress),
     onSuccess: (rel) => {
       void qc.invalidateQueries({ queryKey: qk.firmware });
-      toast.show(`Versão ${rel.version} enviada como rascunho. Publique quando quiser liberar.`, 'success');
+      toast.show(`Versão ${rel.version} enviada como rascunho.`, 'success');
       setFile(null);
       setInspection(null);
       setVersion('');
@@ -201,7 +200,7 @@ function UploadCard({ existing }: { existing: FirmwareRelease[] }) {
               <>
                 <span className={styles.dropTitle}>Arraste o arquivo .bin para cá</span>
                 <span id="ew-fw-file-help" className={styles.dropText}>
-                  ou clique para escolher (firmware.bin gerado pelo PlatformIO, até 1,75 MB)
+                  ou clique para escolher (até 1,75 MB)
                 </span>
               </>
             )}
@@ -301,9 +300,11 @@ function ReleasesCard({ releases, loading, error }: { releases: FirmwareRelease[
       cell: (r) => (
         <span className={styles.stack}>
           <span className={styles.version}>{r.version}</span>
-          <span className={styles.sub} title={r.notes ?? undefined}>
-            {r.notes ?? 'Sem notas'}
-          </span>
+          {r.notes && (
+            <span className={styles.sub} title={r.notes}>
+              {r.notes}
+            </span>
+          )}
         </span>
       ),
     },
@@ -388,11 +389,7 @@ function ReleasesCard({ releases, loading, error }: { releases: FirmwareRelease[
 
   return (
     <Card className={styles.card} aria-labelledby="ew-fw-list">
-      <CardHeader
-        title="Versões"
-        titleId="ew-fw-list"
-        meta={releases.length ? `${releases.length} ${releases.length === 1 ? 'versão' : 'versões'} · a mais nova publicada é oferecida às pulseiras` : undefined}
-      />
+      <CardHeader title="Versões" titleId="ew-fw-list" />
       {loading && (
         <div className={styles.skeleton}>
           {[0, 1, 2].map((i) => (
@@ -406,7 +403,7 @@ function ReleasesCard({ releases, loading, error }: { releases: FirmwareRelease[
         </p>
       )}
       {!loading && !error && releases.length === 0 && (
-        <EmptyState title="Nenhuma versão enviada">Envie o firmware.bin compilado no projeto firmware/ para começar.</EmptyState>
+        <EmptyState title="Nenhuma versão enviada" />
       )}
       {releases.length > 0 && (
         <DataTable
@@ -443,7 +440,7 @@ function ReleasesCard({ releases, loading, error }: { releases: FirmwareRelease[
       <ConfirmModal
         open={pending?.kind === 'delete'}
         title={`Excluir o rascunho ${pending?.release.version ?? ''}?`}
-        description="O arquivo é apagado do servidor. Só dá para excluir versões que nunca foram enviadas a uma pulseira."
+        description="O arquivo é apagado do servidor."
         confirmLabel="Excluir"
         tone="danger"
         busy={busy}

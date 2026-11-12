@@ -67,18 +67,11 @@ export async function processTelemetry(ctx: AppContext, device: DeviceRow, body:
       after.push(() => pushNoticeToContacts(ctx, elder, batteryLowPush(ctx, elder, pct), `battery-${prev.id}`));
     }
 
-    // Volta depois de "sem sinal".
+    // Volta depois de "sem sinal": o aviso é encerrado e passa a dizer quanto tempo durou.
     if (prev.offlineNotifiedAt) {
       update.offlineNotifiedAt = null;
       if (monitored && elder) {
         await closeOfflineNotices(tx, [prev.id], now);
-        await createNotice(ctx, tx, {
-          elderId: elder.id,
-          deviceId: prev.id,
-          type: 'device_online',
-          at: now,
-          data: { offlineMs: prev.lastSeenAt ? now.getTime() - prev.lastSeenAt.getTime() : null },
-        });
         feedChanged = true;
       }
     }

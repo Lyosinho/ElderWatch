@@ -5,6 +5,7 @@ export const qk = {
   me: ['me'] as const,
   people: ['people'] as const,
   overview: ['overview'] as const,
+  overviewToday: (todayLimit: number) => ['overview', todayLimit] as const,
   elder: (id: string) => ['elder', id] as const,
   readings: (id: string, days: ReadingPeriod) => ['readings', id, days] as const,
   readingsOf: (id: string) => ['readings', id] as const,

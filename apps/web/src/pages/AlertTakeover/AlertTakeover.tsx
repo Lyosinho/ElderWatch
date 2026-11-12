@@ -5,7 +5,7 @@
  */
 import { useMemo } from 'react';
 import { Droplet, HeartPulse, Hourglass } from 'lucide-react';
-import { DEFAULTS, g, type AlertSummary, type OverviewResponse } from '@elderwatch/shared';
+import { g, type AlertSummary, type OverviewResponse } from '@elderwatch/shared';
 import { useAlert } from '../../api/hooks';
 import { useNow } from '../../api/clock';
 import { Card, CardHeader } from '../../components/Card/Card';
@@ -70,16 +70,12 @@ export function AlertTakeover({ alerts }: AlertTakeoverProps) {
         </div>
       )}
       <Card className={`${styles.timeline} ${cardStyles.card}`} aria-labelledby="ew-tl-title">
-        <CardHeader
-          title="O que aconteceu até agora"
-          titleId="ew-tl-title"
-          meta={`Horários enviados pela pulseira ${g(p, 'da', 'do')} ${alert.elder.shortName}`}
-        />
+        <CardHeader title="O que aconteceu até agora" titleId="ew-tl-title" />
         <HorizontalTimeline alert={alert} ctx={ctx} />
       </Card>
       <div className={styles.bottomRow}>
         <Card className={`${styles.now} ${cardStyles.card}`} aria-labelledby="ew-now-title">
-          <CardHeader title={`${alert.elder.shortName} agora`} titleId="ew-now-title" meta={`Uma leitura a cada ${DEFAULTS.alertReadingEveryS} s`} />
+          <CardHeader title={`${alert.elder.shortName} agora`} titleId="ew-now-title" />
           <div className={styles.metrics}>
             <AlertMetrics
               items={[

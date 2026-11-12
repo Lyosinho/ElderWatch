@@ -3,7 +3,7 @@
  * pessoa, tipo), gráfico dia a dia e tabela. Os filtros ficam na URL
  * (`?periodo=2026-09&pessoa=<id>&tipo=fall`) e vão para a API e para o relatório em PDF.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { keepPreviousData } from '@tanstack/react-query';
 import { Calendar, Download, FileSpreadsheet, ListFilter, Users } from 'lucide-react';
@@ -21,6 +21,9 @@ import { dayGridTitle, historySummary } from '../../components/history/summary';
 import { PageHeader } from '../../layout/PageHeader';
 import { useSession } from '../../layout/session';
 import styles from './HistoryPage.module.css';
+
+/** Linhas da tabela por vez; o mês inteiro já vem do servidor porque o "dia a dia" precisa dele. */
+const TABLE_PAGE = 50;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LAST7 = 'last7';
@@ -157,7 +160,7 @@ export default function HistoryPage() {
       ) : !data ? (
         <HistorySkeleton />
       ) : (
-        <HistoryBody data={data} now={now} highlight={highlight} onSelect={setHighlight} />
+        <HistoryBody key={params.toString()} data={data} now={now} highlight={highlight} onSelect={setHighlight} />
       )}
     </div>
   );
@@ -175,24 +178,56 @@ function HistoryBody({
   onSelect: (id: string) => void;
 }) {
   const people = data.people;
+  const [visible, setVisible] = useState(TABLE_PAGE);
+  const showMore = useCallback(() => setVisible((v) => v + TABLE_PAGE), []);
+  // a linha escolhida no "dia a dia" precisa estar na tabela para receber o foco
+  const highlightIndex = highlight ? data.rows.findIndex((r) => r.id === highlight) : -1;
+  const shown = data.rows.slice(0, Math.max(visible, highlightIndex + 1));
   return (
     <>
       <Card className={styles.gridCard} aria-labelledby="ew-daygrid-title">
         <CardHeader titleId="ew-daygrid-title" title={dayGridTitle(data.period)} action={<DayGridLegend />} />
         {people.length === 0 ? (
-          <EmptyState title="Ninguém acompanhado">As pessoas acompanhadas aparecem aqui.</EmptyState>
+          <EmptyState title="Ninguém acompanhado" />
         ) : (
           <DayGrid period={data.period} people={people} rows={data.rows} now={now} onSelect={onSelect} selectedId={highlight} />
         )}
       </Card>
       <Card className={styles.tableCard} aria-label="Alertas do período">
         {data.rows.length === 0 ? (
-          <EmptyState title="Nenhum alerta neste período">Quando houver um alerta, ele aparece aqui com quem respondeu e em quanto tempo.</EmptyState>
+          <EmptyState title="Nenhum alerta neste período" />
         ) : (
-          <HistoryTable rows={data.rows} highlightId={highlight} />
+          <>
+            <HistoryTable rows={shown} highlightId={highlight} />
+            {shown.length < data.rows.length && <LoadMore onMore={showMore} />}
+          </>
         )}
       </Card>
     </>
+  );
+}
+
+/** Rolagem infinita: carrega mais linhas ao chegar perto do fim; o botão serve para teclado e leitor de tela. */
+function LoadMore({ onMore }: { onMore: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) onMore();
+      },
+      { rootMargin: '240px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [onMore]);
+  return (
+    <div ref={ref} className={styles.loadMore}>
+      <Button variant="ghost" size="sm" onClick={onMore}>
+        Mostrar mais alertas
+      </Button>
+    </div>
   );
 }
 

@@ -7,12 +7,14 @@ import { Checkbox, FieldError, RadioCards, SelectField, Switch, TextField } from
 import { Modal } from '../../components/Modal/Modal';
 import { useToast } from '../../components/Toast/Toast';
 import {
-  availableChannels,
+  CHANNEL_LABELS,
   DELAY_OPTIONS,
   emptyRecipientForm,
+  PANEL_CHANNELS,
   recipientToForm,
   validateContact,
   validateRecipient,
+  withAccount,
   type RecipientFormErrors,
   type RecipientFormState,
 } from './recipientForm';
@@ -25,12 +27,6 @@ interface RecipientModalProps {
   people: OverviewPerson[];
   onClose: () => void;
 }
-
-const CHANNEL_LABELS: Record<Channel, { label: string; description: string }> = {
-  panel: { label: 'Painel', description: 'O alerta aparece na tela do painel, com alarme.' },
-  push: { label: 'Celular', description: 'Notificação no celular com o painel instalado.' },
-  sms: { label: 'SMS', description: 'Mensagem de texto, para quem não usa o painel.' },
-};
 
 const TRIGGER_OPTIONS: Array<{ value: TriggerFilter; label: string }> = [
   { value: 'all', label: 'Todos' },
@@ -53,16 +49,13 @@ export function RecipientModal({ open, recipient, people, onClose }: RecipientMo
   const busy = create.isPending || update.isPending || remove.isPending;
 
   const set = <K extends keyof RecipientFormState>(key: K, value: RecipientFormState[K]) => {
-    setForm((f) => {
-      const next = { ...f, [key]: value };
-      if (key === 'userId') {
-        const allowed = availableChannels(next);
-        next.channels = next.channels.filter((c) => allowed.includes(c));
-        if (next.channels.length === 0) next.channels = value ? ['panel', 'push'] : ['sms'];
-      }
-      return next;
-    });
+    setForm((f) => ({ ...f, [key]: value }));
     setErrors((e) => ({ ...e, [key]: undefined, form: undefined }));
+  };
+
+  const setAccount = (userId: string) => {
+    setForm((f) => withAccount(f, userId, users.data ?? []));
+    setErrors((e) => ({ ...e, userId: undefined, name: undefined, form: undefined }));
   };
 
   const toggleChannel = (c: Channel, on: boolean) =>
@@ -113,11 +106,7 @@ export function RecipientModal({ open, recipient, people, onClose }: RecipientMo
     });
   };
 
-  const allowed = availableChannels(form);
-  const userOptions = [
-    { value: '', label: 'Sem conta (só SMS)' },
-    ...(users.data ?? []).map((u) => ({ value: u.id, label: u.name })),
-  ];
+  const userOptions = [{ value: '', label: 'Escolha a conta' }, ...(users.data ?? []).map((u) => ({ value: u.id, label: u.name }))];
   const peopleNames = people.filter((p) => form.elderIds.includes(p.elder.id)).map((p) => p.elder.shortName);
 
   return (
@@ -126,11 +115,7 @@ export function RecipientModal({ open, recipient, people, onClose }: RecipientMo
       onClose={onClose}
       dismissible={!busy}
       title={editing ? `Editar ${recipient.name}` : 'Adicionar quem recebe os alertas'}
-      description={
-        editing
-          ? `Recebe os alertas de ${peopleNames.join(', ').replace(/, ([^,]*)$/, ' e $1') || 'ninguém'}.`
-          : 'Quem você cadastrar aqui é avisado quando a pulseira detectar uma queda ou um pedido de socorro.'
-      }
+      description={editing ? `Recebe os alertas de ${peopleNames.join(', ').replace(/, ([^,]*)$/, ' e $1') || 'ninguém'}.` : undefined}
       width={560}
       footer={
         confirmDelete ? (
@@ -180,36 +165,23 @@ export function RecipientModal({ open, recipient, people, onClose }: RecipientMo
             error={errors.relationship}
           />
         </div>
-        <div className={styles.grid2}>
-          <TextField
-            label="Telefone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder="(34) 99999-0000"
-            value={form.phone}
-            onChange={(e) => set('phone', e.target.value)}
-            error={errors.phone}
-          />
-          <SelectField
-            label="Conta de acesso ao painel"
-            value={form.userId}
-            onChange={(e) => set('userId', e.target.value)}
-            options={userOptions}
-            error={errors.userId}
-          />
-        </div>
+        <SelectField
+          label="Conta de acesso ao painel"
+          value={form.userId}
+          onChange={(e) => setAccount(e.target.value)}
+          options={userOptions}
+          error={errors.userId}
+        />
 
         <fieldset className={styles.group}>
           <legend className={styles.legend}>Como avisar</legend>
           <div className={styles.checks}>
-            {(['panel', 'push', 'sms'] as const).map((c) => (
+            {PANEL_CHANNELS.map((c) => (
               <Checkbox
                 key={c}
                 label={CHANNEL_LABELS[c].label}
-                description={allowed.includes(c) ? CHANNEL_LABELS[c].description : 'Precisa de uma conta de acesso.'}
+                description={CHANNEL_LABELS[c].description}
                 checked={form.channels.includes(c)}
-                disabled={!allowed.includes(c)}
                 onChange={(e) => toggleChannel(c, e.target.checked)}
               />
             ))}
@@ -236,7 +208,6 @@ export function RecipientModal({ open, recipient, people, onClose }: RecipientMo
         <div className={styles.group}>
           <Switch
             label="Avisar só em um horário"
-            description="Fora dele, este contato não é chamado."
             checked={form.useSchedule}
             onChange={(e) => set('useSchedule', e.target.checked)}
           />

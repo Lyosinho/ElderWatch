@@ -45,10 +45,7 @@ export function feedItemText(item: FeedItem, now: number, tz?: string): FeedText
         const bathTime = (hour >= 5 && hour < 11) || (hour >= 17 && hour < 23);
         return {
           main: `${name} tirou a pulseira por ${formatDurationLong(durMs)}.`,
-          sub:
-            bathTime && minutes >= 10 && minutes <= 60
-              ? 'Provavelmente para o banho.'
-              : 'Enquanto estava fora do pulso, a pulseira não detectava quedas.',
+          sub: bathTime && minutes >= 10 && minutes <= 60 ? 'Provavelmente para o banho.' : '',
         };
       }
       return {
@@ -60,7 +57,7 @@ export function feedItemText(item: FeedItem, now: number, tz?: string): FeedText
       if (endedMs !== null) {
         return {
           main: `A pulseira ${de(p)} ${name} ficou sem sinal por ${formatDurationLong(endedMs - atMs)}.`,
-          sub: 'A conexão já voltou.',
+          sub: '',
         };
       }
       return {
@@ -68,17 +65,10 @@ export function feedItemText(item: FeedItem, now: number, tz?: string): FeedText
         sub: `Confira se ${p} está com a pulseira ligada e perto do Wi-Fi.`,
       };
     }
-    case 'device_online': {
-      const dur = num(item.data.durationMs);
-      return {
-        main: `A pulseira ${de(p)} ${name} voltou a se conectar.`,
-        sub: dur !== null ? `Ficou sem sinal por ${formatDurationLong(dur)}.` : 'A conexão voltou ao normal.',
-      };
-    }
     case 'firmware_updated':
       return {
         main: `A pulseira ${de(p)} ${name} foi atualizada para a versão ${str(item.data.version) ?? 'nova'}.`,
-        sub: 'Tudo certo depois da atualização.',
+        sub: '',
       };
     case 'firmware_rollback':
       return {
@@ -94,7 +84,7 @@ export function feedItemText(item: FeedItem, now: number, tz?: string): FeedText
           trigger === 'sos'
             ? `${name} apertou o botão SOS e cancelou em ${formatDurationLong(cancelMs)}.`
             : `A pulseira ${de(p)} ${name} detectou uma queda e ${p} cancelou em ${formatDurationLong(cancelMs)}.`,
-        sub: `Como ${p} cancelou, ninguém foi chamado.`,
+        sub: 'Ninguém foi chamado.',
       };
     }
     case 'alert': {

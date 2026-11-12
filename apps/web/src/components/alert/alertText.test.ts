@@ -48,9 +48,9 @@ describe('slide 5 — visão geral às 14:33:02', () => {
   const { d, now } = detailFrom('slide-05-alert-overview.json');
   const ctx = { now, meId: ANA };
 
-  it('texto do herói igual ao slide', () => {
+  it('texto do herói (quem recebe o alerta já sabe que ela não cancelou)', () => {
     expect(heroText(d, ctx)).toBe(
-      'A pulseira sentiu um impacto forte às 14:32:05 e ela não se mexeu desde então. Ela não cancelou o alerta na pulseira. Se ninguém responder até 14:33:20, avisamos o Pedro.',
+      'A pulseira sentiu um impacto forte às 14:32:05 e ela não se mexeu desde então. Se ninguém responder até 14:33:20, avisamos o Pedro.',
     );
   });
 
@@ -68,7 +68,7 @@ describe('slide 5 — visão geral às 14:33:02', () => {
   it('linha do tempo horizontal', () => {
     expect(horizontalEntries(d, ctx).map((e) => [e.dot, e.title])).toEqual([
       ['orange', 'Queda, impacto de 3,8 g'],
-      ['dark', 'Ela não cancelou. Alerta enviado'],
+      ['dark', 'Alerta enviado'],
       ['dark', 'Você abriu o alerta'],
       ['dashed', 'Sem resposta, avisamos o Pedro'],
     ]);
@@ -78,13 +78,12 @@ describe('slide 5 — visão geral às 14:33:02', () => {
   it('quem foi avisado', () => {
     expect(notifiedRows(d, ctx).map((r) => [r.label, r.status, r.icon])).toEqual([
       ['Você, no painel e no celular', 'abriu às 14:32:40', 'check'],
-      ['Dra. Lúcia Mendes, por SMS', 'entregue às 14:32:21', 'check'],
       ['Pedro Souza, se ninguém responder', 'às 14:33:20', 'clock'],
     ]);
   });
 
   it('texto da tela de socorro no celular', () => {
-    expect(mobileText(d, ctx)).toBe('Impacto forte às 14:32:05 e nenhum movimento desde então. Ela não cancelou na pulseira.');
+    expect(mobileText(d, ctx)).toBe('Impacto forte às 14:32:05 e nenhum movimento desde então.');
   });
 });
 
@@ -110,13 +109,14 @@ describe('slide 6 — detalhe às 14:34:10', () => {
 
   it('linha do tempo vertical', () => {
     expect(verticalEntries(d, ctx).map((e) => [e.title, e.desc ?? null])).toEqual([
-      ['Queda detectada', 'Impacto de 3,8 g. Ela tinha 15 s para cancelar na pulseira.'],
-      ['Alerta enviado', 'Ela não cancelou. Avisamos você e, por SMS, a Dra. Lúcia.'],
+      ['Queda detectada', 'Impacto de 3,8 g.'],
+      ['Alerta enviado', 'Avisamos você.'],
       ['Você abriu o alerta', null],
-      ['Você está a caminho', 'Por isso o Pedro não foi chamado.'],
+      ['Você está a caminho', null],
       ['Agora', 'A Maria continua sem se mexer.'],
     ]);
-    expect(notifiedSentence(d, ctx)).toBe('Avisamos você e, por SMS, a Dra. Lúcia.');
+    // o SMS está fora do painel por enquanto (D24): o aviso por SMS da fixture não aparece
+    expect(notifiedSentence(d, ctx)).toBe('Avisamos você.');
   });
 
   it('o anel fica completo depois do "Estou a caminho"', () => {
@@ -129,11 +129,11 @@ describe('estados derivados', () => {
     const { d, now } = detailFrom('alert-detail-sos.json');
     const ctx = { now, meId: ANA };
     expect(heroText(d, ctx)).toBe(
-      'Ele apertou o botão SOS às 19:47:30 e não cancelou o alerta na pulseira. Se ninguém responder até 19:48:45, avisamos o Pedro.',
+      'Ele apertou o botão SOS às 19:47:30. Se ninguém responder até 19:48:45, avisamos o Pedro.',
     );
     expect(hrMetric(d).sub).toBe('Antes do pedido, 70');
     expect(verticalEntries(d, ctx)[0]!.title).toBe('Botão SOS acionado');
-    expect(verticalEntries(d, ctx)[0]!.desc).toBe('Ele tinha 15 s para cancelar na pulseira.');
+    expect(verticalEntries(d, ctx)[0]!.desc).toBeUndefined();
   });
 
   it('pessoa que voltou a se mexer', () => {

@@ -2,8 +2,9 @@
  * Pessoas acompanhadas: barra lateral, visão geral (slides 4 e 5), página da pessoa (slide 7),
  * leituras por período (RF14) e cadastro (administração, consentimento, LGPD).
  */
-import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, max, ne, or } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lte, max, ne, or } from 'drizzle-orm';
 import {
+  feedKindSchema,
   normalizePhone,
   type ElderAdminInput,
   type ElderDetail,
@@ -66,28 +67,43 @@ export async function getPeople(ctx: AppContext, user: AuthUser): Promise<People
 }
 
 /** Itens do resumo do dia ("Hoje"): avisos e alertas de hoje, mais recentes primeiro. */
-async function todayFeed(ctx: AppContext, user: AuthUser, list: ElderRow[], now: Date): Promise<FeedItem[]> {
-  if (list.length === 0) return [];
+/** Os `limit` registros mais recentes de hoje (avisos e alertas) e quantos há no total. */
+async function todayFeed(
+  ctx: AppContext,
+  user: AuthUser,
+  list: ElderRow[],
+  now: Date,
+  limit: number,
+): Promise<{ items: FeedItem[]; total: number }> {
+  if (list.length === 0) return { items: [], total: 0 };
   const byId = new Map(list.map((e) => [e.id, e]));
   const ids = [...byId.keys()];
   const from = startOfDay(now, ctx.config.APP_TIMEZONE);
-  const noticeRows = await ctx.db
-    .select()
-    .from(notices)
-    .where(and(inArray(notices.elderId, ids), gte(notices.at, from), lte(notices.at, now)));
+  const noticeWhere = and(
+    inArray(notices.elderId, ids),
+    gte(notices.at, from),
+    lte(notices.at, now),
+    ne(notices.type, 'device_online'),
+  );
+  const noticeRows = await ctx.db.select().from(notices).where(noticeWhere).orderBy(desc(notices.at)).limit(limit);
+  const [noticeCount] = await ctx.db.select({ n: count() }).from(notices).where(noticeWhere);
   const alertConds = [inArray(alerts.elderId, ids), gte(alerts.triggeredAt, from), lte(alerts.receivedAt, now)];
   if (!isAdmin(user)) alertConds.push(eq(alerts.testMode, false));
-  const alertRows = await ctx.db.select().from(alerts).where(and(...alertConds));
+  const alertWhere = and(...alertConds);
+  const alertRows = await ctx.db.select().from(alerts).where(alertWhere).orderBy(desc(alerts.triggeredAt)).limit(limit);
+  const [alertCount] = await ctx.db.select({ n: count() }).from(alerts).where(alertWhere);
   const users = await loadUsers(ctx.db, alertRows.flatMap(alertUserIds));
   const items: FeedItem[] = [];
   for (const n of noticeRows) {
+    const kind = feedKindSchema.safeParse(n.type);
+    if (!kind.success) continue;
     const elder = byId.get(n.elderId)!;
     const ended = n.endedAt && n.endedAt <= now ? n.endedAt : null;
     items.push({
       id: `notice:${n.id}`,
       at: n.at.toISOString(),
       elder: elderRef(elder),
-      kind: n.type,
+      kind: kind.data,
       endedAt: ended?.toISOString() ?? null,
       alert: null,
       data: { ...n.data, ...(ended ? { durationMs: ended.getTime() - n.at.getTime() } : {}) },
@@ -106,10 +122,10 @@ async function todayFeed(ctx: AppContext, user: AuthUser, list: ElderRow[], now:
     });
   }
   items.sort((x, y) => y.at.localeCompare(x.at));
-  return items;
+  return { items: items.slice(0, limit), total: (noticeCount?.n ?? 0) + (alertCount?.n ?? 0) };
 }
 
-export async function getOverview(ctx: AppContext, user: AuthUser): Promise<OverviewResponse> {
+export async function getOverview(ctx: AppContext, user: AuthUser, todayLimit: number): Promise<OverviewResponse> {
   const now = ctx.clock.now();
   const list = await listAccessibleElders(ctx.db, user);
   const ids = list.map((e) => e.id);
@@ -156,11 +172,13 @@ export async function getOverview(ctx: AppContext, user: AuthUser): Promise<Over
       .where(and(inArray(devices.elderId, ids), eq(devices.status, 'active'), lte(devices.lastSeenAt, now)));
     lastSyncAt = sync?.last ? new Date(sync.last).toISOString() : null;
   }
+  const today = await todayFeed(ctx, user, list, now, todayLimit);
   return {
     serverTime: now.toISOString(),
     people: withSeries,
     activeAlerts,
-    today: await todayFeed(ctx, user, list, now),
+    today: today.items,
+    todayTotal: today.total,
     recipients: await aggregateRecipients(ctx.db, ids, user),
     lastFall,
     lastSyncAt,

@@ -64,7 +64,7 @@ describe('resumo do histórico', () => {
   const base = { period: '2026-09' };
   it('reproduz a frase do slide 8', () => {
     expect(historySummary({ ...base, summary: { total: 7, cancelled: 3, responded: 4, medianResponseMs: 38_000 } })).toBe(
-      'Setembro teve 7 alertas. Em 3, a própria pessoa cancelou na pulseira antes dos 15 s. Os outros 4 foram respondidos em 38 s, na mediana.',
+      'Setembro teve 7 alertas. Em 3, a própria pessoa cancelou na pulseira. Os outros 4 foram respondidos em 38 s, na mediana.',
     );
   });
 
@@ -76,10 +76,10 @@ describe('resumo do histórico', () => {
       'Setembro teve 1 alerta. Ele foi respondido em 20 s.',
     );
     expect(historySummary({ ...base, summary: { total: 1, cancelled: 1, responded: 0, medianResponseMs: null } })).toBe(
-      'Setembro teve 1 alerta. A própria pessoa cancelou na pulseira antes dos 15 s.',
+      'Setembro teve 1 alerta. A própria pessoa cancelou na pulseira.',
     );
     expect(historySummary({ ...base, summary: { total: 3, cancelled: 3, responded: 0, medianResponseMs: null } })).toBe(
-      'Setembro teve 3 alertas. Em todos, a própria pessoa cancelou na pulseira antes dos 15 s.',
+      'Setembro teve 3 alertas. Em todos, a própria pessoa cancelou na pulseira.',
     );
   });
 
@@ -88,7 +88,7 @@ describe('resumo do histórico', () => {
       'Setembro teve 4 alertas. Todos foram respondidos em 30 s, na mediana.',
     );
     expect(historySummary({ ...base, summary: { total: 2, cancelled: 1, responded: 1, medianResponseMs: 41_000 } })).toBe(
-      'Setembro teve 2 alertas. Em 1, a própria pessoa cancelou na pulseira antes dos 15 s. O outro foi respondido em 41 s.',
+      'Setembro teve 2 alertas. Em 1, a própria pessoa cancelou na pulseira. O outro foi respondido em 41 s.',
     );
     expect(historySummary({ ...base, summary: { total: 3, cancelled: 0, responded: 1, medianResponseMs: 50_000 } })).toBe(
       'Setembro teve 3 alertas. Dos 3 que chegaram a alguém, 1 foi respondido em 50 s.',
@@ -97,7 +97,7 @@ describe('resumo do histórico', () => {
       'Setembro teve 2 alertas. Ninguém abriu os 2 que chegaram.',
     );
     expect(historySummary({ period: 'last7', summary: { total: 2, cancelled: 1, responded: 1, medianResponseMs: 20_000 } })).toBe(
-      'Nos últimos 7 dias, houve 2 alertas. Em 1, a própria pessoa cancelou na pulseira antes dos 15 s. O outro foi respondido em 20 s.',
+      'Nos últimos 7 dias, houve 2 alertas. Em 1, a própria pessoa cancelou na pulseira. O outro foi respondido em 20 s.',
     );
     expect(historySummary({ period: 'last7', summary: { total: 0, cancelled: 0, responded: 0, medianResponseMs: null } })).toBe(
       'Nenhum alerta nos últimos 7 dias.',

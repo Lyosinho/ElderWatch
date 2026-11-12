@@ -44,18 +44,17 @@ function device(over: Partial<DeviceSummary>): DeviceSummary {
 
 describe('subtítulo da tela Pulseiras', () => {
   it('sem pulseiras', () => {
-    expect(devicesSubtitle([], NOW, true)).toBe('Nenhuma pulseira cadastrada ainda.');
-    expect(devicesSubtitle([], NOW, false)).toBe('Nenhuma pulseira vinculada às pessoas que você acompanha.');
+    expect(devicesSubtitle([], NOW)).toBe('');
   });
 
   it('tudo bem: contagem e versão', () => {
     const list = [device({ elder: maria }), device({ elder: jose }), device({ elder: helena, batteryPct: 70 })];
-    expect(devicesSubtitle(list, NOW, true)).toBe('3 pulseiras ativas, todas na versão 1.0.3.');
+    expect(devicesSubtitle(list, NOW)).toBe('3 pulseiras ativas, todas na versão 1.0.3.');
   });
 
   it('prioriza o que exige atenção (TELAS.md)', () => {
     const list = [device({ elder: maria }), device({ elder: jose, batteryPct: 82 }), device({ elder: helena, batteryPct: 14 })];
-    expect(devicesSubtitle(list, NOW, true)).toBe(
+    expect(devicesSubtitle(list, NOW)).toBe(
       'A pulseira da Helena precisa carregar. 3 pulseiras ativas, todas na versão 1.0.3.',
     );
   });
@@ -65,7 +64,7 @@ describe('subtítulo da tela Pulseiras', () => {
       device({ elder: helena, batteryPct: 14 }),
       device({ elder: jose, online: false, lastSeenAt: new Date(NOW - 12 * 60_000).toISOString() }),
     ];
-    expect(devicesSubtitle(list, NOW, true)).toBe(
+    expect(devicesSubtitle(list, NOW)).toBe(
       'A pulseira do José está sem sinal há 12 min. A pulseira da Helena precisa carregar.',
     );
   });
@@ -76,7 +75,7 @@ describe('subtítulo da tela Pulseiras', () => {
       device({ elder: jose, onWrist: false }),
       device({ elder: maria, online: false, lastSeenAt: new Date(NOW - 6 * 60_000).toISOString() }),
     ];
-    expect(devicesSubtitle(list, NOW, true)).toBe('3 pulseiras precisam de atenção. A pulseira da Maria está sem sinal há 6 min.');
+    expect(devicesSubtitle(list, NOW)).toBe('3 pulseiras precisam de atenção. A pulseira da Maria está sem sinal há 6 min.');
   });
 
   it('conta versões diferentes, sem vínculo e inativas', () => {
@@ -108,7 +107,7 @@ describe('subtítulo da tela Pulseiras', () => {
         },
       }),
     ];
-    expect(devicesSubtitle(list, NOW, true)).toBe(
+    expect(devicesSubtitle(list, NOW)).toBe(
       'A pulseira da Maria está atualizando para a versão 1.0.4. 1 pulseira ativa, na versão 1.0.3.',
     );
   });

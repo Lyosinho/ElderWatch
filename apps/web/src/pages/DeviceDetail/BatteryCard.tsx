@@ -36,7 +36,7 @@ export function BatteryCard({ device, now, className }: { device: DeviceDetail; 
         </h2>
       </header>
       {data.length < 2 ? (
-        <EmptyState title="Ainda sem histórico">A curva aparece depois das primeiras horas de uso.</EmptyState>
+        <EmptyState title="Ainda sem histórico" />
       ) : (
         <div className={styles.batteryChart}>
           {/* faixa roxa até 20% (desenhada atrás do gráfico) */}

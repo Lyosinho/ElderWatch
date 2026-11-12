@@ -119,8 +119,8 @@ então compare sempre o mesmo texto com `web-align.py` em vez de calcular a part
 | `EmptyState`, `Skeleton` | `title`, `icon`, `action` / `width`, `height` | estados vazios e carregamento |
 | `Logo`, `LogoMark` | `size`, `color` | marca do ElderWatch |
 
-Layout: `PageHeader` (`title`, `subtitle`, `aside`, `leading`), `useSession()` (usuário,
-conexão, alarme), `PagePlaceholder`.
+Layout: `PageHeader` (`title`, `subtitle`, `aside`, `leading`) e `useSession()` (usuário,
+conexão, alarme).
 
 Utilitários: `personStatus()` (texto e cor de cada pessoa), `feedItemText()` (frases do dia),
 `useAlarm()` / `useAudioUnlock()`, `useTabAttention()`, `subscribeToPush()`,

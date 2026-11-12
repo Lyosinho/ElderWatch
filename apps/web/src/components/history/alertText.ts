@@ -2,7 +2,7 @@
  * Textos de um alerta em listas (histórico e "Alertas recentes" da página da pessoa).
  * Funções puras sobre `AlertSummary`; a formatação vem de `@elderwatch/shared`.
  */
-import { DEFAULTS, firstName, formatDuration, outcomeLabel, type AlertSummary } from '@elderwatch/shared';
+import { firstName, formatDuration, outcomeLabel, type AlertSummary } from '@elderwatch/shared';
 
 /** "Cancelado na pulseira em 4 s". */
 export function cancelledText(a: AlertSummary): string {
@@ -49,6 +49,3 @@ export function responseBarPct(ms: number): number {
 export function reachedSomeone(a: AlertSummary): boolean {
   return a.status !== 'cancelled';
 }
-
-/** Janela de cancelamento usada nas frases ("antes dos 15 s"). */
-export const CANCEL_WINDOW_S = DEFAULTS.cancelWindowS;

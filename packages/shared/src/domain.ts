@@ -123,7 +123,6 @@ export const DEFAULTS = {
   otaMinBatteryPct: 40,
   offlineAfterS: 300,
   routineReadingEveryS: 600,
-  alertReadingEveryS: 20,
   telemetryEveryS: 60,
   readingsRetentionDays: 90,
   heartbeatsRetentionDays: 30,

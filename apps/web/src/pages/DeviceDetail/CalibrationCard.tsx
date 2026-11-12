@@ -68,13 +68,13 @@ export function CalibrationCard({ device, className }: { device: DeviceDetail; c
       <CardHeader
         title="Calibração da detecção"
         titleId="ew-device-calibration"
-        meta={`Configuração nº ${device.config.version}${offDefault ? ` · ${offDefault === 1 ? '1 valor' : `${offDefault} valores`} fora do padrão` : ' · valores de fábrica'}`}
+        meta={offDefault ? `${offDefault === 1 ? '1 valor' : `${offDefault} valores`} fora do padrão` : 'Valores de fábrica'}
       />
       <form className={styles.calibration} onSubmit={onSubmit} noValidate>
         {CONFIG_GROUPS.map((g) => (
           <fieldset key={g.id} className={styles.configGroup}>
             <legend className={styles.subTitle}>{g.title}</legend>
-            <p className={styles.groupText}>{g.description}</p>
+            {g.description && <p className={styles.groupText}>{g.description}</p>}
             <div className={styles.configFields}>
               {CONFIG_FIELDS.filter((f) => f.group === g.id).map((f) => (
                 <TextField
@@ -170,13 +170,9 @@ export function DetectionsTableCard({ device, className }: { device: DeviceDetai
   ];
   return (
     <Card className={cx(styles.wideCard, className)} aria-labelledby="ew-device-detections-table">
-      <CardHeader
-        title="Últimas detecções de queda"
-        titleId="ew-device-detections-table"
-        meta="Compare o impacto das quedas reais com o dos alarmes falsos"
-      />
+      <CardHeader title="Últimas detecções de queda" titleId="ew-device-detections-table" />
       {device.detections.length === 0 ? (
-        <EmptyState title="Nenhuma queda detectada ainda">As medidas de cada detecção aparecem aqui para calibrar os limiares.</EmptyState>
+        <EmptyState title="Nenhuma queda detectada ainda" />
       ) : (
         <DataTable
           ariaLabel="Últimas detecções de queda"

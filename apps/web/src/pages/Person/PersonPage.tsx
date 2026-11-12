@@ -157,7 +157,6 @@ function HeartRateCard({ data, now }: { data: ElderDetail; now: number }) {
             Batimentos nas últimas 24 horas
           </Link>
         }
-        meta="Média a cada 10 minutos; durante o alerta, uma leitura a cada 20 s"
       />
       {series.length > 1 ? (
         <TimeSeriesChart
@@ -223,7 +222,7 @@ function OxygenCard({ data, now }: { data: ElderDetail; now: number }) {
           ariaLabel={`Oxigenação de ${elder.shortName} nas últimas 24 horas${last ? `; último valor ${Math.round(last[1])}%` : ''}`}
         />
       ) : (
-        <EmptyState title="Sem leituras">Nenhuma medição de oxigenação nas últimas 24 horas.</EmptyState>
+        <EmptyState title="Sem leituras nas últimas 24 horas" />
       )}
     </Card>
   );
@@ -235,7 +234,7 @@ function BraceletCard({ data, now }: { data: ElderDetail; now: number }) {
     return (
       <Card className={styles.smallCard} aria-labelledby="ew-dev-title">
         <CardHeader titleId="ew-dev-title" title="Pulseira" />
-        <EmptyState title="Sem pulseira vinculada">A equipe vincula a pulseira em Pulseiras.</EmptyState>
+        <EmptyState title="Sem pulseira vinculada">A equipe vincula a pulseira.</EmptyState>
       </Card>
     );
   }
@@ -248,11 +247,7 @@ function BraceletCard({ data, now }: { data: ElderDetail; now: number }) {
       : dev.onWrist === false
         ? { tone: 'purple', text: 'Fora do pulso' }
         : { tone: 'green', text: 'No pulso' };
-  const hint = dev.charging
-    ? 'Carregando agora'
-    : low
-      ? 'Carregue hoje para não ficar sem alerta'
-      : batteryEstimateText(dev.batteryEmptyAt, now);
+  const hint = dev.charging || low ? null : batteryEstimateText(dev.batteryEmptyAt, now);
   const wifi =
     dev.wifiSsid !== null
       ? `${dev.wifiSsid}, ${rssiLabel(dev.rssi)}`
@@ -280,7 +275,9 @@ function BraceletCard({ data, now }: { data: ElderDetail; now: number }) {
           <span className={styles.batteryPct}>{pct !== null ? `${pct}%` : '—'}</span>
         </p>
         {pct !== null && (
-          <ProgressBar value={pct} tone={low ? 'purple' : 'green'} className={styles.batteryBar} label={`Bateria da pulseira de ${data.elder.shortName}`} />
+          <div aria-hidden="true">
+            <ProgressBar value={pct} tone={low ? 'purple' : 'green'} className={styles.batteryBar} />
+          </div>
         )}
         {hint && <p className={styles.batteryHint}>{hint}</p>}
       </div>
@@ -313,7 +310,7 @@ function RecentAlertsCard({ data, now }: { data: ElderDetail; now: number }) {
         }
       />
       {alerts.length === 0 ? (
-        <EmptyState title="Nenhum alerta">Quando houver um alerta, ele aparece aqui.</EmptyState>
+        <EmptyState title="Nenhum alerta" />
       ) : (
         <ul className={styles.recent}>
           {alerts.map((a) => (

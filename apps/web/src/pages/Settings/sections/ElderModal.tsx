@@ -103,7 +103,7 @@ export function ElderModal(props: ElderModalProps) {
             <legend className={s.legend}>Identificação</legend>
             <div className={s.grid2}>
               {field('name', 'Nome completo', { autoComplete: 'off', 'data-autofocus': true })}
-              {field('shortName', 'Como é chamada', { placeholder: 'Ex.: Maria', hint: 'Usado nos textos: “a Maria não cancelou”.' })}
+              {field('shortName', 'Como é chamada', { placeholder: 'Ex.: Maria' })}
             </div>
             <div className={s.grid2}>
               {field('birthDate', 'Data de nascimento', { type: 'date' })}
@@ -146,7 +146,7 @@ export function ElderModal(props: ElderModalProps) {
         <fieldset className={s.group}>
           <legend className={s.legend}>Casa e contato</legend>
           <div className={s.grid2}>
-            {field('phone', 'Telefone da pessoa', { type: 'tel', inputMode: 'tel', placeholder: '(34) 99999-0000', hint: 'Usado no botão “Ligar para…”.' })}
+            {field('phone', 'Telefone da pessoa', { type: 'tel', inputMode: 'tel', placeholder: '(34) 99999-0000' })}
             {field('livingSituation', 'Com quem mora', { placeholder: 'Ex.: mora sozinha' })}
           </div>
           {field('addressLine', 'Endereço', { placeholder: 'Rua Olegário Maciel, 412' })}
@@ -172,7 +172,7 @@ export function ElderModal(props: ElderModalProps) {
         <fieldset className={s.group}>
           <legend className={s.legend}>Faixa normal</legend>
           <p className={cx(s.lead, s.leadTight)}>
-            Só para desenhar a “faixa normal dela” nos gráficos. O ElderWatch não faz diagnóstico (RN09).
+            Usada só para a faixa normal nos gráficos.
           </p>
           <div className={s.grid3}>
             {field('hrNormalMin', 'Batimentos, mínimo (bpm)', { inputMode: 'numeric' })}
@@ -186,7 +186,7 @@ export function ElderModal(props: ElderModalProps) {
             <p className={s.consentText}>
               {props.elder.consentAt
                 ? `Consentimento registrado${props.elder.consentBy ? ` por ${props.elder.consentBy}` : ''} em ${formatDayMonth(props.elder.consentAt)}.`
-                : 'Sem consentimento registrado. A pulseira só é ativada depois dele (LGPD).'}
+                : 'Sem consentimento registrado. A pulseira só é ativada depois dele.'}
             </p>
             {props.elder.consentAt ? (
               <Button size="sm" onClick={props.onRevokeConsent}>

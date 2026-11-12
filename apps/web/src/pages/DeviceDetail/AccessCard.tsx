@@ -53,7 +53,6 @@ export function AccessCard({ device, people, admin, className }: AccessCardProps
             <p id="ew-access-person" className={styles.accessTitle}>
               Pessoa vinculada
             </p>
-            <p className={styles.accessHelp}>Cada pulseira acompanha exatamente uma pessoa (RN04).</p>
           </div>
           <div className={styles.accessControl}>
             <SelectField
@@ -83,7 +82,7 @@ export function AccessCard({ device, people, admin, className }: AccessCardProps
             <p className={styles.accessHelp}>
               {device.status === 'active'
                 ? `Avisando quem cuida${device.activatedAt ? ` desde ${formatDayMonth(device.activatedAt)}` : ''}.`
-                : 'Para ativar, a pessoa precisa de um cuidador, de um contato de emergência (RN05) e do consentimento registrado.'}
+                : 'Para ativar, a pessoa precisa de um cuidador, de um contato de emergência e do consentimento registrado.'}
             </p>
           </div>
           <div className={styles.accessControl}>
@@ -104,10 +103,7 @@ export function AccessCard({ device, people, admin, className }: AccessCardProps
             <p id="ew-access-test" className={styles.accessTitle}>
               Modo de teste
             </p>
-            <p className={styles.accessHelp}>
-              Para os testes de aceite: os alertas aparecem no painel marcados como teste e não enviam SMS nem notificações aos
-              contatos.
-            </p>
+            <p className={styles.accessHelp}>Os alertas aparecem marcados como teste e não avisam ninguém.</p>
           </div>
           <div className={styles.accessControl}>
             <Switch
@@ -126,7 +122,7 @@ export function AccessCard({ device, people, admin, className }: AccessCardProps
               Código de acesso
             </p>
             <p className={styles.accessHelp}>
-              Termina em <span className={styles.mono}>…{device.tokenHint}</span>. Gerar outro invalida o atual na hora.
+              Termina em <span className={styles.mono}>…{device.tokenHint}</span>.
             </p>
           </div>
           <div className={styles.accessControl}>
@@ -141,9 +137,7 @@ export function AccessCard({ device, people, admin, className }: AccessCardProps
             <p id="ew-access-delete" className={styles.accessTitle}>
               Excluir pulseira
             </p>
-            <p className={styles.accessHelp}>
-              {device.status === 'active' ? 'Desative a pulseira antes de excluir.' : 'Apaga o cadastro; os alertas registrados continuam no histórico.'}
-            </p>
+            {device.status === 'active' && <p className={styles.accessHelp}>Desative a pulseira antes de excluir.</p>}
           </div>
           <div className={styles.accessControl}>
             <Button variant="danger" onClick={admin.actions.askDelete} disabled={admin.busy || device.status === 'active'}>

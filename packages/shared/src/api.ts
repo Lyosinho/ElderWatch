@@ -323,14 +323,16 @@ export const peopleResponseSchema = z.object({
 });
 export type PeopleResponse = z.infer<typeof peopleResponseSchema>;
 
-export const FEED_KINDS = [...NOTICE_TYPES, 'alert', 'alert_cancelled'] as const;
-export type FeedKind = (typeof FEED_KINDS)[number];
+// "voltou a se conectar" não entra no feed: o "sem sinal" encerrado já diz quanto tempo ficou fora
+export const feedKindSchema = z.enum([...NOTICE_TYPES, 'alert', 'alert_cancelled']).exclude(['device_online']);
+export const FEED_KINDS = feedKindSchema.options;
+export type FeedKind = z.infer<typeof feedKindSchema>;
 
 export const feedItemSchema = z.object({
   id: z.string(),
   at: isoDate,
   elder: elderRefSchema,
-  kind: z.enum(FEED_KINDS),
+  kind: feedKindSchema,
   /** Fim de um aviso com duração (ex.: pulseira de volta ao pulso). */
   endedAt: isoDate.nullable(),
   alert: alertSummarySchema.nullable(),
@@ -364,11 +366,22 @@ export const overviewPersonSchema = personSummarySchema.extend({
 });
 export type OverviewPerson = z.infer<typeof overviewPersonSchema>;
 
+/** Card "Hoje": os mais recentes primeiro; "ver todos" pede o dia inteiro. */
+export const TODAY_PAGE_SIZE = 8;
+export const TODAY_MAX = 500;
+
+export const overviewQuerySchema = z.object({
+  todayLimit: z.coerce.number().int().min(1).max(TODAY_MAX).default(TODAY_PAGE_SIZE),
+});
+export type OverviewQuery = z.infer<typeof overviewQuerySchema>;
+
 export const overviewResponseSchema = z.object({
   serverTime: isoDate,
   people: z.array(overviewPersonSchema),
   activeAlerts: z.array(alertSummarySchema),
+  /** Os `todayLimit` registros mais recentes de hoje. */
   today: z.array(feedItemSchema),
+  todayTotal: z.number().int(),
   recipients: z.array(recipientSchema),
   lastFall: z.object({ elder: elderRefSchema, at: isoDate }).nullable(),
   /** Telemetria mais recente entre as pulseiras ("Pulseiras sincronizadas há poucos segundos"). */

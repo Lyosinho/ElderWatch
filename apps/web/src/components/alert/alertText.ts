@@ -128,9 +128,9 @@ function afterFall(d: AlertDetail, ctx: AlertTextContext, pronoun: string): stri
 /** O que a pulseira percebeu (primeiras frases do herói grande). */
 function whatHappened(d: AlertDetail, ctx: AlertTextContext): string {
   if (d.trigger === 'sos') {
-    return `${P(d)} apertou o botão SOS às ${hms(d.triggeredAt, ctx.tz)} e não cancelou o alerta na pulseira.`;
+    return `${P(d)} apertou o botão SOS às ${hms(d.triggeredAt, ctx.tz)}.`;
   }
-  return `A pulseira sentiu um impacto forte às ${hms(d.triggeredAt, ctx.tz)} e ${afterFall(d, ctx, d.elder.pronoun)}. ${P(d)} não cancelou o alerta na pulseira.`;
+  return `A pulseira sentiu um impacto forte às ${hms(d.triggeredAt, ctx.tz)} e ${afterFall(d, ctx, d.elder.pronoun)}.`;
 }
 
 /** Texto do herói da visão geral (slide 5). */
@@ -147,11 +147,11 @@ export function compactHeroText(d: AlertDetail, ctx: AlertTextContext): string {
 export function mobileText(d: AlertDetail, ctx: AlertTextContext): string {
   const parts: string[] = [];
   if (d.trigger === 'sos') {
-    parts.push(`Botão SOS às ${hms(d.triggeredAt, ctx.tz)}. ${P(d)} não cancelou na pulseira.`);
+    parts.push(`Botão SOS às ${hms(d.triggeredAt, ctx.tz)}.`);
   } else if (d.measurements.movedAt) {
     parts.push(`Impacto forte às ${hms(d.triggeredAt, ctx.tz)}. ${afterFall(d, ctx, P(d))}.`);
   } else {
-    parts.push(`Impacto forte às ${hms(d.triggeredAt, ctx.tz)} e nenhum movimento desde então. ${P(d)} não cancelou na pulseira.`);
+    parts.push(`Impacto forte às ${hms(d.triggeredAt, ctx.tz)} e nenhum movimento desde então.`);
   }
   if (d.ack) parts.push(responseSentence(d, ctx));
   return parts.join(' ');
@@ -160,13 +160,11 @@ export function mobileText(d: AlertDetail, ctx: AlertTextContext): string {
 /** Título de um alerta encerrado ou cancelado (card neutro do detalhe). */
 export function settledTitle(d: AlertSummary, ctx: AlertTextContext): string {
   const at = hm(d.triggeredAt, ctx.tz);
-  if (d.status === 'cancelled') {
-    return d.trigger === 'sos'
-      ? `${d.elder.name} apertou o botão SOS às ${at}`
-      : `A pulseira ${g(d.elder.pronoun, 'da', 'do')} ${d.elder.shortName} detectou uma queda às ${at}`;
-  }
+  // o selo já diz "Alarme falso" ou "Cancelado": o título só conta o que a pulseira percebeu
+  const detected = `A pulseira ${g(d.elder.pronoun, 'da', 'do')} ${d.elder.shortName} detectou uma queda às ${at}`;
+  if (d.status === 'cancelled') return d.trigger === 'sos' ? `${d.elder.name} apertou o botão SOS às ${at}` : detected;
   if (d.trigger === 'sos') return `${d.elder.name} pediu ajuda às ${at}`;
-  if (d.closed?.outcome === 'false_alarm') return `Alarme falso da pulseira ${g(d.elder.pronoun, 'da', 'do')} ${d.elder.shortName} às ${at}`;
+  if (d.closed?.outcome === 'false_alarm') return detected;
   return `${d.elder.name} caiu às ${at}`;
 }
 
@@ -301,7 +299,8 @@ const minIso = (xs: Array<string | null>): string | null =>
 /** Agrupa as notificações por pessoa (todos os canais numa linha), na ordem dos slides. */
 export function notifiedRows(d: AlertDetail, ctx: AlertTextContext): NotifiedRow[] {
   const groups = new Map<string, AlertNotification[]>();
-  for (const n of d.notifications) {
+  // o SMS está fora do painel por enquanto (D24)
+  for (const n of d.notifications.filter((x) => x.channel !== 'sms')) {
     const key = n.userId ?? n.contactId ?? n.name;
     groups.set(key, [...(groups.get(key) ?? []), n]);
   }
@@ -321,8 +320,6 @@ export function notifiedRows(d: AlertDetail, ctx: AlertTextContext): NotifiedRow
         status = `abriu às ${hms(minIso(list.map((n) => n.openedAt))!, ctx.tz)}`;
         break;
       case 'delivered':
-        status = `entregue às ${hms(minIso(list.map((n) => n.deliveredAt))!, ctx.tz)}`;
-        break;
       case 'sent':
         status = `enviado às ${hms(minIso(list.map((n) => n.sentAt)) ?? scheduledAt, ctx.tz)}`;
         break;
@@ -352,7 +349,7 @@ export function notifiedRows(d: AlertDetail, ctx: AlertTextContext): NotifiedRow
 
 /** "Avisamos você e, por SMS, a Dra. Lúcia." — quem recebeu o aviso no envio (sem escalonamentos). */
 export function notifiedSentence(d: AlertDetail, ctx: AlertTextContext): string {
-  const immediate = d.notifications.filter((n) => !n.escalation && n.status !== 'skipped');
+  const immediate = d.notifications.filter((n) => !n.escalation && n.status !== 'skipped' && n.channel !== 'sms');
   const groups = new Map<string, AlertNotification[]>();
   for (const n of immediate) {
     const key = n.userId ?? n.contactId ?? n.name;
@@ -360,17 +357,11 @@ export function notifiedSentence(d: AlertDetail, ctx: AlertTextContext): string 
   }
   const items = [...groups.values()].map((list) => {
     const n = list[0]!;
-    const smsOnly = list.every((x) => x.channel === 'sms');
-    return { me: n.isMe || n.userId === ctx.meId, sms: smsOnly && !n.isMe, name: n.isMe ? 'você' : withArticle(n.name) };
+    return { me: n.isMe || n.userId === ctx.meId, name: n.isMe ? 'você' : withArticle(n.name) };
   });
   if (items.length === 0) return '';
-  items.sort((a, b) => Number(b.me) - Number(a.me) || Number(a.sms) - Number(b.sms));
-  let s = items[0]!.sms ? `por SMS ${items[0]!.name}` : items[0]!.name;
-  items.slice(1).forEach((it, i) => {
-    const last = i === items.length - 2;
-    s += it.sms ? `${last ? ' e' : ','}, por SMS, ${it.name}` : `${last ? ' e' : ','} ${it.name}`;
-  });
-  return `Avisamos ${s}.`;
+  items.sort((a, b) => Number(b.me) - Number(a.me));
+  return `Avisamos ${joinPt(items.map((it) => it.name))}.`;
 }
 
 // ---------------------------------------------------------------------------
@@ -403,24 +394,25 @@ function eventEntry(d: AlertDetail, e: AlertTimelineEvent, ctx: AlertTextContext
     case 'detected': {
       if (d.trigger === 'sos') {
         return style === 'vertical'
-          ? { id: e.id, at, dot: 'orange', title: 'Botão SOS acionado', desc: `${P(d)} tinha ${windowSeconds(d)} s para cancelar na pulseira.`, window: d.status !== 'cancelled', priority: 0 }
+          ? { id: e.id, at, dot: 'orange', title: 'Botão SOS acionado', window: d.status !== 'cancelled', priority: 0 }
           : { id: e.id, at, dot: 'orange', title: 'Botão SOS acionado', priority: 0 };
       }
       const impact = (e.data.impactG as number | undefined) ?? d.impactG;
       const impactText = impact !== null && impact !== undefined ? `impacto de ${formatDecimal(impact)} g` : 'impacto forte';
       return style === 'vertical'
-        ? { id: e.id, at, dot: 'orange', title: 'Queda detectada', desc: `${capitalize(impactText)}. ${P(d)} tinha ${windowSeconds(d)} s para cancelar na pulseira.`, window: d.status !== 'cancelled', priority: 0 }
+        ? { id: e.id, at, dot: 'orange', title: 'Queda detectada', desc: `${capitalize(impactText)}.`, window: d.status !== 'cancelled', priority: 0 }
         : { id: e.id, at, dot: 'orange', title: `Queda, ${impactText}`, priority: 0 };
     }
     case 'sent':
       return style === 'vertical'
-        ? { id: e.id, at, dot: 'dark', title: 'Alerta enviado', desc: [`${P(d)} não cancelou.`, notifiedSentence(d, ctx)].filter(Boolean).join(' '), priority: 2 }
-        : { id: e.id, at, dot: 'dark', title: `${P(d)} não cancelou. Alerta enviado`, priority: 2 };
+        ? { id: e.id, at, dot: 'dark', title: 'Alerta enviado', desc: notifiedSentence(d, ctx) || undefined, priority: 2 }
+        : { id: e.id, at, dot: 'dark', title: 'Alerta enviado', priority: 2 };
     case 'opened':
       return { id: e.id, at, dot: 'dark', title: `${who} abriu o alerta`, priority: 4 };
     case 'on_the_way': {
       const cancelled = (e.data.cancelledContacts as Array<{ name: string }> | undefined)?.map((c) => c.name) ?? [];
-      const desc = cancelled.length
+      // com o alerta aberto, o herói já diz quem não foi chamado
+      const desc = cancelled.length && d.status !== 'open'
         ? `Por isso ${joinPt(cancelled.map(withArticle))} não ${cancelled.length > 1 ? 'foram' : 'foi'} ${participle(cancelled, 'chamado', 'chamada', 'chamados', 'chamadas')}.`
         : undefined;
       return style === 'vertical'
@@ -429,9 +421,7 @@ function eventEntry(d: AlertDetail, e: AlertTimelineEvent, ctx: AlertTextContext
     }
     case 'escalated': {
       const name = e.contact?.name ?? 'outra pessoa';
-      return style === 'vertical'
-        ? { id: e.id, at, dot: 'dark', title: `Avisamos ${withArticle(name)}`, desc: 'Ninguém respondeu a tempo.', priority: 3 }
-        : { id: e.id, at, dot: 'dark', title: `Sem resposta, avisamos ${withArticle(name)}`, priority: 3 };
+      return { id: e.id, at, dot: 'dark', title: `Sem resposta, avisamos ${withArticle(name)}`, priority: 3 };
     }
     case 'called': {
       const target = e.data.target === 'samu' ? 'o SAMU' : theElder(d);

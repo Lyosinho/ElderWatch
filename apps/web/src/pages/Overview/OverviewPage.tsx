@@ -2,7 +2,19 @@
  * Visão geral (slide 4). Com alerta aberto, a tela inteira vira o modo alerta (slide 5),
  * implementado em `pages/AlertTakeover`.
  */
-import { art, firstName, formatAgo, formatLongDate, formatTime, greeting, type OverviewResponse } from '@elderwatch/shared';
+import { useState } from 'react';
+import { keepPreviousData } from '@tanstack/react-query';
+import {
+  TODAY_MAX,
+  TODAY_PAGE_SIZE,
+  art,
+  firstName,
+  formatAgo,
+  formatLongDate,
+  formatTime,
+  greeting,
+  type OverviewResponse,
+} from '@elderwatch/shared';
 import { useOverview } from '../../api/hooks';
 import { useNow } from '../../api/clock';
 import { Card } from '../../components/Card/Card';
@@ -16,7 +28,8 @@ import { TodayCard } from './TodayCard';
 import styles from './OverviewPage.module.css';
 
 export default function OverviewPage() {
-  const overview = useOverview();
+  const [todayLimit, setTodayLimit] = useState(TODAY_PAGE_SIZE);
+  const overview = useOverview(todayLimit, { placeholderData: keepPreviousData });
   const data = overview.data;
 
   if (data && data.activeAlerts.length > 0) {
@@ -37,7 +50,7 @@ export default function OverviewPage() {
         <>
           <AgoraCard data={data} className={styles.agora} />
           <div className={styles.bottomRow}>
-            <TodayCard items={data.today} className={styles.today} />
+            <TodayCard items={data.today} total={data.todayTotal} onShowAll={() => setTodayLimit(TODAY_MAX)} className={styles.today} />
             <RecipientsCard recipients={data.recipients} people={data.people} className={styles.recipients} />
           </div>
         </>
@@ -48,12 +61,13 @@ export default function OverviewPage() {
 
 /** Frase de resumo do subtítulo: "Ninguém precisa de ajuda agora. A última queda foi há 12 dias, com a Helena." */
 export function overviewSubtitle(data: OverviewResponse | undefined, now: number): string {
-  if (!data) return '';
+  // sem ninguém acompanhado, o card "Agora" já diz isso
+  if (!data || data.people.length === 0) return '';
   const parts = ['Ninguém precisa de ajuda agora.'];
   if (data.lastFall) {
     const p = data.lastFall.elder.pronoun;
     parts.push(`A última queda foi ${formatAgo(now - Date.parse(data.lastFall.at))}, com ${art(p)} ${data.lastFall.elder.shortName}.`);
-  } else if (data.people.length > 0) {
+  } else {
     parts.push('Nenhuma queda registrada.');
   }
   return parts.join(' ');
