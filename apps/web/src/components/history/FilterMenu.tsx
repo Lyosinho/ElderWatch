@@ -6,6 +6,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { cx } from '../../lib/cx';
+import { COMPACT_QUERY, useMediaQuery } from '../../lib/useMediaQuery';
 import styles from './FilterMenu.module.css';
 
 export interface FilterOption {
@@ -30,6 +31,7 @@ export function FilterMenu({ icon, name, value, options, onChange, className }: 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const listId = useId();
+  const compact = useMediaQuery(COMPACT_QUERY);
   const selectedIndex = Math.max(
     0,
     options.findIndex((o) => o.value === value),
@@ -104,6 +106,26 @@ export function FilterMenu({ icon, name, value, options, onChange, className }: 
         break;
     }
   };
+
+  // no celular, o seletor do próprio sistema: abre por cima de tudo, sem ser cortado pela fileira que rola
+  if (compact) {
+    return (
+      <label className={cx(styles.root, styles.pill, className)}>
+        <span className={styles.icon} aria-hidden="true">
+          {icon}
+        </span>
+        <span className={styles.label}>{selected?.label}</span>
+        <ChevronDown className={styles.chevron} size={16} strokeWidth={1.75} aria-hidden="true" />
+        <select className={styles.native} aria-label={name} value={value} onChange={(e) => onChange(e.target.value)}>
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  }
 
   return (
     <div ref={rootRef} className={cx(styles.root, className)}>

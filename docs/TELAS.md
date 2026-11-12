@@ -44,6 +44,8 @@ borda, selos verde/roxo/laranja. Nenhuma cor nova. Textos em linguagem do dia a 
   "ficou sem sinal por 12 minutos" já conta.
 * **Mês com muitos alertas**: o "dia a dia" mostra o mês inteiro; a tabela do histórico mostra 50
   linhas e carrega mais sozinha ao chegar no fim, com o botão "Mostrar mais alertas".
+* **Histórico no celular**: os filtros ficam numa linha só, que rola de lado (cada um abre o
+  seletor do sistema), e os downloads ficam num botão "Exportar" ao lado.
 * **Menos texto (D25)**: as telas dos slides ficaram sem as frases que repetiam o que a tela já
   mostra ("Ela não cancelou…", "tinha 15 s para cancelar", códigos como "(RN08)"). Os testes de
   pixel aceitam essa diferença.
@@ -139,6 +141,12 @@ Coluna de seções à esquerda (desktop) ou lista no celular; cada seção é um
 * **Privacidade**: o que é coletado e para quê, retenção (90 dias das leituras, 12 meses dos
   alertas encerrados), quem acessa, direitos do titular (exportação, exclusão, revogação), o link
   para o aviso público e o aviso de que o ElderWatch não faz diagnóstico.
+
+## Apresentação (`/conheca`)
+
+Página pública, no estilo de `docs/MARCA.md`: navegação mínima, título em serifa, ilustração
+granulada com o card de um alerta chegando, "Como funciona" em três passos, o app no celular, uma
+faixa escura com o mascote e o rodapé. "Entrar" leva ao login.
 
 ## Aviso de privacidade (`/privacidade`)
 

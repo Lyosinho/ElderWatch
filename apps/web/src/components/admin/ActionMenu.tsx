@@ -22,11 +22,13 @@ interface ActionMenuProps {
   items: ActionMenuItem[];
   /** Texto do botão (padrão: só o ícone, com rótulo acessível). */
   label?: string;
+  /** Ícone do botão (padrão: reticências). */
+  icon?: ReactNode;
   ariaLabel?: string;
   className?: string;
 }
 
-export function ActionMenu({ items, label, ariaLabel = 'Mais ações', className }: ActionMenuProps) {
+export function ActionMenu({ items, label, icon, ariaLabel = 'Mais ações', className }: ActionMenuProps) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -81,7 +83,7 @@ export function ActionMenu({ items, label, ariaLabel = 'Mais ações', className
     <div ref={rootRef} className={cx(styles.root, className)}>
       <Button
         ref={buttonRef}
-        icon={<MoreHorizontal size={18} strokeWidth={1.75} />}
+        icon={icon ?? <MoreHorizontal size={18} strokeWidth={1.75} />}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}

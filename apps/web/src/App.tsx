@@ -20,12 +20,14 @@ const FirmwarePage = lazy(() => import('./pages/Firmware/FirmwarePage'));
 const SettingsPage = lazy(() => import('./pages/Settings/SettingsPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFound/NotFoundPage'));
 const PrivacyPage = lazy(() => import('./pages/Privacy/PrivacyPage'));
+const LandingPage = lazy(() => import('./pages/Landing/LandingPage'));
 
 const page = (node: ReactNode) => <Suspense fallback={null}>{node}</Suspense>;
 
 export const router = createBrowserRouter([
   { path: '/entrar', element: page(<LoginPage />), errorElement: <RouteError /> },
   { path: '/privacidade', element: page(<PrivacyPage />), errorElement: <RouteError /> },
+  { path: '/conheca', element: page(<LandingPage />), errorElement: <RouteError /> },
   {
     element: (
       <RequireAuth>

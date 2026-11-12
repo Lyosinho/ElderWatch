@@ -25,11 +25,23 @@
   box-shadow: inset 0 0 0 1.5px var(--ew-border);
 }
 
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 21.75px;
+}
+
 .filters {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 21.75px;
+  min-width: 0;
+}
+
+.export {
+  flex: none;
 }
 
 .gridCard {
@@ -48,9 +60,20 @@
   .summary {
     max-width: none;
   }
-  .filters {
+  .toolbar {
     margin-top: 16px;
+  }
+  /* uma linha só, que rola de lado; o fim some num degradê para mostrar que tem mais */
+  .filters {
+    flex-wrap: nowrap;
     gap: 8px;
+    overflow-x: auto;
+    padding-right: 24px;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+  .filters::-webkit-scrollbar {
+    display: none;
   }
   .gridCard,
   .tableCard {

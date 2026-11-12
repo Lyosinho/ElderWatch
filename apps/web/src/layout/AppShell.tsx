@@ -37,10 +37,10 @@ export function AppShell() {
 function TopBar() {
   const people = usePeople();
   const { me, connection } = useSession();
-  const hidden = useHideOnScroll();
+  const { hidden, scrolled } = useScrollState();
   const alerting = people.data?.people.find((p) => p.state === 'alert' && p.activeAlert);
   return (
-    <header className={cx(styles.topbar, hidden && styles.topbarHidden)}>
+    <header className={cx(styles.topbar, scrolled && styles.topbarScrolled, hidden && styles.topbarHidden)}>
       <Link to="/" className={styles.topBrand} aria-label="ElderWatch, visão geral">
         <LogoMark size={24} />
         <span>ElderWatch</span>
@@ -58,9 +58,13 @@ function TopBar() {
   );
 }
 
-/** Esconde a barra de cima ao rolar para baixo e mostra de novo ao rolar para cima. */
-function useHideOnScroll(): boolean {
+/**
+ * A barra de cima some assim que a rolagem para baixo começa (não fica opaca por cima do conteúdo) e
+ * volta ao rolar para cima; fora do topo, volta com fundo de vidro.
+ */
+function useScrollState(): { hidden: boolean; scrolled: boolean } {
   const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     let last = window.scrollY;
     let frame = 0;
@@ -68,9 +72,10 @@ function useHideOnScroll(): boolean {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const y = window.scrollY;
+        setScrolled(y > 0);
         // ignora tremidas pequenas do dedo
-        if (Math.abs(y - last) < 8) return;
-        setHidden(y > last && y > 56);
+        if (Math.abs(y - last) < 4) return;
+        setHidden(y > last && y > 0);
         last = y;
       });
     };
@@ -80,7 +85,7 @@ function useHideOnScroll(): boolean {
       cancelAnimationFrame(frame);
     };
   }, []);
-  return hidden;
+  return { hidden, scrolled };
 }
 
 /** Aviso discreto quando a conexão em tempo real cai por mais de 10 s. */

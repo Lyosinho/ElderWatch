@@ -10,6 +10,7 @@ import { Calendar, Download, FileSpreadsheet, ListFilter, Users } from 'lucide-r
 import { formatMonthYear, periodOf, type HistoryQuery, type HistoryResponse } from '@elderwatch/shared';
 import { historyCsvUrl, historyReportUrl, useHistory } from '../../api/hooks';
 import { useNow } from '../../api/clock';
+import { ActionMenu } from '../../components/admin/ActionMenu';
 import { Button } from '../../components/Button/Button';
 import { Card, CardHeader } from '../../components/Card/Card';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
@@ -18,6 +19,7 @@ import { DayGrid, DayGridLegend } from '../../components/history/DayGrid';
 import { FilterMenu, type FilterOption } from '../../components/history/FilterMenu';
 import { HistoryTable } from '../../components/history/HistoryTable';
 import { dayGridTitle, historySummary } from '../../components/history/summary';
+import { COMPACT_QUERY, useMediaQuery } from '../../lib/useMediaQuery';
 import { PageHeader } from '../../layout/PageHeader';
 import { useSession } from '../../layout/session';
 import styles from './HistoryPage.module.css';
@@ -96,12 +98,30 @@ export default function HistoryPage() {
   const period = query.period ?? data?.period ?? periodOf(now);
   const periods = periodOptions(now);
   // mês antigo vindo da URL (fora dos últimos 12): entra na lista para o filtro mostrar o nome certo
-  if (!periods.some((o) => o.value === period)) periods.push({ value: period, label: formatMonthYear(period) });
+  if (!periods.some((o) => o.value === period))
+    periods.push({ value: period, label: formatMonthYear(period) });
   const people: FilterOption[] = [
     { value: '', label: 'Todas as pessoas' },
     ...(data?.people ?? []).map((p) => ({ value: p.id, label: p.name })),
   ];
   const isAdmin = me.user.role === 'admin';
+  const compact = useMediaQuery(COMPACT_QUERY);
+  const exportItems = [
+    {
+      label: 'Relatório em PDF',
+      icon: <Download size={17} strokeWidth={1.75} />,
+      onSelect: () => download(historyReportUrl(query)),
+    },
+    ...(isAdmin
+      ? [
+          {
+            label: 'Planilha (CSV)',
+            icon: <FileSpreadsheet size={17} strokeWidth={1.75} />,
+            onSelect: () => download(historyCsvUrl(query)),
+          },
+        ]
+      : []),
+  ];
 
   return (
     <div className={styles.page}>
@@ -109,46 +129,63 @@ export default function HistoryPage() {
         title="Histórico de alertas"
         subtitle={<span className={styles.summary}>{data ? historySummary(data) : ' '}</span>}
         aside={
-          <div className={styles.actions}>
-            {isAdmin && (
-              <Button size="lg" icon={<FileSpreadsheet size={18} strokeWidth={1.75} />} onClick={() => download(historyCsvUrl(query))}>
-                Exportar CSV
+          !compact && (
+            <div className={styles.actions}>
+              {isAdmin && (
+                <Button
+                  size="lg"
+                  icon={<FileSpreadsheet size={18} strokeWidth={1.75} />}
+                  onClick={() => download(historyCsvUrl(query))}
+                >
+                  Exportar CSV
+                </Button>
+              )}
+              <Button
+                size="lg"
+                icon={<Download size={18.5} strokeWidth={1.75} />}
+                className={styles.pdf}
+                onClick={() => download(historyReportUrl(query))}
+              >
+                Baixar relatório em PDF
               </Button>
-            )}
-            <Button
-              size="lg"
-              icon={<Download size={18.5} strokeWidth={1.75} />}
-              className={styles.pdf}
-              onClick={() => download(historyReportUrl(query))}
-            >
-              Baixar relatório em PDF
-            </Button>
-          </div>
+            </div>
+          )
         }
       />
 
-      <div className={styles.filters} role="group" aria-label="Filtros do histórico">
-        <FilterMenu
-          name="Período"
-          icon={<Calendar size={18} strokeWidth={1.75} />}
-          value={period}
-          options={periods}
-          onChange={(v) => setFilter('periodo', v)}
-        />
-        <FilterMenu
-          name="Pessoa"
-          icon={<Users size={18} strokeWidth={1.75} />}
-          value={query.elderId ?? ''}
-          options={people}
-          onChange={(v) => setFilter('pessoa', v)}
-        />
-        <FilterMenu
-          name="Tipo"
-          icon={<ListFilter size={18} strokeWidth={1.75} />}
-          value={query.trigger ?? ''}
-          options={TYPE_OPTIONS}
-          onChange={(v) => setFilter('tipo', v)}
-        />
+      <div className={styles.toolbar}>
+        <div className={styles.filters} role="group" aria-label="Filtros do histórico">
+          <FilterMenu
+            name="Período"
+            icon={<Calendar size={18} strokeWidth={1.75} />}
+            value={period}
+            options={periods}
+            onChange={(v) => setFilter('periodo', v)}
+          />
+          <FilterMenu
+            name="Pessoa"
+            icon={<Users size={18} strokeWidth={1.75} />}
+            value={query.elderId ?? ''}
+            options={people}
+            onChange={(v) => setFilter('pessoa', v)}
+          />
+          <FilterMenu
+            name="Tipo"
+            icon={<ListFilter size={18} strokeWidth={1.75} />}
+            value={query.trigger ?? ''}
+            options={TYPE_OPTIONS}
+            onChange={(v) => setFilter('tipo', v)}
+          />
+        </div>
+        {/* no celular, os downloads ficam num botão só, fora da fileira que rola (o menu não é cortado) */}
+        {compact && (
+          <ActionMenu
+            items={exportItems}
+            ariaLabel="Exportar o histórico"
+            icon={<Download size={18} strokeWidth={1.75} />}
+            className={styles.export}
+          />
+        )}
       </div>
 
       {history.isError && !data ? (
@@ -160,7 +197,13 @@ export default function HistoryPage() {
       ) : !data ? (
         <HistorySkeleton />
       ) : (
-        <HistoryBody key={params.toString()} data={data} now={now} highlight={highlight} onSelect={setHighlight} />
+        <HistoryBody
+          key={params.toString()}
+          data={data}
+          now={now}
+          highlight={highlight}
+          onSelect={setHighlight}
+        />
       )}
     </div>
   );
@@ -190,7 +233,14 @@ function HistoryBody({
         {people.length === 0 ? (
           <EmptyState title="Ninguém acompanhado" />
         ) : (
-          <DayGrid period={data.period} people={people} rows={data.rows} now={now} onSelect={onSelect} selectedId={highlight} />
+          <DayGrid
+            period={data.period}
+            people={people}
+            rows={data.rows}
+            now={now}
+            onSelect={onSelect}
+            selectedId={highlight}
+          />
         )}
       </Card>
       <Card className={styles.tableCard} aria-label="Alertas do período">
