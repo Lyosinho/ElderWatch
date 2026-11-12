@@ -63,8 +63,9 @@ Num servidor com Nginx na mesma máquina, como o `elderwatch.codag.site`:
 * `TRUST_PROXY=127.0.0.1`: o IP de quem acessa só é lido do `X-Forwarded-For` vindo do Nginx, e o
   Nginx precisa sobrescrever esse cabeçalho (`proxy_set_header X-Forwarded-For $remote_addr;`). Com
   `true`, qualquer um forja o IP e escapa do limite de tentativas de login.
-* `LOG_LEVEL=warn`: o log não guarda uma linha por requisição com o IP de cada pessoa (LGPD). O
-  journald fica com `MaxRetentionSec=30day`.
+* `LOG_LEVEL=warn`: o log da API não guarda uma linha por requisição com o IP de cada pessoa
+  (LGPD). Os registros de acesso com IP ficam só no Nginx, por 14 dias (`logrotate`). O journald não
+  foi limitado porque a VM tem outros serviços.
 * Backup: `pg_dump` diário às 03:30, guardado por 14 dias em `/var/backups/elderwatch` (só root lê).
   Ele fica na própria VM; uma cópia fora dela ainda precisa de destino.
 * Ao atualizar o painel, copie os arquivos de `assets/` da versão anterior para a nova pasta antes

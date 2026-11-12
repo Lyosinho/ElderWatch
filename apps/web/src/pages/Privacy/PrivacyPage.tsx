@@ -74,7 +74,7 @@ export default function PrivacyPage() {
               Estado técnico da pulseira: {DEFAULTS.heartbeatsRetentionDays} dias. Registros brutos da pulseira: 90 dias.
             </li>
             <li>Alertas encerrados, avisos e o registro de acessos: 12 meses.</li>
-            <li>Registros do servidor: 30 dias. Cópias de segurança: 14 dias.</li>
+            <li>Registros de acesso ao servidor e cópias de segurança: 14 dias.</li>
             <li>O cadastro da pessoa fica até alguém pedir a exclusão.</li>
           </ul>
         </section>
