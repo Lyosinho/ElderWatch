@@ -21,8 +21,10 @@ import { Card } from '../../components/Card/Card';
 import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { PageHeader } from '../../layout/PageHeader';
 import { useSession } from '../../layout/session';
+import { COMPACT_QUERY, useMediaQuery } from '../../lib/useMediaQuery';
 import { AlertTakeover } from '../AlertTakeover/AlertTakeover';
 import { AgoraCard } from './AgoraCard';
+import { Postcard } from './Postcard';
 import { RecipientsCard } from './RecipientsCard';
 import { TodayCard } from './TodayCard';
 import styles from './OverviewPage.module.css';
@@ -76,10 +78,14 @@ export function overviewSubtitle(data: OverviewResponse | undefined, now: number
 function OverviewHeader({ data }: { data: OverviewResponse | undefined }) {
   const { me } = useSession();
   const now = useNow(1000);
+  const compact = useMediaQuery(COMPACT_QUERY);
+  const title = `${greeting(now)}, ${firstName(me.user.name)}`;
+  const subtitle = data ? overviewSubtitle(data, now) : ' ';
+  if (compact) return <Postcard title={title} subtitle={subtitle} now={now} />;
   return (
     <PageHeader
-      title={`${greeting(now)}, ${firstName(me.user.name)}`}
-      subtitle={data ? overviewSubtitle(data, now) : ' '}
+      title={title}
+      subtitle={subtitle}
       aside={
         <div className={styles.now}>
           <p className={styles.date}>{formatLongDate(now)}</p>

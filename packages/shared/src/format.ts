@@ -161,12 +161,25 @@ export function daysInPeriod(period: string): number {
   return new Date(Date.UTC(y!, m!, 0)).getUTCDate();
 }
 
+export type DayPeriod = 'morning' | 'afternoon' | 'night';
+
+/** Manhã das 5 h ao meio-dia, tarde até as 18 h e noite no resto. */
+export function dayPeriod(now: DateInput, tz?: string): DayPeriod {
+  const h = zonedParts(now, tz).hour;
+  if (h >= 5 && h < 12) return 'morning';
+  if (h >= 12 && h < 18) return 'afternoon';
+  return 'night';
+}
+
+const GREETING: Record<DayPeriod, string> = {
+  morning: 'Bom dia',
+  afternoon: 'Boa tarde',
+  night: 'Boa noite',
+};
+
 /** "Bom dia", "Boa tarde" ou "Boa noite". */
 export function greeting(now: DateInput, tz?: string): string {
-  const h = zonedParts(now, tz).hour;
-  if (h >= 5 && h < 12) return 'Bom dia';
-  if (h >= 12 && h < 18) return 'Boa tarde';
-  return 'Boa noite';
+  return GREETING[dayPeriod(now, tz)];
 }
 
 /** "há 12 s", "há 3 min", "há 2 h", "há 1 dia", "há 12 dias". */

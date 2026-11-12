@@ -21,6 +21,7 @@ import {
   formatSyncAgo,
   formatTime,
   greeting,
+  dayPeriod,
   initials,
   median,
   normalizePhone,
@@ -67,6 +68,14 @@ describe('datas e horas no fuso de Brasília', () => {
     expect(greeting(NOW)).toBe('Boa tarde');
     expect(greeting('2026-09-27T11:00:00Z')).toBe('Bom dia');
     expect(greeting('2026-09-27T23:00:00Z')).toBe('Boa noite');
+  });
+
+  it('divide o dia em manhã, tarde e noite no fuso de Brasília', () => {
+    expect(dayPeriod('2026-09-27T07:59:00Z')).toBe('night');
+    expect(dayPeriod('2026-09-27T08:00:00-03:00')).toBe('morning');
+    expect(dayPeriod('2026-09-27T12:00:00-03:00')).toBe('afternoon');
+    expect(dayPeriod('2026-09-27T17:59:00-03:00')).toBe('afternoon');
+    expect(dayPeriod('2026-09-27T18:00:00-03:00')).toBe('night');
   });
 
   it('calcula a idade', () => {

@@ -32,10 +32,7 @@
   font-size: 14px;
   line-height: 1;
   font-weight: 600;
-  transition:
-    background-color 200ms var(--ew-ease),
-    color 200ms var(--ew-ease),
-    transform 120ms var(--ew-ease);
+  transition: transform 120ms var(--ew-ease);
 }
 
 /* um leve afundar ao tocar: a barra responde na hora, antes da tela trocar */
@@ -48,9 +45,11 @@
   outline-offset: 2px;
 }
 
+/* a pílula branca desliza até a aba tocada (View Transitions; regras em styles/global.css) */
 .active {
   background: var(--ew-surface);
   color: var(--ew-text);
+  view-transition-name: ew-tab;
 }
 
 /* o nome das outras abas fica só para leitores de tela */

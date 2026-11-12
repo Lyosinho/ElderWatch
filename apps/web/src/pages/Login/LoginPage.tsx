@@ -1,14 +1,18 @@
 /**
- * Entrada no painel (RF19): só o logo e o formulário. Depois de entrar, volta para `?next=`.
+ * Entrada no painel (RF19): o formulário ao lado da casa da marca. Depois de entrar, volta para `?next=`.
  */
 import { useState, type FormEvent } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { loginRequestSchema } from '@elderwatch/shared';
 import { ApiError } from '../../api/client';
 import { useLogin, useMe } from '../../api/hooks';
 import { Button } from '../../components/Button/Button';
 import { FieldError, TextField } from '../../components/Field/Field';
 import { LogoMark } from '../../components/Logo/Logo';
+import heroAltoAvif from '../../assets/casa/hero-alto-1152.avif';
+import heroAltoWebp from '../../assets/casa/hero-alto-1152.webp';
+import heroLargoAvif from '../../assets/casa/hero-largo-1600.avif';
+import heroLargoWebp from '../../assets/casa/hero-largo-1600.webp';
 import styles from './LoginPage.module.css';
 
 export function safeNext(raw: string | null): string {
@@ -64,13 +68,20 @@ export default function LoginPage() {
 
   return (
     <main className={styles.page}>
+      <picture className={styles.art}>
+        <source media="(max-width: 899px)" type="image/avif" srcSet={heroLargoAvif} />
+        <source media="(max-width: 899px)" type="image/webp" srcSet={heroLargoWebp} />
+        <source type="image/avif" srcSet={heroAltoAvif} />
+        <img src={heroAltoWebp} alt="" />
+      </picture>
       <div className={styles.content}>
         <div className={styles.brand}>
-          <LogoMark size={32} color="var(--ew-text)" />
+          <LogoMark size={28} color="var(--ew-text)" />
           <span>ElderWatch</span>
         </div>
+        <h1 className={styles.title}>Entrar no ElderWatch</h1>
+        <p className={styles.lead}>Para acompanhar quem você cuida e receber os alertas.</p>
         <div className={styles.card}>
-          <h1 className="sr-only">Entrar no ElderWatch</h1>
           <form className={styles.form} onSubmit={onSubmit} noValidate>
             <TextField
               label="E-mail"
@@ -104,6 +115,10 @@ export default function LoginPage() {
             </Button>
           </form>
         </div>
+        <nav className={styles.links} aria-label="Sobre o ElderWatch">
+          <Link to="/conheca">Conheça o ElderWatch</Link>
+          <Link to="/privacidade">Privacidade</Link>
+        </nav>
       </div>
     </main>
   );

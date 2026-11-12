@@ -12,6 +12,8 @@ tela cheia por cima da tela de bloqueio, até alguém responder. Decisão em
   o mesmo tempo real do painel. A cada evento `alert`, ele lê `GET /api/alerts/:id`.
 * **Alarme:** toca enquanto o alerta está aberto e sem "Estou a caminho". Ao tocar, o app avisa a
   entrega (`POST /api/alerts/:id/displayed`).
+* **Tela do alarme:** laranja, com o logo dentro de dois anéis de sinal, o nome em negrito e os
+  botões arredondados (18 dp, sem sombra), iguais aos da tela de socorro do painel.
 * **Botões do alarme:**
   * "Estou a caminho" chama `POST /api/alerts/:id/on-the-way`.
   * "Ver no painel" abre o alerta.
@@ -23,8 +25,8 @@ tela cheia por cima da tela de bloqueio, até alguém responder. Decisão em
   Chrome aparece "Sem internet" com "Tentar de novo", e o painel abre sozinho quando a rede volta.
 * **Depois de reiniciar ou atualizar o app,** o serviço volta sozinho (`BootReceiver`), sem abrir
   o app.
-* **Android 15** desenha o app atrás das barras do sistema: o fundo grafite atrás da barra de
-  status e a moldura da tela do alarme mantêm a margem e os ícones legíveis.
+* **Android 15** desenha o app atrás das barras do sistema: o fundo claro atrás da barra de status
+  (com ícones escuros) e a moldura da tela do alarme mantêm a margem e os ícones legíveis.
 * **Ajustes:** dentro do app, Ajustes → Notificações mostra "Pelo app", porque o Web Push não
   existe no WebView.
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botão principal da tela de alarme: igual ao da tela de socorro do painel (cantos de 18 dp, sem sombra). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33B84E25">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="18dp" />
+            <solid android:color="@color/white" />
+        </shape>
+    </item>
+</ripple>

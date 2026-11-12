@@ -19,6 +19,7 @@ import { DataTable, type DataColumn } from '../../components/admin/DataTable';
 import { PageHeader } from '../../layout/PageHeader';
 import { useSession } from '../../layout/session';
 import { cx } from '../../lib/cx';
+import { COMPACT_QUERY, useMediaQuery } from '../../lib/useMediaQuery';
 import { batteryLabel, deviceStatusBadge, devicesSubtitle, isLowBattery, lastSignal } from './deviceText';
 import { RegisterDeviceModal } from './RegisterDeviceModal';
 import styles from './DevicesPage.module.css';
@@ -50,6 +51,8 @@ export default function DevicesPage() {
   const devices = useDevices();
   const now = useNow(1000);
   const [registering, setRegistering] = useState(false);
+  // no celular os dois botões cabem numa linha só com nomes curtos (o nome inteiro fica para leitores de tela)
+  const compact = useMediaQuery(COMPACT_QUERY);
 
   const list = useMemo(() => sortDevices(devices.data ?? []), [devices.data]);
 
@@ -148,16 +151,24 @@ export default function DevicesPage() {
         aside={
           isAdmin ? (
             <div className={styles.actions}>
-              <Button size="lg" href="/pulseiras/firmware" icon={<Cpu size={18} strokeWidth={1.75} />} className={styles.headerButton}>
-                Versões de firmware
+              <Button
+                size="lg"
+                href="/pulseiras/firmware"
+                icon={<Cpu size={18} strokeWidth={1.75} />}
+                className={styles.headerButton}
+                aria-label={compact ? 'Versões de firmware' : undefined}
+              >
+                {compact ? 'Firmware' : 'Versões de firmware'}
               </Button>
               <Button
                 size="lg"
+                variant={compact ? 'primary' : 'secondary'}
                 icon={<Plus size={18} strokeWidth={1.75} />}
                 onClick={() => setRegistering(true)}
                 className={styles.headerButton}
+                aria-label={compact ? 'Cadastrar pulseira' : undefined}
               >
-                Cadastrar pulseira
+                {compact ? 'Cadastrar' : 'Cadastrar pulseira'}
               </Button>
             </div>
           ) : undefined

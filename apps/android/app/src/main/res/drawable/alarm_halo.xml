@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dois anéis claros em volta do logo: o "sinal" saindo da pulseira, parado. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <stroke android:width="2dp" android:color="#29FFFFFF" />
+        </shape>
+    </item>
+    <item android:bottom="22dp" android:left="22dp" android:right="22dp" android:top="22dp">
+        <shape android:shape="oval">
+            <solid android:color="#1FFFFFFF" />
+            <stroke android:width="2dp" android:color="#59FFFFFF" />
+        </shape>
+    </item>
+</layer-list>

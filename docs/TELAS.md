@@ -52,13 +52,15 @@ borda, selos verde/roxo/laranja. Nenhuma cor nova. Textos em linguagem do dia a 
 
 ## Login — `/entrar`
 
-* Só o logo e o formulário, centralizados sobre o fundo `--ew-bg`: logo "ElderWatch" (26 px/600)
-  acima de um card branco (largura 400, raio 20, padding 32) com os campos E-mail e Senha (campo
-  48 px de altura, raio 12) e o botão primário escuro "Entrar" (48 px, largura total). O título
-  "Entrar no ElderWatch" fica só para leitores de tela. Erro em `--ew-orange-text`.
+* No papel da marca (`docs/MARCA.md`): à esquerda, o logo, o título "Entrar no ElderWatch" em
+  serifa, a frase "Para acompanhar quem você cuida e receber os alertas." e um card branco (largura
+  400, raio 20, padding 28) com os campos E-mail e Senha (campo 48 px de altura, raio 12) e o botão
+  primário escuro "Entrar" (48 px, largura total); embaixo, os links "Conheça o ElderWatch" e
+  "Privacidade". À direita, a casa da marca num quadro de cantos de 28 px. Erro em
+  `--ew-orange-text`.
 * A senha tem o botão de mostrar/ocultar (olho), como todo campo de senha do painel.
-* Celular (≤ 600 px): o conteúdo começa a 12% do alto da tela, para o teclado não empurrar o
-  formulário; card com padding 24/20 e raio 16.
+* Celular e tablet em pé (< 900 px): a casa vira uma faixa de 168 px no alto e o formulário vem
+  logo abaixo, para o teclado não empurrá-lo; card com padding 24/20 e raio 16.
 * Depois de entrar volta para `next` ou `/`.
 
 ## Pulseiras — `/pulseiras`
@@ -144,9 +146,19 @@ Coluna de seções à esquerda (desktop) ou lista no celular; cada seção é um
 
 ## Apresentação (`/conheca`)
 
-Página pública, no estilo de `docs/MARCA.md`: navegação mínima, título em serifa, ilustração
-granulada com o card de um alerta chegando, "Como funciona" em três passos, o app no celular, uma
-faixa escura com o mascote e o rodapé. "Entrar" leva ao login.
+Página pública, no estilo de `docs/MARCA.md`, nesta ordem:
+
+* **Topo:** a ilustração da casa ocupa o quadro (cantos de 28 px) e o título em serifa fica no céu,
+  com "Entrar no painel" e "Como funciona". O cartão "Maria Aparecida pode ter caído" aparece no
+  canto de baixo, já na primeira tela.
+* **Uma queda, minuto a minuto** (`#como-funciona`): quatro momentos com horário (14:32:00 a pulseira
+  sente a queda, com o anel de 15 s; 14:32:15 o celular toca; 14:32:40 alguém responde; 14:41 fica
+  no histórico), cada um com a tela de verdade.
+* **A pulseira** (`#pulseira`): o render do modelo 3D e as peças (botão SOS, sensor de movimento,
+  batimentos e oxigenação, motor de vibração, bateria com USB-C e Wi-Fi).
+* **Um painel para a família toda:** o app no celular e quatro recursos.
+* **Faixa da noite:** a casa à noite, o mascote, "Cuidar de perto, mesmo de longe." e o botão.
+* **Rodapé:** ElderWatch, Projeto Integrador V e UNIPAM; links de privacidade e entrada.
 
 ## Aviso de privacidade (`/privacidade`)
 
@@ -177,7 +189,11 @@ os dados, Por quanto tempo, Seus direitos, Segurança e cookies, e Não é diagn
   some ao rolar para baixo e volta ao rolar para cima.
 * Abas flutuantes no rodapé (pílula grafite de 64 px, 16 px das bordas): Início, Histórico,
   Pulseiras e Ajustes. Só a aba ativa mostra o nome; as outras têm o nome para leitores de tela.
-  Ficam por baixo da tela de socorro.
+  Ficam por baixo da tela de socorro. Ao trocar de aba, a pílula branca desliza até a nova (220 ms;
+  parada com "menos movimento").
+* **Início:** no lugar do título, um cartão-postal com a casa da marca na luz da hora (manhã das
+  5 h ao meio-dia, tarde até as 18 h, noite no resto), a saudação em serifa, a data e a hora. O
+  resumo ("Ninguém precisa de ajuda agora…") fica logo abaixo.
 * Conteúdo com margem de 16 px; cards empilhados; tabelas viram listas de cards.
 * Com alerta aberto, `/` e `/alertas/:id` mostram a tela de socorro do slide 9; "Abrir o painel
   completo" leva a `/alertas/:id?completo=1`.

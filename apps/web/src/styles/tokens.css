@@ -57,6 +57,7 @@
 
   /* Fonte */
   --ew-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ew-font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
 
   /*
    * Papéis tipográficos (tamanho / peso / espaçamento). Cada papel tem a altura de linha

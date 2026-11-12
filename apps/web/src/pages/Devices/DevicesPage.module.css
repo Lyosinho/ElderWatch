@@ -152,7 +152,6 @@
 @media (max-width: 1023px) {
   .actions {
     margin-top: 0;
-    flex-wrap: wrap;
     max-width: calc(100vw - 32px);
   }
   .card {

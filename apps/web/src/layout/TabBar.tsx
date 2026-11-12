@@ -11,7 +11,13 @@ export function TabBar() {
       {NAV.map(({ to, short, icon: Icon, match }) => {
         const active = match(pathname);
         return (
-          <Link key={to} to={to} className={cx(styles.tab, active && styles.active)} aria-current={active ? 'page' : undefined}>
+          <Link
+            key={to}
+            to={to}
+            viewTransition
+            className={cx(styles.tab, active && styles.active)}
+            aria-current={active ? 'page' : undefined}
+          >
             <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
             <span className={styles.label}>{short}</span>
           </Link>

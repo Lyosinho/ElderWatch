@@ -12,7 +12,11 @@ interface ToastItem {
   id: number;
   text: string;
   tone: ToastTone;
+  leaving?: boolean;
 }
+
+/** Duração da saída (Toast.module.css): o aviso desce e some por onde entrou. */
+const EXIT_MS = 140;
 
 interface ToastApi {
   show: (text: string, tone?: ToastTone) => void;
@@ -26,7 +30,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback((text: string, tone: ToastTone = 'neutral') => {
     const id = ++seq.current;
     setItems((cur) => [...cur.slice(-2), { id, text, tone }]);
-    window.setTimeout(() => setItems((cur) => cur.filter((t) => t.id !== id)), 4000);
+    window.setTimeout(() => setItems((cur) => cur.map((t) => (t.id === id ? { ...t, leaving: true } : t))), 4000);
+    window.setTimeout(() => setItems((cur) => cur.filter((t) => t.id !== id)), 4000 + EXIT_MS);
   }, []);
   const api = useMemo(() => ({ show }), [show]);
   return (
@@ -34,7 +39,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className={styles.region} role="status" aria-live="polite">
         {items.map((t) => (
-          <div key={t.id} className={cx(styles.toast, styles[t.tone])}>
+          <div key={t.id} className={cx(styles.toast, styles[t.tone], t.leaving && styles.leaving)}>
             {t.text}
           </div>
         ))}

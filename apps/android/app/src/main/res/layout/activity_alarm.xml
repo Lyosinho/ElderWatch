@@ -17,18 +17,27 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <ImageView
-        android:layout_width="72dp"
-        android:layout_height="72dp"
-        android:contentDescription="@null"
-        android:src="@drawable/ic_stat_elderwatch" />
+    <FrameLayout
+        android:layout_width="168dp"
+        android:layout_height="168dp"
+        android:background="@drawable/alarm_halo">
+
+        <ImageView
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_stat_elderwatch" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/alarm_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="28dp"
         android:gravity="center"
+        android:letterSpacing="-0.02"
+        android:lineSpacingMultiplier="1.05"
         android:textColor="@color/white"
         android:textSize="32sp"
         android:textStyle="bold" />
@@ -38,7 +47,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
+        android:alpha="0.9"
         android:gravity="center"
+        android:lineSpacingMultiplier="1.2"
         android:textColor="@color/white"
         android:textSize="18sp" />
 
@@ -51,7 +62,8 @@
         android:id="@+id/alarm_on_the_way"
         android:layout_width="match_parent"
         android:layout_height="64dp"
-        android:backgroundTint="@color/white"
+        android:background="@drawable/btn_alarm_primary"
+        android:stateListAnimator="@null"
         android:text="@string/on_the_way"
         android:textAllCaps="false"
         android:textColor="@color/alarm_dark"
@@ -63,7 +75,8 @@
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:layout_marginTop="12dp"
-        android:backgroundTint="@color/alarm_dark"
+        android:background="@drawable/btn_alarm_secondary"
+        android:stateListAnimator="@null"
         android:text="@string/open_panel"
         android:textAllCaps="false"
         android:textColor="@color/white"
