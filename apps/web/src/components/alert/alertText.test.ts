@@ -155,6 +155,16 @@ describe('estados derivados', () => {
     expect(mobileText(again, ctx)).toContain('Ela voltou a se mexer às 14:48, mas está parada desde 14:48.');
   });
 
+  it('alerta encerrado: o "sem se mexer" para de contar no encerramento', () => {
+    const { d, now } = detailFrom('alert-detail-moved.json');
+    const closed: AlertDetail = {
+      ...d,
+      measurements: { ...d.measurements, stillSince: '2026-09-27T17:48:30.000Z' },
+      closed: { by: null, at: '2026-09-27T17:48:40.000Z', outcome: 'false_alarm', note: null },
+    };
+    expect(stillMetric(closed, { now: now + 3_600_000, meId: ANA }, 'detail').parts).toEqual([{ value: '10', unit: 's' }]);
+  });
+
   it('ninguém respondeu: o aviso ao Pedro já saiu', () => {
     const { d, now } = detailFrom('alert-overview-escalated.json');
     const ctx = { now, meId: ANA };

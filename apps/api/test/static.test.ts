@@ -29,6 +29,9 @@ describe('painel servido pela API em produção (WEB_DIST)', () => {
     const asset = await env.app.inject({ method: 'GET', url: '/assets/app-abc123.js' });
     expect(asset.statusCode).toBe(200);
     expect(asset.headers['cache-control']).toBe('public, max-age=31536000, immutable');
+    const gone = await env.app.inject({ method: 'GET', url: '/assets/PersonPage-versaoAntiga.js' });
+    expect(gone.statusCode).toBe(404);
+    expect(gone.headers['content-type']).not.toContain('text/html');
     const sw = await env.app.inject({ method: 'GET', url: '/sw.js' });
     expect(sw.headers['cache-control']).toBe('no-cache');
     const api = await env.app.inject({ method: 'GET', url: '/api/nao-existe' });

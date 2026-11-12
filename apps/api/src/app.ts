@@ -102,7 +102,9 @@ export async function buildApp(ctx: AppContext, opts: BuildOptions = {}): Promis
     });
     const indexHtml = fs.readFileSync(path.join(dist, 'index.html'));
     app.setNotFoundHandler((req, reply) => {
-      if (req.url.startsWith('/api/') || req.method !== 'GET') {
+      // arquivo de uma versão anterior que não existe mais: 404, não o index.html, para o import falhar
+      // claro e o painel recarregar (RouteError) em vez de tentar rodar HTML como módulo
+      if (req.url.startsWith('/api/') || req.url.startsWith('/assets/') || req.method !== 'GET') {
         return reply.code(404).send({ error: 'not_found', message: 'Rota não encontrada.' });
       }
       // rotas do painel (React Router) recebem o index.html

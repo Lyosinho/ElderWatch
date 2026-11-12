@@ -231,7 +231,9 @@ export function stillMetric(d: AlertDetail, ctx: AlertTextContext, variant: 'tak
     const fromTrigger = Math.abs(since - t(d.triggeredAt)) < 1500;
     const event = d.trigger === 'fall' ? 'a queda' : 'o pedido';
     const sub = variant === 'takeover' && fromTrigger ? `Desde ${event}` : `Desde ${hms(since, ctx.tz)}`;
-    return { parts: durationParts(ctx.now - since), sub, highlight: false };
+    // alerta encerrado: o tempo parado congela no encerramento, não continua contando
+    const until = d.closed ? t(d.closed.at) : ctx.now;
+    return { parts: durationParts(Math.max(0, until - since)), sub, highlight: false };
   }
   if (m.movedAt) return { parts: [{ value: '—' }], sub: `Mexeu-se às ${hm(m.movedAt, ctx.tz)}`, highlight: false };
   return { parts: [{ value: '—' }], sub: 'Sem dados', highlight: false };
