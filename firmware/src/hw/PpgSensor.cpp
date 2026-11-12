@@ -63,7 +63,7 @@ bool PpgSensor::start() {
     if (!guard.ok()) return false;
     dev_.wakeUp();
     // LEDs vermelho + infravermelho, 100 amostras/s com média 2 (= 50/s), pulso de 411 µs (18 bits)
-    dev_.setup(kLedAmplitude, 2, 2, 100, 411, 16384);
+    dev_.setup(kLedAmplitude, 2, 2, 100, 411, kAdcRangeNa);
     dev_.clearFIFO();
     running_ = true;
     return true;

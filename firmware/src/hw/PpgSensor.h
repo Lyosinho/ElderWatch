@@ -10,7 +10,10 @@ namespace ew {
 class PpgSensor {
 public:
     static constexpr float kSampleRateHz = 50.0f;  // 100 amostras/s com média de 2
-    static constexpr uint8_t kLedAmplitude = 0x1F; // ~6,4 mA (ajustar no protótipo se saturar)
+    // Calibrado no protótipo (MAX30102 verde): com 6,4 mA e faixa de 16384 nA o dedo ficava em ~27 mil,
+    // abaixo do limite de contato (PpgEstimator::kContactIrThreshold). 7,2 mA e 4096 nA dão ~4,6x mais sinal.
+    static constexpr uint8_t kLedAmplitude = 0x24;  // ~7,2 mA
+    static constexpr int kAdcRangeNa = 4096;
 
     bool begin(TwoWire& wire);
     bool ok() const { return ok_; }

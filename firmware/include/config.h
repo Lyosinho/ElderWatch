@@ -36,10 +36,10 @@
 // ---------------------------------------------------------------- pinagem -------------------
 #define PIN_I2C_SDA 6         // ADXL345 (0x53) e MAX30102 (0x57)
 #define PIN_I2C_SCL 7
-#define PIN_ACCEL_INT1 1      // ADXL345 INT1 (marca d'água do FIFO), ativo em nível alto
-#define PIN_TOUCH 3           // TTP223 OUT, ativo em nível alto (modo padrão do módulo)
+#define PIN_ACCEL_INT1 3      // ADXL345 INT1 (marca d'água do FIFO), ativo em nível alto
+#define PIN_TOUCH 0           // TTP223 OUT, ativo em nível alto (modo padrão do módulo)
 #define PIN_MOTOR 10          // base/gate do transistor do motor de vibração (PWM)
-#define PIN_BATTERY_ADC 0     // divisor 220 kΩ + 220 kΩ da bateria (+100 nF ao GND)
+#define PIN_BATTERY_ADC 4     // divisor 100 kΩ + 100 kΩ da bateria, na saída da chave antes do 1N5819
 #define PIN_CHARGE_STATUS 5   // TP4056 CHRG (dreno aberto: baixo = carregando) — opcional
 #define PIN_STATUS_LED 8      // LED azul da placa, ativo em nível baixo
 
