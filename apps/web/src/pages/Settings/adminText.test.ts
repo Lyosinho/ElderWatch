@@ -117,5 +117,6 @@ describe('ajustes', () => {
     expect(pushStatusView('denied').label).toBe('Bloqueadas no navegador');
     expect(pushStatusView('needs-install').text).toContain('Tela de Início');
     expect(pushStatusView('server-off').text).toContain('SMS');
+    expect(pushStatusView('android-app')).toMatchObject({ label: 'Pelo app', tone: 'green' });
   });
 });

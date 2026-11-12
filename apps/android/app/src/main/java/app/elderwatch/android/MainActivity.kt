@@ -1,0 +1,200 @@
+package app.elderwatch.android
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.AlertDialog
+import android.app.NotificationManager
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
+import android.webkit.CookieManager
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+
+/** O painel do ElderWatch num WebView, com o mesmo login; o alarme nativo fica no AlertService. */
+class MainActivity : ComponentActivity() {
+    private lateinit var web: WebView
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private val main = Handler(Looper.getMainLooper())
+
+    // o painel é uma SPA: login e logout não recarregam a página, então a sessão é conferida em ciclo
+    private val sessionCheck = object : Runnable {
+        override fun run() {
+            syncService()
+            main.postDelayed(this, SESSION_CHECK_MS)
+        }
+    }
+
+    private val pickFile = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data))
+        fileCallback = null
+    }
+
+    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        askAlarmPermissions()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Notifications.createChannels(this)
+        web = WebView(this)
+        val root = FrameLayout(this)
+        root.addView(web)
+        setContentView(root)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+        setUpWebView()
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (web.canGoBack()) web.goBack() else finish()
+            }
+        })
+        if (savedInstanceState == null) web.loadUrl(urlFor(intent)) else web.restoreState(savedInstanceState)
+        askPermissions()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.hasExtra(EXTRA_PATH)) web.loadUrl(urlFor(intent))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        main.post(sessionCheck)
+    }
+
+    override fun onPause() {
+        main.removeCallbacks(sessionCheck)
+        CookieManager.getInstance().flush()
+        super.onPause()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        web.saveState(outState)
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun setUpWebView() {
+        CookieManager.getInstance().setAcceptCookie(true)
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            // o painel toca um som enquanto há alerta aberto
+            mediaPlaybackRequiresUserGesture = false
+            userAgentString = "$userAgentString ${Config.userAgentSuffix}"
+        }
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                if (request.url.host == Config.host) return false
+                openOutside(request.url)
+                return true
+            }
+        }
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = callback
+                return try {
+                    pickFile.launch(params.createIntent())
+                    true
+                } catch (e: ActivityNotFoundException) {
+                    fileCallback = null
+                    false
+                }
+            }
+        }
+    }
+
+    /** Liga o alarme depois do login e desliga depois de sair do painel. */
+    private fun syncService() {
+        val loggedIn = Api.hasSession()
+        if (loggedIn && !AlertService.running) {
+            ContextCompat.startForegroundService(this, AlertService.intent(this))
+            return
+        }
+        if (!loggedIn && AlertService.running) stopService(AlertService.intent(this))
+    }
+
+    /** Ligar para o SAMU ou para o idoso abre o discador; outros sites abrem no navegador. */
+    private fun openOutside(uri: Uri) {
+        val action = if (uri.scheme == "tel") Intent.ACTION_DIAL else Intent.ACTION_VIEW
+        try {
+            startActivity(Intent(action, uri))
+        } catch (e: ActivityNotFoundException) {
+            // nenhum app instalado abre esse link
+        }
+    }
+
+    private fun askPermissions() {
+        val needsNotifications = Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (needsNotifications) {
+            askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
+        askAlarmPermissions()
+    }
+
+    /** Tela cheia por cima do bloqueio (Android 14+) e conexão sem corte da economia de bateria. */
+    private fun askAlarmPermissions() {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (Build.VERSION.SDK_INT >= 34 && !nm.canUseFullScreenIntent()) {
+            explain(R.string.perm_fullscreen, Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, packageUri())) { askBattery() }
+            return
+        }
+        askBattery()
+    }
+
+    @SuppressLint("BatteryLife")
+    private fun askBattery() {
+        if (getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)) return
+        explain(R.string.perm_battery, Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri())) {}
+    }
+
+    private fun explain(message: Int, settings: Intent, later: () -> Unit) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.perm_title)
+            .setMessage(message)
+            .setPositiveButton(R.string.perm_go) { _, _ -> startActivity(settings) }
+            .setNegativeButton(R.string.perm_later) { _, _ -> later() }
+            .show()
+    }
+
+    private fun packageUri(): Uri = Uri.parse("package:$packageName")
+
+    private fun urlFor(intent: Intent?): String = Config.baseUrl + (intent?.getStringExtra(EXTRA_PATH) ?: "/")
+
+    companion object {
+        private const val EXTRA_PATH = "path"
+        private const val SESSION_CHECK_MS = 4_000L
+
+        fun intent(context: Context, path: String?): Intent {
+            val intent = Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            if (path != null) intent.putExtra(EXTRA_PATH, path)
+            return intent
+        }
+    }
+}

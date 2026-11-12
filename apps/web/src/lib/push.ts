@@ -4,10 +4,12 @@
  */
 import type { PushSubscriptionInput } from '@elderwatch/shared';
 
-export type PushSupport = 'supported' | 'unsupported' | 'needs-install';
+export type PushSupport = 'supported' | 'unsupported' | 'needs-install' | 'android-app';
 
 export function pushSupport(): PushSupport {
   if (typeof window === 'undefined') return 'unsupported';
+  // no app Android (apps/android) o painel roda num WebView e os alertas tocam pelo alarme nativo
+  if (navigator.userAgent.includes('ElderWatchAndroid/')) return 'android-app';
   const hasApis = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   if (hasApis) return 'supported';
   const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);

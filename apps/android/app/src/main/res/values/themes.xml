@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ElderWatch" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/sidebar</item>
+        <item name="android:colorAccent">@color/alarm</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@color/sidebar</item>
+        <item name="android:navigationBarColor">@color/paper</item>
+    </style>
+
+    <style name="Theme.ElderWatch.Alarm" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/alarm</item>
+        <item name="android:statusBarColor">@color/alarm</item>
+        <item name="android:navigationBarColor">@color/alarm</item>
+    </style>
+</resources>

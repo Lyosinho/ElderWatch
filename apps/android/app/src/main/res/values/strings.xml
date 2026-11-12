@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ElderWatch</string>
+
+    <string name="channel_alerts">Quedas e SOS</string>
+    <string name="channel_alerts_desc">Toca como despertador, mesmo no silencioso, até alguém responder.</string>
+    <string name="channel_monitor">Conexão com o painel</string>
+    <string name="channel_monitor_desc">Aviso fixo enquanto o app acompanha os alertas.</string>
+    <string name="channel_notices">Avisos do app</string>
+
+    <string name="monitor_title">Acompanhando os alertas</string>
+    <string name="monitor_on">Conectado. Quedas e SOS tocam como alarme.</string>
+    <string name="monitor_reconnecting">Sem conexão com o servidor. Tentando de novo…</string>
+
+    <string name="alarm_text">Alerta às %1$s. Ninguém respondeu ainda.</string>
+    <string name="on_the_way">Estou a caminho</string>
+    <string name="open_panel">Ver no painel</string>
+    <string name="silence">Silenciar</string>
+    <string name="on_the_way_failed">Não deu para avisar que você está a caminho. Abra o painel.</string>
+
+    <string name="session_ended_title">Entre de novo no ElderWatch</string>
+    <string name="session_ended_text">A sessão terminou e os alertas pararam de tocar neste celular.</string>
+
+    <string name="perm_title">Para o alarme tocar</string>
+    <string name="perm_fullscreen">Permita que o ElderWatch abra o alarme em tela cheia, como um despertador, mesmo com o celular bloqueado.</string>
+    <string name="perm_battery">Deixe o ElderWatch rodar sem restrição de bateria. Sem isso, o Android pode cortar a conexão e o alarme não toca.</string>
+    <string name="perm_go">Abrir ajustes</string>
+    <string name="perm_later">Agora não</string>
+</resources>

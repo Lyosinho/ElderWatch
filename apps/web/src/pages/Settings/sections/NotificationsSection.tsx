@@ -17,7 +17,7 @@ import { cx } from '../../../lib/cx';
 import { forgetPushOwner, getCurrentSubscription, pushSupport, rememberPushOwner, subscribeToPush, unsubscribeFromPush } from '../../../lib/push';
 import s from '../settings.module.css';
 
-type PushState = 'loading' | 'server-off' | 'unsupported' | 'needs-install' | 'denied' | 'on' | 'off';
+type PushState = 'loading' | 'server-off' | 'unsupported' | 'needs-install' | 'android-app' | 'denied' | 'on' | 'off';
 
 export function pushStatusView(state: PushState): { label: string; tone: BadgeTone; text: string } {
   switch (state) {
@@ -36,6 +36,12 @@ export function pushStatusView(state: PushState): { label: string; tone: BadgeTo
         label: 'Instale no iPhone',
         tone: 'neutral',
         text: 'No iPhone, o ElderWatch precisa estar na Tela de Início para receber notificações.',
+      };
+    case 'android-app':
+      return {
+        label: 'Pelo app',
+        tone: 'green',
+        text: 'Neste celular, quedas e SOS tocam pelo app ElderWatch, como despertador, mesmo no silencioso.',
       };
     case 'unsupported':
       return { label: 'Não disponível', tone: 'neutral', text: 'Este navegador não recebe notificações. Use o Chrome, o Edge, o Firefox ou o Safari atualizado.' };
@@ -70,8 +76,9 @@ function PushCard() {
   const toast = useToast();
 
   const refresh = useCallback(async () => {
-    if (!me.pushPublicKey) return setState('server-off');
     const support = pushSupport();
+    if (support === 'android-app') return setState(support);
+    if (!me.pushPublicKey) return setState('server-off');
     if (support !== 'supported') return setState(support);
     if (Notification.permission === 'denied') return setState('denied');
     try {
