@@ -74,15 +74,15 @@ flowchart LR
 |------------|----------------|--------------------|-------------|
 | ADXL345 (GY-291) | VCC / GND | 3V3 / GND | CS em 3V3 (modo I2C) e SDO em GND (endereço 0x53) — padrão do GY-291 |
 | | SDA / SCL | **GPIO6 / GPIO7** | I2C a 400 kHz, compartilhado |
-| | INT1 | **GPIO1** | marca d'água do FIFO, ativo em nível alto |
+| | INT1 | **GPIO3** | marca d'água do FIFO, ativo em nível alto |
 | MAX30102 | VIN / GND | 3V3 / GND | endereço 0x57 |
 | | SDA / SCL | GPIO6 / GPIO7 | ver "armadilha do módulo roxo" abaixo |
 | TTP223 | VCC / GND | 3V3 / GND | jumpers A e B abertos (saída ativa em alto, momentânea) |
-| | I/O | **GPIO3** | entrada com pull-down interno |
+| | I/O | **GPIO0** | entrada com pull-down interno |
 | Motor 1027 | + | 3V3 | motor de 3 V, ~70 mA |
 | | − | coletor/dreno do transistor | NPN (S8050/2N2222, base com 1 kΩ) ou MOSFET N (AO3400) |
 | | base/gate do transistor | **GPIO10** | PWM 5 kHz; diodo 1N4148 em paralelo com o motor (catodo no +) |
-| Bateria (divisor) | BAT+ (OUT+ do TP4056) | **GPIO0** | 220 kΩ de BAT+ ao GPIO0, 220 kΩ do GPIO0 ao GND, 100 nF do GPIO0 ao GND |
+| Bateria (divisor) | saída da chave (antes do 1N5819) | **GPIO4** | 100 kΩ da chave ao GPIO4 e 100 kΩ do GPIO4 ao GND |
 | TP4056 | B+ / B− | bateria | módulo com proteção (DW01 + 8205A) e USB-C |
 | | OUT+ / OUT− | 5V / GND da SuperMini | o regulador da placa gera os 3,3 V |
 | | CHRG (opcional) | **GPIO5** | fio no catodo do LED vermelho de carga; compile com `-DHAS_CHARGE_PIN=1` |
@@ -94,12 +94,12 @@ flowchart LR
      3,7 V       │ (proteção)     OUT− ────────┼──► GND │  ESP32-C3 SuperMini│
                  │                CHRG ·······─┼──► GPIO5 (opcional)        │
                  └─────────────────────────────┘        │                    │
-   OUT+ ─ 220k ─┬─ 220k ─ GND                            │ GPIO0 ◄── divisor  │
-                └─ 100nF ─ GND ─────────────────────────►│                    │
+   chave ─ 100k ─┬─ 100k ─ GND                           │ GPIO4 ◄── divisor  │
+                 └──────────────────────────────────────►│                    │
                                                          │ GPIO6 ◄─► SDA ─┬─ ADXL345 (0x53)
    3V3 ─ motor 1027 ─┬─ coletor (NPN) ◄─ 1k ◄─ GPIO10     │ GPIO7 ◄─► SCL ─┴─ MAX30102 (0x57)
-         1N4148 ─────┘   emissor ─ GND                   │ GPIO1 ◄── INT1 do ADXL345
-                                                         │ GPIO3 ◄── I/O do TTP223
+         1N4148 ─────┘   emissor ─ GND                   │ GPIO3 ◄── INT1 do ADXL345
+                                                         │ GPIO0 ◄── I/O do TTP223
                                                          └────────────────────┘
 ```
 
@@ -126,7 +126,7 @@ trilha/jumper dos pull-ups do módulo ou mude-os para 3,3 V; os pull-ups do GY-2
 | 1 | Transistor NPN S8050/2N2222 (ou MOSFET AO3400) + resistor 1 kΩ + diodo 1N4148 |
 | 1 | TP4056 com proteção e USB-C |
 | 1 | LiPo 3,7 V 501530 (ou maior, ver energia) |
-| 2 | Resistor 220 kΩ + 1 capacitor 100 nF (divisor da bateria) |
+| 2 | Resistor 100 kΩ (divisor da bateria) |
 | 1 | Caixa impressa em 3D (PLA) e pulseira |
 
 ## Energia (RNF05: 12 h com uma carga)
@@ -180,7 +180,7 @@ Como funciona:
 * `esp_pm_configure`: CPU entre 40 e 80 MHz e **light sleep automático** sempre que todas as
   tarefas estão bloqueadas; o Wi-Fi continua associado (acorda nos beacons, intervalo de escuta
   3 — modem sleep máximo).
-* **Despertar por GPIO** (nível alto): INT1 do ADXL345 (GPIO1) e TTP223 (GPIO3). As interrupções
+* **Despertar por GPIO** (nível alto): INT1 do ADXL345 (GPIO3) e TTP223 (GPIO0). As interrupções
   desses pinos são de nível, se desarmam ao disparar e são rearmadas pela tarefa (FIFO lido / dedo
   solto), sem tempestade de interrupções.
 * **Travas de energia** (`src/power/PmLocks.*`) impedem o sono enquanto há trabalho sensível ao
@@ -486,6 +486,12 @@ aceite em [`TESTES.md`](./TESTES.md).
   colo) podem parecer queda; a janela de 15 s existe para cancelar esses casos.
 * Depende do Wi-Fi da casa; sem GPS e sem rede móvel (escopo do projeto).
 * Oxigenação e batimentos são estimativas de acompanhamento, não medições clínicas (RN09).
+* Contato com a pele pelo nível do infravermelho (`kContactIrThreshold` = 50 mil). No protótipo
+  (MAX30102 verde, 7,2 mA e 4096 nA), o pulso dá ~140 a 230 mil e o ar fica bem abaixo. Mas a
+  pulseira de bruços na mesa reflete quase igual (~168 mil, sem pulso) e conta como "no pulso". O
+  limite fica baixo de propósito: errar para "no pulso" no máximo gera um alarme que a pessoa cancela,
+  e errar para "fora do pulso" deixaria passar uma queda de verdade. Separar mesa de pele exigiria
+  olhar também o pulso (índice de perfusão) nas leituras.
 * Autonomia: com a célula 501530, as 12 h dependem do `esp32c3-lowpower` (estimativa de
   25–60 h, a confirmar pela medição da seção de energia); o `esp32c3` fica em ≈ 8–11 h.
 * O firmware foi compilado e a lógica foi testada no computador; a validação no hardware (limiar

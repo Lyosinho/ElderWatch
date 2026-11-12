@@ -1,0 +1,67 @@
+# App Android
+
+O app é o painel do ElderWatch dentro de um WebView, com um alarme nativo por cima. Quedas e SOS
+tocam como despertador, no volume de alarme (mesmo com o celular no silencioso ou no vibrar), em
+tela cheia por cima da tela de bloqueio, até alguém responder. Decisão em
+[`DECISOES.md`](./DECISOES.md), D23.
+
+## Como funciona
+
+* **Login:** é o mesmo do painel. O app usa o cookie de sessão do WebView.
+* **Tempo real:** depois do login, um serviço em primeiro plano fica conectado a `GET /api/stream`,
+  o mesmo tempo real do painel. A cada evento `alert`, ele lê `GET /api/alerts/:id`.
+* **Alarme:** toca enquanto o alerta está aberto e sem "Estou a caminho". Ao tocar, o app avisa a
+  entrega (`POST /api/alerts/:id/displayed`).
+* **Botões do alarme:**
+  * "Estou a caminho" chama `POST /api/alerts/:id/on-the-way`.
+  * "Ver no painel" abre o alerta.
+  * "Silenciar" para o som, mas mantém o aviso.
+* **Reconexão:** ao voltar a conexão, o app confere `GET /api/alerts/active`, para não perder
+  alerta aberto enquanto estava sem rede.
+* **Ajustes:** dentro do app, Ajustes → Notificações mostra "Pelo app", porque o Web Push não
+  existe no WebView.
+
+O backend não muda. O código fica em `apps/android/app/src/main/java/app/elderwatch/android`:
+
+| Arquivo | Função |
+|---|---|
+| `MainActivity.kt` | painel no WebView, permissões, liga e desliga o serviço conforme o login |
+| `AlertService.kt` | conexão com o tempo real, alarme, "Estou a caminho" |
+| `AlarmActivity.kt` | tela cheia do alarme |
+| `Notifications.kt` | canais: alarme (som de alarme, insistente) e aviso fixo de conexão |
+| `SseParser.kt`, `Alerts.kt` | leitura do tempo real e dos alertas (com testes em `app/src/test`) |
+
+## Gerar o APK
+
+Requisitos: JDK 17 ou mais novo e Android SDK com a plataforma 35. O Gradle vem pelo `gradlew`.
+
+```bash
+cd apps/android
+./gradlew assembleDebug            # app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest        # testes da lógica pura
+./gradlew lintDebug                # lint do Android
+```
+
+O servidor padrão é `https://elderwatch.codag.site`. Para outro servidor, use
+`./gradlew assembleDebug -PelderwatchUrl=https://outro-servidor`. Precisa ser HTTPS, porque o
+Android bloqueia HTTP comum.
+
+## Instalar e preparar o celular
+
+1. Copie o `app-debug.apk` para o celular e abra o arquivo. Libere "instalar apps desconhecidos"
+   quando o Android pedir. Com cabo, use `adb install -r app-debug.apk`.
+2. Entre com a conta do painel.
+3. Aceite as notificações.
+4. No Android 14 ou mais novo, libere o **alarme em tela cheia**.
+5. Tire o app da **economia de bateria**. Sem isso, o Android pode cortar a conexão com a tela
+   apagada. Em Samsung e Xiaomi, deixe a bateria do app "sem restrições".
+6. Se usar o "Não perturbe", deixe os alarmes liberados.
+
+A barra de notificações mostra "Acompanhando os alertas" enquanto o app está conectado.
+
+## Limitações
+
+* O app depende de internet e mantém uma conexão aberta, o que gasta um pouco de bateria.
+* Sem Firebase (FCM), um Android em economia agressiva de bateria pode atrasar o aviso. A liberação
+  da bateria do passo 5 resolve na maioria dos aparelhos.
+* É um APK de depuração, instalado à mão, fora da Play Store.

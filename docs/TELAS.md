@@ -36,21 +36,19 @@ borda, selos verde/roxo/laranja. Nenhuma cor nova. Textos em linguagem do dia a 
 * **Alerta de SOS**: título "José Carlos pediu ajuda"; métrica "Impacto" substituída por "Botão
   SOS" (horário do toque); textos "Ele apertou o botão às …".
 * **Pessoa voltou a se mexer**: "Sem se mexer" vira "Mexeu-se às 14:48" e a linha do tempo ganha
-  "A Maria voltou a se mexer".
+  "A Maria voltou a se mexer". Se ela parar de novo, "Sem se mexer" volta a contar desde a nova
+  parada ("Desde 14:49:10") e o "Agora" da linha do tempo diz "A Maria está sem se mexer desde 14:49".
 * **Modo de teste**: selo roxo "Teste" ao lado do título do alerta e na linha do histórico.
 
 ## Login — `/entrar`
 
-* Desktop (≥ 1024 px): duas colunas de 50%. Esquerda: imagem da pulseira
-  (`00-pulseira-render.jpg`, `object-fit: cover`, posição à direita) com o logo no canto superior
-  esquerdo em `--ew-text` e, logo abaixo dele, "Uma pulseira que detecta quedas e avisa quem cuida."
-  (slide 1) em 31 px/600 (a parte de baixo da imagem é ocupada pela pulseira). Direita: fundo `--ew-bg`, card branco centralizado (largura 400, raio 20, padding
-  36) com "Entrar" (31 px/600), "Acompanhe quem você cuida." (15,25 px, secundário), campos
-  E-mail e Senha (rótulo 13,5 px/500, campo 48 px de altura, borda `--ew-border`, raio 12, foco com
-  anel `--ew-ink`), botão primário escuro "Entrar" (48 px, largura total), mensagem de erro em
-  `--ew-orange-text`, e rodapé "O ElderWatch é um recurso de apoio e não substitui avaliação
-  médica." (13 px, secundário).
-* Celular: imagem no topo (220 px), card ocupando a largura com margem de 16 px.
+* Só o logo e o formulário, centralizados sobre o fundo `--ew-bg`: logo "ElderWatch" (26 px/600)
+  acima de um card branco (largura 400, raio 20, padding 32) com os campos E-mail e Senha (campo
+  48 px de altura, raio 12) e o botão primário escuro "Entrar" (48 px, largura total). O título
+  "Entrar no ElderWatch" fica só para leitores de tela. Erro em `--ew-orange-text`.
+* A senha tem o botão de mostrar/ocultar (olho), como todo campo de senha do painel.
+* Celular (≤ 600 px): o conteúdo começa a 12% do alto da tela, para o teclado não empurrar o
+  formulário; card com padding 24/20 e raio 16.
 * Depois de entrar volta para `next` ou `/`.
 
 ## Pulseiras — `/pulseiras`

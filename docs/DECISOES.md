@@ -161,3 +161,11 @@ slide; o título do gráfico leva à página "Batimentos e oxigenação", com se
 As telas dos slides foram feitas em 1440×900 com densidade 2× (celular: 390×844). O painel
 reproduz essas medidas exatamente nessas resoluções e se adapta às demais. Os dados de
 demonstração reproduzem as pessoas e os eventos fictícios dos slides.
+
+## D23 — App Android para o alarme que toca no silencioso
+**Origem:** slide 9 ("notificação crítica, que toca mesmo no silencioso"), D01, D06. Revisa D01:
+além do painel instalável, existe um app Android (`apps/android`, ver [`ANDROID.md`](./ANDROID.md)).
+O app mostra o próprio painel num WebView, com o mesmo login, e acrescenta o que a web não
+consegue: quedas e SOS tocam no volume de alarme, em tela cheia por cima da tela de bloqueio, até
+alguém tocar em "Estou a caminho". Ele ouve o mesmo tempo real do painel (`GET /api/stream`), então
+o backend não mudou. No iPhone continua valendo a D06 (Web Push + SMS).
