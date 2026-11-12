@@ -53,7 +53,9 @@
     font-size: 14.5px;
     line-height: 21px;
   }
+  /* sem o limite, botões lado a lado (ex.: CSV + PDF no histórico) passavam da tela */
   .aside {
     flex-wrap: wrap;
+    max-width: 100%;
   }
 }

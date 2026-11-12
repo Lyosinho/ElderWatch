@@ -52,6 +52,40 @@
   color: var(--ew-text-2);
 }
 
+/* senha: botão de mostrar/ocultar dentro do campo, com a altura do campo */
+.revealWrap {
+  position: relative;
+  display: block;
+}
+
+.withReveal {
+  padding-right: 48px;
+}
+
+.reveal {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border: 0;
+  border-radius: var(--ew-radius-field);
+  background: none;
+  color: var(--ew-text-2);
+  cursor: pointer;
+}
+
+.reveal:hover {
+  color: var(--ew-text);
+}
+
+.reveal:focus-visible {
+  outline: 2px solid var(--ew-green);
+  outline-offset: -4px;
+}
+
 .invalid {
   border-color: var(--ew-orange);
 }
@@ -103,7 +137,30 @@
 
 .radioCards {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 15px;
+}
+
+.cols2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cols3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cols4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* celular: um cartão por linha, como no encerramento do alerta; lado a lado o texto espremia */
+@media (max-width: 719px) {
+  .cols2,
+  .cols3,
+  .cols4 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
 }
 
 .radioCard {

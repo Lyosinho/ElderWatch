@@ -1,6 +1,5 @@
 /**
- * Entrada no painel (RF19). Duas colunas: à esquerda a pulseira (render da apresentação) com a
- * frase do slide 1; à direita o card de login. Depois de entrar, volta para `?next=`.
+ * Entrada no painel (RF19): só o logo e o formulário. Depois de entrar, volta para `?next=`.
  */
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
@@ -63,29 +62,14 @@ export default function LoginPage() {
   };
 
   return (
-    <div className={styles.page}>
-      <aside className={styles.visual} aria-label="ElderWatch">
+    <main className={styles.page}>
+      <div className={styles.content}>
         <div className={styles.brand}>
-          <LogoMark size={29} color="var(--ew-text)" />
+          <LogoMark size={32} color="var(--ew-text)" />
           <span>ElderWatch</span>
         </div>
-        <p className={styles.tagline}>Uma pulseira que detecta quedas e avisa quem cuida.</p>
-        <picture>
-          <source srcSet="/login-pulseira.webp" type="image/webp" />
-          <img
-            src="/login-pulseira.jpg"
-            alt="Pulseira ElderWatch: caixa cinza com o botão de SOS em laranja e entrada USB-C"
-            className={styles.image}
-            width={1200}
-            height={1208}
-          />
-        </picture>
-      </aside>
-
-      <main className={styles.side}>
         <div className={styles.card}>
-          <h1 className={styles.title}>Entrar</h1>
-          <p className={styles.subtitle}>Acompanhe quem você cuida.</p>
+          <h1 className="sr-only">Entrar no ElderWatch</h1>
           <form className={styles.form} onSubmit={onSubmit} noValidate>
             <TextField
               label="E-mail"
@@ -118,9 +102,8 @@ export default function LoginPage() {
               Entrar
             </Button>
           </form>
-          <p className={styles.note}>O ElderWatch é um recurso de apoio e não substitui avaliação médica.</p>
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

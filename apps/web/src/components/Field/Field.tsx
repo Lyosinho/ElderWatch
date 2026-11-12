@@ -3,7 +3,8 @@
  * Recebeu ajuda / Alarme falso"), caixa de seleção e chave liga/desliga. Todos aceitam rótulo,
  * dica e mensagem de erro, e ligam `aria-describedby`/`aria-invalid` corretamente.
  */
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { cx } from '../../lib/cx';
 import styles from './Field.module.css';
 
@@ -52,22 +53,47 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string | null;
 }
 
+/** Campos de senha ganham o botão de mostrar/ocultar o que foi digitado. */
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { label, hint, error, id: idProp, className, ...rest },
+  { label, hint, error, id: idProp, className, type, ...rest },
   ref,
 ) {
   const auto = useId();
   const id = idProp ?? auto;
+  const [revealed, setRevealed] = useState(false);
+  const isPassword = type === 'password';
+  const RevealIcon = revealed ? EyeOff : Eye;
+  const revealLabel = revealed ? 'Ocultar senha' : 'Mostrar senha';
+  const input = (
+    <input
+      ref={ref}
+      id={id}
+      type={isPassword && revealed ? 'text' : type}
+      className={cx(styles.input, isPassword && styles.withReveal, error && styles.invalid)}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={describedBy(id, hint, error)}
+      {...rest}
+    />
+  );
   return (
     <FieldShell label={label} hint={hint} error={error} id={id} className={className}>
-      <input
-        ref={ref}
-        id={id}
-        className={cx(styles.input, error && styles.invalid)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(id, hint, error)}
-        {...rest}
-      />
+      {isPassword ? (
+        <span className={styles.revealWrap}>
+          {input}
+          <button
+            type="button"
+            className={styles.reveal}
+            onClick={() => setRevealed((v) => !v)}
+            aria-label={revealLabel}
+            aria-pressed={revealed}
+            aria-controls={id}
+          >
+            <RevealIcon size={18} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </span>
+      ) : (
+        input
+      )}
     </FieldShell>
   );
 });
@@ -170,8 +196,7 @@ export function RadioCards<T extends string>({
     <fieldset className={cx(styles.fieldset, className)} aria-describedby={error ? `${id}-error` : undefined}>
       {legend && <legend className={cx(styles.label, hideLegend && 'sr-only')}>{legend}</legend>}
       <div
-        className={styles.radioCards}
-        style={{ gridTemplateColumns: `repeat(${columns ?? options.length}, minmax(0, 1fr))` }}
+        className={cx(styles.radioCards, styles[`cols${columns ?? options.length}`])}
       >
         {options.map((o) => {
           const checked = value === o.value;

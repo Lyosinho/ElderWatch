@@ -1,87 +1,44 @@
-/* Login (TELAS.md): imagem da pulseira à esquerda, card à direita sobre o fundo do painel. */
+/* Login: só o logo e o formulário, centralizados sobre o fundo do painel. */
 .page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  place-items: center;
   min-height: 100vh;
+  min-height: 100dvh;
+  padding: 40px 16px;
   background: var(--ew-bg);
 }
 
-/* fundo igual ao do render da pulseira, para a imagem se fundir ao painel */
-.visual {
-  position: relative;
-  overflow: hidden;
-  min-height: 100vh;
-  background: #d7d6d4;
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  width: 100%;
+  max-width: 400px;
 }
 
 .brand {
-  position: absolute;
-  top: 28.5px;
-  left: 44px;
-  z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 13.5px;
-  font-size: 19.75px;
-  line-height: 29px;
+  gap: 14px;
+  font-size: 26px;
+  line-height: 32px;
   font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--ew-text);
 }
 
-.tagline {
-  position: absolute;
-  top: 104px;
-  left: 44px;
-  right: 44px;
-  z-index: 1;
-  max-width: 470px;
-  font: var(--ew-type-page-title);
-  letter-spacing: var(--ew-ls-page-title);
-  color: var(--ew-text);
-}
-
-.image {
-  position: absolute;
-  right: -2%;
-  bottom: -3%;
-  width: min(92%, 650px);
-  height: auto;
-  user-select: none;
-}
-
-.side {
-  display: grid;
-  place-items: center;
-  padding: 40px 32px;
-}
-
 .card {
   width: 100%;
-  max-width: 400px;
-  padding: 36px;
+  padding: 32px;
   border-radius: var(--ew-radius-card);
   background: var(--ew-surface);
-}
-
-.title {
-  font: var(--ew-type-page-title);
-  letter-spacing: var(--ew-ls-page-title);
-  color: var(--ew-text);
-}
-
-.subtitle {
-  margin-top: 4px;
-  font: var(--ew-type-subtitle);
-  letter-spacing: var(--ew-ls-subtitle);
-  color: var(--ew-text-2);
 }
 
 .form {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  margin-top: 28px;
 }
 
 /* campos de 48 px e raio 12 no login (TELAS.md) */
@@ -96,53 +53,14 @@
   font-size: 15px;
 }
 
-.note {
-  margin-top: 24px;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--ew-text-2);
-}
-
-@media (max-width: 1023px) {
+/* celular: começa no alto, para o teclado não empurrar o formulário */
+@media (max-width: 600px) {
   .page {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-  }
-  .visual {
-    min-height: 0;
-    height: 216px;
-  }
-  .brand {
-    top: 18px;
-    left: 20px;
-  }
-  .tagline {
-    top: 64px;
-    left: 20px;
-    right: auto;
-    width: calc(100% - 236px);
-    min-width: 150px;
-    max-width: 260px;
-    font-size: 19px;
-    line-height: 24px;
-  }
-  .image {
-    right: -14px;
-    bottom: -10px;
-    width: auto;
-    height: 226px;
-  }
-  .side {
-    align-items: start;
-    padding: 16px 16px 32px;
+    place-items: start center;
+    padding-top: 12vh;
   }
   .card {
-    max-width: none;
     padding: 24px 20px;
     border-radius: 16px;
-  }
-  .title {
-    font-size: 26px;
-    line-height: 32px;
   }
 }

@@ -14,7 +14,7 @@ test.describe('login', () => {
     });
     await page.goto('/entrar');
     await page.getByLabel('E-mail').fill('ana@elderwatch.app');
-    await page.getByLabel('Senha').fill('errada123');
+    await page.getByLabel('Senha', { exact: true }).fill('errada123');
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page.getByText('E-mail ou senha incorretos.')).toBeVisible();
     await expect(page).toHaveURL(/\/entrar$/);
@@ -36,7 +36,7 @@ test.describe('login', () => {
     });
     await page.goto('/entrar');
     await page.getByLabel('E-mail').fill('ana@elderwatch.app');
-    await page.getByLabel('Senha').fill('qualquer1');
+    await page.getByLabel('Senha', { exact: true }).fill('qualquer1');
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page.getByText('Muitas tentativas de login. Aguarde alguns minutos e tente de novo.')).toBeVisible();
     await page.getByRole('button', { name: 'Entrar' }).click();
@@ -67,7 +67,7 @@ test.describe('login', () => {
     });
     await page.goto('/entrar?next=%2Fpulseiras');
     await page.getByLabel('E-mail').fill('equipe@elderwatch.app');
-    await page.getByLabel('Senha').fill('elderwatch');
+    await page.getByLabel('Senha', { exact: true }).fill('elderwatch');
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page).toHaveURL(/\/pulseiras$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Pulseiras' })).toBeVisible();
@@ -89,7 +89,7 @@ test.describe('login', () => {
     });
     await page.goto('/entrar?next=%2F%2Fexemplo.com');
     await page.getByLabel('E-mail').fill('equipe@elderwatch.app');
-    await page.getByLabel('Senha').fill('elderwatch');
+    await page.getByLabel('Senha', { exact: true }).fill('elderwatch');
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page).toHaveURL(/localhost:\d+\/$/);
   });

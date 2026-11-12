@@ -88,7 +88,7 @@ test.describe('revisão do painel', () => {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/entrar?next=%2F%5Cexemplo.invalid%2Fx');
     await page.getByLabel('E-mail').fill('ana@elderwatch.app');
-    await page.getByLabel('Senha').fill('elderwatch');
+    await page.getByLabel('Senha', { exact: true }).fill('elderwatch');
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page).toHaveURL(/localhost:\d+\/$/);
     await expect(page.getByRole('heading', { name: /Boa tarde, Ana/ })).toBeVisible();
