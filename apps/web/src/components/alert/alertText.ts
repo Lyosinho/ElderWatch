@@ -111,17 +111,26 @@ export function responseSentence(d: AlertDetail, ctx: AlertTextContext): string 
   return '';
 }
 
+/**
+ * O movimento depois da queda, a partir do pronome dado: "ela voltou a se mexer às 14:48", "…, mas está
+ * parada desde 14:49" (parou de novo) ou "ela não se mexeu desde então".
+ */
+function afterFall(d: AlertDetail, ctx: AlertTextContext, pronoun: string): string {
+  const moved = d.measurements.movedAt;
+  if (!moved) return `${pronoun} não se mexeu desde então`;
+  const back = `${pronoun} voltou a se mexer às ${hm(moved, ctx.tz)}`;
+  const since = currentStillSince(d.measurements);
+  if (since === null) return back;
+  const still = d.elder.pronoun === 'ela' ? 'parada' : 'parado';
+  return `${back}, mas está ${still} desde ${hm(since, ctx.tz)}`;
+}
+
 /** O que a pulseira percebeu (primeiras frases do herói grande). */
 function whatHappened(d: AlertDetail, ctx: AlertTextContext): string {
-  const p = d.elder.pronoun;
   if (d.trigger === 'sos') {
     return `${P(d)} apertou o botão SOS às ${hms(d.triggeredAt, ctx.tz)} e não cancelou o alerta na pulseira.`;
   }
-  const moved = d.measurements.movedAt;
-  const first = moved
-    ? `A pulseira sentiu um impacto forte às ${hms(d.triggeredAt, ctx.tz)} e ${p} voltou a se mexer às ${hm(moved, ctx.tz)}.`
-    : `A pulseira sentiu um impacto forte às ${hms(d.triggeredAt, ctx.tz)} e ${p} não se mexeu desde então.`;
-  return `${first} ${P(d)} não cancelou o alerta na pulseira.`;
+  return `A pulseira sentiu um impacto forte às ${hms(d.triggeredAt, ctx.tz)} e ${afterFall(d, ctx, d.elder.pronoun)}. ${P(d)} não cancelou o alerta na pulseira.`;
 }
 
 /** Texto do herói da visão geral (slide 5). */
@@ -140,7 +149,7 @@ export function mobileText(d: AlertDetail, ctx: AlertTextContext): string {
   if (d.trigger === 'sos') {
     parts.push(`Botão SOS às ${hms(d.triggeredAt, ctx.tz)}. ${P(d)} não cancelou na pulseira.`);
   } else if (d.measurements.movedAt) {
-    parts.push(`Impacto forte às ${hms(d.triggeredAt, ctx.tz)}. ${P(d)} voltou a se mexer às ${hm(d.measurements.movedAt, ctx.tz)}.`);
+    parts.push(`Impacto forte às ${hms(d.triggeredAt, ctx.tz)}. ${afterFall(d, ctx, P(d))}.`);
   } else {
     parts.push(`Impacto forte às ${hms(d.triggeredAt, ctx.tz)} e nenhum movimento desde então. ${P(d)} não cancelou na pulseira.`);
   }

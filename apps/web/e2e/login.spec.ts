@@ -93,4 +93,37 @@ test.describe('login', () => {
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page).toHaveURL(/localhost:\d+\/$/);
   });
+
+  test('sessão encerrada com o painel aberto volta ao login sem laço', async ({ page }) => {
+    const fx = loadFixture('admin-devices');
+    let loggedIn = true;
+    const meOr401 = () => (loggedIn ? { body: fx.routes['GET /api/me'] } : unauthorized);
+    await mockApi(page, {
+      fixture: fx,
+      handlers: {
+        'GET /api/me': meOr401,
+        'GET /api/firmware': () => (loggedIn ? { body: fx.routes['GET /api/firmware'] } : unauthorized),
+      },
+    });
+    await page.goto('/pulseiras');
+    await expect(page.getByRole('heading', { level: 1, name: 'Pulseiras' })).toBeVisible();
+    // a sessão termina em outra aba; o painel aberto troca de tela e leva 401
+    loggedIn = false;
+    await page.evaluate(() => {
+      const w = window as unknown as { __nav: number };
+      w.__nav = 0;
+      for (const k of ['pushState', 'replaceState'] as const) {
+        const orig = history[k].bind(history);
+        history[k] = (...args: Parameters<History['pushState']>) => {
+          w.__nav += 1;
+          return orig(...args);
+        };
+      }
+      history.pushState({}, '', '/pulseiras/firmware');
+      dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await expect(page.getByLabel('Senha', { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/entrar\?next=/);
+    expect(await page.evaluate(() => (window as unknown as { __nav: number }).__nav)).toBeLessThan(6);
+  });
 });

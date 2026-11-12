@@ -37,8 +37,27 @@ export type SeriesPoint = z.infer<typeof seriesPoint>;
 
 /** Horário do dia "HH:MM" (24 h). */
 export const timeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+/**
+ * Do Brasil (com +55 ou sem "+"): DDD e número, 10 ou 11 dígitos. De outro país: 8 a 15 dígitos (E.164).
+ * A pontuação não conta: "(34) 9999" tem só 6 dígitos e não recebe SMS.
+ */
+function plausiblePhone(value: string): boolean {
+  const t = value.trim();
+  const digits = t.replace(/[^0-9]/g, '');
+  if (t.startsWith('+') && !t.startsWith('+55')) return digits.length >= 8 && digits.length <= 15;
+  const national = nationalDigits(t, digits);
+  return national.length === 10 || national.length === 11;
+}
+
+/** Dígitos depois do código do país (+55, ou 55 na frente de um número completo). */
+function nationalDigits(t: string, digits: string): string {
+  if (t.startsWith('+55')) return digits.slice(2);
+  if (digits.startsWith('55') && digits.length >= 12) return digits.slice(2);
+  return digits;
+}
+
 /** Telefone brasileiro ou internacional, com ou sem formatação (normalizado no backend para E.164). */
-export const phone = z.string().trim().regex(/^\+?[\d\s().-]{8,20}$/, 'Telefone inválido');
+export const phone = z.string().trim().regex(/^\+?[\d\s().-]{8,20}$/, 'Telefone inválido').refine(plausiblePhone, 'Telefone inválido');
 
 export const apiErrorSchema = z.object({
   error: z.string(),

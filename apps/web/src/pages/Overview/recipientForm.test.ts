@@ -50,6 +50,15 @@ describe('formulário de quem recebe os alertas', () => {
     if (!r.ok) expect(r.errors.phone).toMatch(/Telefone inválido/);
   });
 
+  it('rejeita telefone sem dígitos suficientes, mesmo com pontuação', () => {
+    for (const phone of ['(34) 9999', '99999-0000', '(((())))']) {
+      const r = validateContact(base({ phone }));
+      expect(r.ok, phone).toBe(false);
+      if (!r.ok) expect(r.errors.phone).toMatch(/Telefone inválido/);
+    }
+    expect(validateContact(base({ phone: '+1 415 555 0100' })).ok).toBe(true);
+  });
+
   it('painel e celular só com conta de acesso', () => {
     expect(availableChannels({ userId: '' })).toEqual(['sms']);
     expect(availableChannels({ userId: USER })).toEqual(['panel', 'push', 'sms']);

@@ -49,8 +49,9 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
-      qc.setQueryData(qk.me, undefined);
-      void qc.invalidateQueries({ queryKey: qk.me });
+      // remove o usuário em cache: setQueryData(…, undefined) é ignorado pelo TanStack Query 5, e o
+      // login, vendo o usuário antigo, mandava de volta para a rota protegida (laço sem fim)
+      qc.removeQueries({ queryKey: qk.me });
       navigate(loginPath(window.location), { replace: true });
     });
     return () => setUnauthorizedHandler(null);

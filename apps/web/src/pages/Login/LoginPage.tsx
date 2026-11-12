@@ -42,7 +42,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
 
-  if (me.data) return <Navigate to={next} replace />;
+  // só volta para o painel com a sessão confirmada agora, não com um usuário antigo do cache
+  if (me.data && !me.isError) return <Navigate to={next} replace />;
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();

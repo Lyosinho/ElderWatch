@@ -151,6 +151,8 @@ describe('estados derivados', () => {
     const ctx = { now, meId: ANA };
     expect(stillMetric(again, ctx, 'detail')).toEqual({ parts: [{ value: '30', unit: 's' }], sub: 'Desde 14:48:30', highlight: false });
     expect(verticalEntries(again, ctx).at(-1)!.desc).toBe('A Maria está sem se mexer desde 14:48.');
+    expect(heroText(again, ctx)).toContain('ela voltou a se mexer às 14:48, mas está parada desde 14:48.');
+    expect(mobileText(again, ctx)).toContain('Ela voltou a se mexer às 14:48, mas está parada desde 14:48.');
   });
 
   it('ninguém respondeu: o aviso ao Pedro já saiu', () => {
