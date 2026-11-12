@@ -32,6 +32,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 
 /** O painel do ElderWatch num WebView, com o mesmo login; o alarme nativo fica no AlertService. */
@@ -71,8 +72,12 @@ class MainActivity : ComponentActivity() {
         Notifications.createChannels(this)
         web = WebView(this)
         val root = FrameLayout(this)
-        // no Android 15 o app fica atrás das barras: o grafite do painel mantém os ícones brancos legíveis
-        root.setBackgroundColor(getColor(R.color.sidebar))
+        // o Android 15 desenha o app atrás das barras: o fundo do painel e ícones escuros emendam com a barra de cima
+        root.setBackgroundColor(getColor(R.color.paper))
+        WindowCompat.getInsetsController(window, root).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
         root.addView(web)
         offline = layoutInflater.inflate(R.layout.view_offline, root, false)
         offline.findViewById<View>(R.id.offline_retry).setOnClickListener { web.reload() }

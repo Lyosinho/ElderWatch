@@ -4,7 +4,8 @@
         <item name="android:colorPrimary">@color/sidebar</item>
         <item name="android:colorAccent">@color/alarm</item>
         <item name="android:windowBackground">@color/paper</item>
-        <item name="android:statusBarColor">@color/sidebar</item>
+        <item name="android:statusBarColor">@color/paper</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">@color/paper</item>
     </style>
 

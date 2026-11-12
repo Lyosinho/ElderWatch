@@ -164,7 +164,12 @@ os dados, Por quanto tempo, Seus direitos, Segurança e cookies, e Não é diagn
 
 ## Celular (todas as telas)
 
-* Barra superior escura (56 px) com logo, resumo de estado e menu (abre a barra lateral).
+* Barra de cima clara, da cor da página e sem divisor (60 px): logo, a pílula laranja do alerta
+  aberto e o avatar de quem entrou (bolinha verde = conectado ao tempo real; leva a Ajustes). Ela
+  some ao rolar para baixo e volta ao rolar para cima.
+* Abas flutuantes no rodapé (pílula grafite de 64 px, 16 px das bordas): Início, Histórico,
+  Pulseiras e Ajustes. Só a aba ativa mostra o nome; as outras têm o nome para leitores de tela.
+  Ficam por baixo da tela de socorro.
 * Conteúdo com margem de 16 px; cards empilhados; tabelas viram listas de cards.
 * Com alerta aberto, `/` e `/alertas/:id` mostram a tela de socorro do slide 9; "Abrir o painel
   completo" leva a `/alertas/:id?completo=1`.

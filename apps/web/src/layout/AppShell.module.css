@@ -55,6 +55,7 @@
 }
 
 /* ---------- Celular e tablet ---------- */
+/* Barra de cima da cor da página, sem divisor; some ao rolar para baixo e volta ao rolar para cima. */
 .topbar {
   position: sticky;
   top: 0;
@@ -62,11 +63,15 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 56px;
-  padding: 0 8px 0 16px;
-  padding-top: env(safe-area-inset-top);
-  background: var(--ew-sidebar);
-  color: var(--ew-on-dark);
+  height: calc(60px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 16px 0;
+  background: var(--ew-bg);
+  color: var(--ew-text);
+  transition: transform 220ms var(--ew-ease);
+}
+
+.topbarHidden {
+  transform: translateY(-100%);
 }
 
 .topBrand {
@@ -94,70 +99,35 @@
   text-overflow: ellipsis;
 }
 
-.menuButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
+.me {
+  position: relative;
+  flex: none;
   margin-left: auto;
-  border-radius: 10px;
-  color: var(--ew-on-dark);
+  border-radius: 50%;
 }
-.topAlert + .menuButton {
+.topAlert + .me {
   margin-left: 0;
 }
 
-.drawerLayer {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  pointer-events: none;
-}
-
-.drawerBackdrop {
+/* bolinha de conexão com o tempo real: verde conectado, cinza tentando de novo */
+.dot {
   position: absolute;
-  inset: 0;
-  background: rgba(28, 35, 38, 0.5);
-  opacity: 0;
-  transition: opacity var(--ew-duration) var(--ew-ease);
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--ew-bg);
+  border-radius: 50%;
+  background: var(--ew-text-3);
+}
+.dotOnline {
+  background: var(--ew-green);
 }
 
-.drawer {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: min(300px, 86vw);
-  background: var(--ew-sidebar);
-  transform: translateX(-100%);
-  transition: transform 220ms var(--ew-ease);
-}
-
-.drawer > aside {
-  width: 100%;
-}
-
-.drawerOpen {
-  pointer-events: auto;
-}
-.drawerOpen .drawerBackdrop {
-  opacity: 1;
-}
-.drawerOpen .drawer {
-  transform: none;
-}
-
-.drawerClose {
-  position: absolute;
-  top: 26px;
-  right: 10px;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  color: var(--ew-on-dark-2);
+@media (prefers-reduced-motion: reduce) {
+  .topbar {
+    transition: none;
+  }
 }
 
 @media (max-width: 1023px) {
@@ -165,7 +135,8 @@
     display: block;
     background: var(--ew-bg);
   }
+  /* espaço para as abas flutuantes (64 px + 16 px de margem) */
   .main {
-    padding: 0 16px calc(24px + env(safe-area-inset-bottom));
+    padding: 0 16px calc(104px + env(safe-area-inset-bottom));
   }
 }

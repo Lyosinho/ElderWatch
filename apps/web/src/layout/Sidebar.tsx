@@ -1,6 +1,6 @@
 /**
  * Barra lateral (280 px): marca, pessoas acompanhadas com o estado de cada uma, navegação e
- * usuário. Reproduz as medidas da tela de referência; no celular aparece dentro da gaveta.
+ * usuário. Reproduz as medidas da tela de referência; só no computador (no celular, as abas).
  */
 import { NavLink, useLocation } from 'react-router';
 import { History, LayoutDashboard, Settings, Watch } from 'lucide-react';
@@ -16,20 +16,19 @@ import { personHref, personStatus } from '../lib/personStatus';
 import { useSession } from './session';
 import styles from './Sidebar.module.css';
 
-const NAV = [
-  { to: '/', label: 'Visão geral', icon: LayoutDashboard, match: (p: string) => p === '/' },
-  { to: '/historico', label: 'Histórico de alertas', icon: History, match: (p: string) => p.startsWith('/historico') },
-  { to: '/pulseiras', label: 'Pulseiras', icon: Watch, match: (p: string) => p.startsWith('/pulseiras') },
-  { to: '/ajustes', label: 'Ajustes', icon: Settings, match: (p: string) => p.startsWith('/ajustes') },
+/** Destinos do painel: a barra lateral usa `label`; as abas do celular, `short`. */
+export const NAV = [
+  { to: '/', label: 'Visão geral', short: 'Início', icon: LayoutDashboard, match: (p: string) => p === '/' },
+  { to: '/historico', label: 'Histórico de alertas', short: 'Histórico', icon: History, match: (p: string) => p.startsWith('/historico') },
+  { to: '/pulseiras', label: 'Pulseiras', short: 'Pulseiras', icon: Watch, match: (p: string) => p.startsWith('/pulseiras') },
+  { to: '/ajustes', label: 'Ajustes', short: 'Ajustes', icon: Settings, match: (p: string) => p.startsWith('/ajustes') },
 ];
 
 interface SidebarProps {
-  /** Fecha a gaveta ao navegar (versão celular). */
-  onNavigate?: () => void;
   className?: string;
 }
 
-export function Sidebar({ onNavigate, className }: SidebarProps) {
+export function Sidebar({ className }: SidebarProps) {
   const { me } = useSession();
   const people = usePeople();
   const now = useNow(1000);
@@ -37,7 +36,7 @@ export function Sidebar({ onNavigate, className }: SidebarProps) {
 
   return (
     <aside className={cx(styles.sidebar, className)} aria-label="Barra lateral">
-      <NavLink to="/" className={styles.brand} onClick={onNavigate} aria-label="ElderWatch, visão geral">
+      <NavLink to="/" className={styles.brand} aria-label="ElderWatch, visão geral">
         <span className={styles.brandMark}>
           <LogoMark size={29} />
         </span>
@@ -60,7 +59,7 @@ export function Sidebar({ onNavigate, className }: SidebarProps) {
               </li>
             ))}
           {people.data?.people.map((p) => (
-            <PersonItem key={p.elder.id} person={p} now={now} meId={me.user.id} pathname={pathname} onNavigate={onNavigate} />
+            <PersonItem key={p.elder.id} person={p} now={now} meId={me.user.id} pathname={pathname} />
           ))}
           {people.data && people.data.people.length === 0 && <li className={styles.noPeople}>Ninguém acompanhado ainda.</li>}
         </ul>
@@ -78,7 +77,7 @@ export function Sidebar({ onNavigate, className }: SidebarProps) {
                     to={to}
                     className={cx(styles.navItem, active && styles.navActive)}
                     aria-current={active ? 'page' : undefined}
-                    onClick={onNavigate}
+                   
                   >
                     <Icon size={18} strokeWidth={1.6} className={styles.navIcon} aria-hidden="true" />
                     <span>{label}</span>
@@ -89,7 +88,7 @@ export function Sidebar({ onNavigate, className }: SidebarProps) {
           </ul>
         </nav>
         <hr className={styles.divider} />
-        <NavLink to="/ajustes" className={styles.user} onClick={onNavigate} aria-label={`${me.user.name}, abrir ajustes`}>
+        <NavLink to="/ajustes" className={styles.user} aria-label={`${me.user.name}, abrir ajustes`}>
           <Avatar initials={me.user.initials} size={36} tone="dark" />
           <span className={styles.userText}>
             <span className={styles.userName}>{me.user.name}</span>
@@ -106,10 +105,9 @@ interface PersonItemProps {
   now: number;
   meId: string;
   pathname: string;
-  onNavigate?: () => void;
 }
 
-function PersonItem({ person, now, meId, pathname, onNavigate }: PersonItemProps) {
+function PersonItem({ person, now, meId, pathname }: PersonItemProps) {
   const status = personStatus(person, { now, meId });
   const href = personHref(person);
   const selected =
@@ -120,7 +118,7 @@ function PersonItem({ person, now, meId, pathname, onNavigate }: PersonItemProps
     <li>
       <NavLink
         to={href}
-        onClick={onNavigate}
+       
         className={cx(styles.person, status.tone === 'alert' ? styles.personAlert : selected && styles.personSelected)}
         aria-current={selected ? 'page' : undefined}
       >

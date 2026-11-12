@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="paper">#ECEFEF</color>
+    <!-- mesmo fundo do painel (token ew-bg): a barra de status emenda com a barra de cima -->
+    <color name="paper">#EDF0F0</color>
     <color name="sidebar">#3A4346</color>
     <color name="alarm">#DF6230</color>
     <color name="alarm_dark">#B84E25</color>

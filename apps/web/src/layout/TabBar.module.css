@@ -1,0 +1,73 @@
+/* Barra de abas flutuante: abaixo da tela de socorro (z-index 60), que fica por cima dela. */
+.bar {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 440px;
+  height: 64px;
+  margin: 0 auto;
+  padding: 0 8px;
+  border-radius: 32px;
+  background: rgba(58, 67, 70, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(28, 35, 38, 0.28);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 48px;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 24px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 600;
+  transition:
+    background-color 200ms var(--ew-ease),
+    color 200ms var(--ew-ease),
+    transform 120ms var(--ew-ease);
+}
+
+/* um leve afundar ao tocar: a barra responde na hora, antes da tela trocar */
+.tab:active {
+  transform: scale(0.96);
+}
+
+.tab:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.active {
+  background: var(--ew-surface);
+  color: var(--ew-text);
+}
+
+/* o nome das outras abas fica só para leitores de tela */
+.tab:not(.active) .label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
+  }
+  .tab:active {
+    transform: none;
+  }
+}
