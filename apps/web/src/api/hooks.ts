@@ -165,14 +165,26 @@ export function useDeleteElder() {
   });
 }
 
+function consentChanged(qc: ReturnType<typeof useQueryClient>, id: string, detail: ElderDetail) {
+  qc.setQueryData(qk.elder(id), detail);
+  invalidatePeople(qc, id);
+  void qc.invalidateQueries({ queryKey: qk.devices });
+}
+
 export function useRecordConsent(id: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: ConsentInput) => api.post<ElderDetail>(`/api/elders/${id}/consent`, body),
-    onSuccess: (detail) => {
-      qc.setQueryData(qk.elder(id), detail);
-      invalidatePeople(qc, id);
-    },
+    onSuccess: (detail) => consentChanged(qc, id, detail),
+  });
+}
+
+/** Revogação (LGPD): a pulseira da pessoa é pausada no servidor. */
+export function useRevokeConsent(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.delete<ElderDetail>(`/api/elders/${id}/consent`),
+    onSuccess: (detail) => consentChanged(qc, id, detail),
   });
 }
 

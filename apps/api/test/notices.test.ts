@@ -9,7 +9,7 @@ let w: Awaited<ReturnType<typeof basicWorld>>;
 beforeEach(async () => {
   env = await makeEnv({ at: '2026-09-27T08:00:00' });
   w = await basicWorld(env);
-  await subscribePush(env.app, w.anaCookie, 'https://push.example/ana');
+  await subscribePush(env.app, w.anaCookie, 'https://fcm.googleapis.com/fcm/send/ana');
 });
 afterEach(() => env.close());
 

@@ -9,6 +9,7 @@ import type { AppContext } from '../context.js';
 import { accessibleElderIds, type AuthUser } from '../auth/access.js';
 import { requireUser } from '../http/auth-plugin.js';
 import type { BusMessage } from './bus.js';
+import { SESSION_COOKIE, findSessionUser } from '../auth/sessions.js';
 
 export const PING_MS = 20_000;
 
@@ -22,6 +23,11 @@ export function canDeliver(user: AuthUser, allowed: Set<string> | 'all', msg: Bu
 
 export function formatSse(event: StreamEvent): string {
   return `data: ${JSON.stringify(event)}\n\n`;
+}
+
+async function sessionStillValid(ctx: AppContext, token: string | undefined): Promise<boolean> {
+  if (!token) return false;
+  return (await findSessionUser(ctx, token).catch(() => null)) !== null;
 }
 
 export async function sseRoutes(app: FastifyInstance, { ctx }: { ctx: AppContext }): Promise<void> {
@@ -61,7 +67,16 @@ export async function sseRoutes(app: FastifyInstance, { ctx }: { ctx: AppContext
       if (!canDeliver(user, allowed, msg)) return;
       res.write(formatSse(msg.event));
     });
-    const ping = setInterval(() => res.write(': ping\n\n'), PING_MS);
+    // a sessão é conferida a cada ping: depois de sair da conta ou de ser desativada, a conexão fecha
+    const token = req.cookies?.[SESSION_COOKIE];
+    const ping = setInterval(() => {
+      res.write(': ping\n\n');
+      void sessionStillValid(ctx, token).then((ok) => {
+        if (ok) return;
+        close();
+        res.end();
+      });
+    }, PING_MS);
     const close = () => {
       clearInterval(ping);
       unsubscribe();

@@ -13,6 +13,8 @@ export interface SmsResult {
   error?: string;
   /** Provedor simulado: entrega confirmada após este intervalo. */
   deliveredAfterMs?: number;
+  /** Não enviado de propósito (provedor de teste em produção). */
+  skipped?: boolean;
 }
 
 export interface SmsSender {
@@ -20,14 +22,25 @@ export interface SmsSender {
   send(to: string, body: string, opts?: { statusCallbackUrl?: string }): Promise<SmsResult>;
 }
 
-export function createConsoleSmsSender(log: Logger): SmsSender {
+const maskPhone = (to: string) => to.replace(/\d(?=\d{4})/g, '•');
+
+/**
+ * SMS que não sai do servidor. No desenvolvimento simula a entrega e mostra o texto no log; em
+ * produção fica como "não enviado" e o log só tem o fim do número, sem nome, endereço ou chave.
+ */
+export function createConsoleSmsSender(log: Logger, opts: { simulateDelivery: boolean }): SmsSender {
   let n = 0;
   return {
     name: 'console',
     async send(to, body) {
       n += 1;
+      const ref = `console-${Date.now().toString(36)}-${n}`;
+      if (!opts.simulateDelivery) {
+        log.warn({ sms: { to: maskPhone(to) } }, 'SMS não enviado: SMS_PROVIDER=console');
+        return { ok: true, ref, skipped: true };
+      }
       log.info({ sms: { to, body } }, `SMS (simulado) para ${to}: ${body}`);
-      return { ok: true, ref: `console-${Date.now().toString(36)}-${n}`, deliveredAfterMs: 1000 };
+      return { ok: true, ref, deliveredAfterMs: 1000 };
     },
   };
 }

@@ -13,8 +13,11 @@ import { meDto } from '../modules/users/service.js';
 import { createSession } from './sessions.js';
 
 const WINDOW_MS = 15 * 60_000;
-const MAX_PER_EMAIL = 8;
+// O bloqueio da conta conta por e-mail E IP: contado só por e-mail, qualquer pessoa travaria a conta
+// de uma cuidadora errando a senha 8 vezes de outro lugar. O teto por e-mail segura ataques espalhados.
+const MAX_PER_EMAIL_IP = 8;
 const MAX_PER_IP = 30;
+const MAX_PER_EMAIL = 100;
 const failures = new Map<string, number[]>();
 
 function recent(key: string, now: number): number[] {
@@ -25,11 +28,15 @@ function recent(key: string, now: number): number[] {
 }
 
 function tooMany(email: string, ip: string, now: number): boolean {
-  return recent(`e:${email}`, now).length >= MAX_PER_EMAIL || recent(`i:${ip}`, now).length >= MAX_PER_IP;
+  return (
+    recent(`ei:${email}|${ip}`, now).length >= MAX_PER_EMAIL_IP ||
+    recent(`i:${ip}`, now).length >= MAX_PER_IP ||
+    recent(`e:${email}`, now).length >= MAX_PER_EMAIL
+  );
 }
 
 function registerFailure(email: string, ip: string, now: number): void {
-  for (const key of [`e:${email}`, `i:${ip}`]) failures.set(key, [...recent(key, now), now]);
+  for (const key of [`ei:${email}|${ip}`, `i:${ip}`, `e:${email}`]) failures.set(key, [...recent(key, now), now]);
 }
 
 /** Usado nos testes para começar com contadores zerados. */

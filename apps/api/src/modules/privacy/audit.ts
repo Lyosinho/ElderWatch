@@ -14,6 +14,7 @@ export type AuditAction =
   | 'export_elder'
   | 'delete_elder'
   | 'consent_recorded'
+  | 'consent_revoked'
   | 'user_created'
   | 'user_updated'
   | 'user_deactivated'

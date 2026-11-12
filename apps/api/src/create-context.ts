@@ -28,7 +28,7 @@ export async function createContext(config: Config, opts: { log?: Logger; clock?
             warn: (o, m) => ctx.log.warn(o, m),
             error: (o, m) => ctx.log.error(o, m),
             debug: (o, m) => ctx.log.debug(o, m),
-          }),
+          }, { simulateDelivery: config.NODE_ENV !== 'production' }),
     newId: defaultIdFactory,
   };
   return { ctx, handle };

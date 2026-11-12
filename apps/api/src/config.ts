@@ -37,8 +37,17 @@ const envSchema = z.object({
   DEMO_CLOCK: optionalString,
   DEMO_CLOCK_MODE: z.enum(['frozen', 'flowing']).default('flowing'),
   WEB_DIST: optionalString,
-  /** Atrás de um proxy (Caddy, Nginx): confia no X-Forwarded-For para IP e protocolo. */
-  TRUST_PROXY: bool(false),
+  /**
+   * Atrás de um proxy (Caddy, Nginx): `true` confia no X-Forwarded-For de qualquer origem; o mais
+   * seguro é a lista de endereços do proxy, como "127.0.0.1" para um Nginx na mesma máquina.
+   */
+  TRUST_PROXY: z.preprocess((v) => {
+    if (typeof v !== 'string') return v ?? false;
+    const s = v.trim().toLowerCase();
+    if (['', '0', 'false', 'no', 'nao', 'off'].includes(s)) return false;
+    if (['1', 'true', 'yes', 'sim', 'on'].includes(s)) return true;
+    return v.trim();
+  }, z.union([z.boolean(), z.string()])),
   /** Cookie `Secure`; padrão: ligado em produção. */
   COOKIE_SECURE: z.preprocess((v) => (v === '' || v === undefined ? undefined : v), bool(false).optional()),
   /** Tarefas periódicas (escalonamento, sem sinal, retenção). Desligadas nos testes. */

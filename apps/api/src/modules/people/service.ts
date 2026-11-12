@@ -431,7 +431,8 @@ export async function deleteElder(ctx: AppContext, user: AuthUser, elderId: stri
       }
     }
     await tx.delete(elders).where(eq(elders.id, elderId));
-    await audit(ctx, tx, { userId: user.id, action: 'delete_elder', entity: 'elder', entityId: elderId, ip: ip ?? null, data: { name: elder.name } });
+    // só o id: depois da exclusão nada identifica a pessoa (LGPD, art. 16)
+    await audit(ctx, tx, { userId: user.id, action: 'delete_elder', entity: 'elder', entityId: elderId, ip: ip ?? null });
   });
   ctx.bus.accessChanged();
 }
@@ -441,8 +442,29 @@ export async function recordConsent(ctx: AppContext, user: AuthUser, elderId: st
   const now = ctx.clock.now();
   await ctx.db.transaction(async (tx) => {
     await tx.update(elders).set({ consentAt: now, consentBy: givenBy, consentNotes: notes ?? null, updatedAt: now }).where(eq(elders.id, elder.id));
-    await audit(ctx, tx, { userId: user.id, action: 'consent_recorded', entity: 'elder', entityId: elder.id, ip: ip ?? null, data: { givenBy } });
+    await audit(ctx, tx, { userId: user.id, action: 'consent_recorded', entity: 'elder', entityId: elder.id, ip: ip ?? null });
   });
+  ctx.bus.publish({ type: 'person', elderId: elder.id }, elder.id);
+}
+
+/**
+ * Revogação (LGPD, art. 8 §5): a pulseira para de monitorar na hora e só volta com um novo
+ * consentimento. O que já foi guardado fica até alguém pedir a exclusão.
+ */
+export async function revokeConsent(ctx: AppContext, user: AuthUser, elderId: string, ip?: string): Promise<void> {
+  const elder = await getAccessibleElder(ctx.db, user, elderId);
+  const now = ctx.clock.now();
+  const paused = await ctx.db.transaction(async (tx) => {
+    await tx.update(elders).set({ consentAt: null, consentBy: null, consentNotes: null, updatedAt: now }).where(eq(elders.id, elder.id));
+    const rows = await tx
+      .update(devices)
+      .set({ status: 'inactive', activatedAt: null, updatedAt: now })
+      .where(and(eq(devices.elderId, elder.id), eq(devices.status, 'active')))
+      .returning({ id: devices.id });
+    await audit(ctx, tx, { userId: user.id, action: 'consent_revoked', entity: 'elder', entityId: elder.id, ip: ip ?? null });
+    return rows;
+  });
+  for (const d of paused) ctx.bus.publish({ type: 'device', deviceId: d.id, elderId: elder.id }, elder.id);
   ctx.bus.publish({ type: 'person', elderId: elder.id }, elder.id);
 }
 

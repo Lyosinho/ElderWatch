@@ -24,8 +24,8 @@ import {
 import s from '../settings.module.css';
 
 type ElderModalProps =
-  | { open: boolean; mode: 'create'; onClose: () => void; elder?: undefined; isAdmin?: true; onConsent?: undefined }
-  | { open: boolean; mode: 'edit'; elder: ElderFull; isAdmin: boolean; onClose: () => void; onConsent: () => void };
+  | { open: boolean; mode: 'create'; onClose: () => void; elder?: undefined; isAdmin?: true; onConsent?: undefined; onRevokeConsent?: undefined }
+  | { open: boolean; mode: 'edit'; elder: ElderFull; isAdmin: boolean; onClose: () => void; onConsent: () => void; onRevokeConsent: () => void };
 
 export function ElderModal(props: ElderModalProps) {
   const { open, mode, onClose } = props;
@@ -188,7 +188,11 @@ export function ElderModal(props: ElderModalProps) {
                 ? `Consentimento registrado${props.elder.consentBy ? ` por ${props.elder.consentBy}` : ''} em ${formatDayMonth(props.elder.consentAt)}.`
                 : 'Sem consentimento registrado. A pulseira só é ativada depois dele (LGPD).'}
             </p>
-            {!props.elder.consentAt && (
+            {props.elder.consentAt ? (
+              <Button size="sm" onClick={props.onRevokeConsent}>
+                Revogar
+              </Button>
+            ) : (
               <Button size="sm" onClick={props.onConsent}>
                 Registrar consentimento
               </Button>
@@ -257,8 +261,14 @@ export function ConsentModal({ open, elderId, elderName, onClose }: ConsentModal
         <ul className={cx(s.bullets, s.leadTight)}>
           <li>O que é coletado: quedas, pedidos de socorro, batimentos, oxigenação e o estado da pulseira.</li>
           <li>Para quê: avisar quem cuida numa emergência. Não é diagnóstico.</li>
-          <li>Por quanto tempo: leituras de saúde por 90 dias; o histórico de alertas até a exclusão.</li>
-          <li>Quem vê: só os cuidadores vinculados e a equipe do ElderWatch.</li>
+          <li>Por quanto tempo: leituras de saúde por 90 dias; alertas encerrados por 12 meses.</li>
+          <li>Quem vê: os cuidadores vinculados e a equipe do ElderWatch.</li>
+          <li>Pode ser revogado quando a pessoa quiser: a pulseira para de monitorar na hora.</li>
+          <li>
+            <a href="/privacidade" target="_blank" rel="noopener" className={s.inlineLink}>
+              Aviso de privacidade completo
+            </a>
+          </li>
         </ul>
         <TextField
           label="Quem consentiu"

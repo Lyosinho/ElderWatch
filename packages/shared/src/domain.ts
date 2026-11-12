@@ -127,6 +127,10 @@ export const DEFAULTS = {
   telemetryEveryS: 60,
   readingsRetentionDays: 90,
   heartbeatsRetentionDays: 30,
+  /** Alertas encerrados e avisos que já terminaram (LGPD, art. 15). */
+  historyRetentionDays: 365,
+  /** Registro de auditoria: logins, acessos a dados de saúde, exportações e exclusões. */
+  auditRetentionDays: 365,
   hrNormalMin: 60,
   hrNormalMax: 100,
   spo2NormalMin: 95,

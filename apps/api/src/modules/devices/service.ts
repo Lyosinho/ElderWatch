@@ -251,6 +251,13 @@ export async function updateDevice(ctx: AppContext, user: AuthUser, id: string, 
       }
     }
     set.status = status;
+    // a rede da casa, o "no pulso" e o histórico técnico da pessoa anterior não passam adiante (LGPD)
+    const leavesPerson = d.elderId !== null && elderId !== d.elderId;
+    if (leavesPerson) {
+      set.wifiSsid = null;
+      set.onWrist = null;
+      await tx.delete(deviceHeartbeats).where(eq(deviceHeartbeats.deviceId, d.id));
+    }
     if (input.label !== undefined) set.label = input.label?.trim() || null;
     if (input.testMode !== undefined) set.testMode = input.testMode;
     if (input.config !== undefined) {

@@ -59,7 +59,7 @@ export function createWebPushSender(cfg: {
             TTL: opts.ttlS,
             urgency: opts.urgency,
             ...(opts.topic ? { topic: opts.topic.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) } : {}),
-            timeout: 10_000,
+            timeout: 5_000,
           },
         );
         return { ok: true, statusCode: res.statusCode };

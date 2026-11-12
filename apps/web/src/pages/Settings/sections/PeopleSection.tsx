@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { Download, Plus, Trash2 } from 'lucide-react';
 import { formatDayMonth, type PersonSummary } from '@elderwatch/shared';
-import { elderExportUrl, useDeleteElder, useElder, usePeople } from '../../../api/hooks';
+import { elderExportUrl, useDeleteElder, useElder, usePeople, useRevokeConsent } from '../../../api/hooks';
 import { Avatar } from '../../../components/Avatar/Avatar';
 import { Badge } from '../../../components/Badge/Badge';
 import { Button } from '../../../components/Button/Button';
@@ -73,7 +73,10 @@ function PersonRow({ person, isAdmin }: { person: PersonSummary; isAdmin: boolea
   const [consenting, setConsenting] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [revoking, setRevoking] = useState(false);
+  const [revokeError, setRevokeError] = useState<string | null>(null);
   const remove = useDeleteElder();
+  const revoke = useRevokeConsent(person.elder.id);
   const toast = useToast();
   const e = detail.data?.elder;
   const sub = e
@@ -124,8 +127,40 @@ function PersonRow({ person, isAdmin }: { person: PersonSummary; isAdmin: boolea
           />
         )}
       </span>
-      {editing && e && <ElderModal open mode="edit" elder={e} isAdmin={isAdmin} onClose={() => setEditing(false)} onConsent={() => setConsenting(true)} />}
+      {editing && e && (
+        <ElderModal
+          open
+          mode="edit"
+          elder={e}
+          isAdmin={isAdmin}
+          onClose={() => setEditing(false)}
+          onConsent={() => setConsenting(true)}
+          onRevokeConsent={() => {
+            setRevokeError(null);
+            setRevoking(true);
+          }}
+        />
+      )}
       {consenting && <ConsentModal open elderId={person.elder.id} elderName={person.elder.name} onClose={() => setConsenting(false)} />}
+      <ConfirmModal
+        open={revoking}
+        title={`Revogar o consentimento de ${person.elder.name}?`}
+        description="A pulseira para de monitorar na hora: quedas, pedidos de socorro e batimentos deixam de ser registrados até um novo consentimento. O que já foi guardado fica até a exclusão."
+        confirmLabel="Revogar"
+        tone="danger"
+        busy={revoke.isPending}
+        error={revokeError}
+        onClose={() => setRevoking(false)}
+        onConfirm={() =>
+          revoke.mutate(undefined, {
+            onSuccess: () => {
+              setRevoking(false);
+              toast.show(`Consentimento de ${person.elder.name} revogado.`, 'success');
+            },
+            onError: (err) => setRevokeError(err.message),
+          })
+        }
+      />
       <ConfirmModal
         open={deleting}
         title={`Excluir todos os dados de ${person.elder.name}?`}

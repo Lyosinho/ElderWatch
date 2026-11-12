@@ -24,8 +24,8 @@ let w: Awaited<ReturnType<typeof basicWorld>>;
 beforeEach(async () => {
   env = await makeEnv({ at: '2026-09-27T14:32:20' });
   w = await basicWorld(env);
-  await subscribePush(env.app, w.anaCookie, 'https://push.example/ana');
-  await subscribePush(env.app, w.pedroCookie, 'https://push.example/pedro');
+  await subscribePush(env.app, w.anaCookie, 'https://fcm.googleapis.com/fcm/send/ana');
+  await subscribePush(env.app, w.pedroCookie, 'https://fcm.googleapis.com/fcm/send/pedro');
 });
 afterEach(() => env.close());
 
@@ -136,7 +136,7 @@ describe('cancelamento na pulseira (D02, RF04)', () => {
 describe('quem é avisado (RF12, D05)', () => {
   it('avisa na hora Ana (painel e celular) e a Dra. Lúcia por SMS; agenda o Pedro', async () => {
     const { alertId } = await sendFall();
-    expect(env.push.sent.map((p) => p.target.endpoint)).toEqual(['https://push.example/ana']);
+    expect(env.push.sent.map((p) => p.target.endpoint)).toEqual(['https://fcm.googleapis.com/fcm/send/ana']);
     expect(env.push.sent[0]!.payload).toMatchObject({
       kind: 'alert',
       title: 'Maria Aparecida pode ter caído',
@@ -184,12 +184,12 @@ describe('quem é avisado (RF12, D05)', () => {
     void device;
     const { devices } = await import('../src/db/schema.js');
     await env.ctx.db.update(devices).set({ testMode: true }).where(eq(devices.serial, 'EW-0001'));
-    await subscribePush(env.app, w.adminCookie, 'https://push.example/admin');
+    await subscribePush(env.app, w.adminCookie, 'https://fcm.googleapis.com/fcm/send/admin');
     const { alertId } = await sendFall();
     const rows = await env.ctx.db.select().from(alertNotifications).where(eq(alertNotifications.alertId, alertId));
     expect(new Set(rows.map((r) => r.contactName))).toEqual(new Set(['Equipe']));
     expect(env.sms.sent).toHaveLength(0);
-    expect(env.push.sent.map((p) => p.target.endpoint)).toEqual(['https://push.example/admin']);
+    expect(env.push.sent.map((p) => p.target.endpoint)).toEqual(['https://fcm.googleapis.com/fcm/send/admin']);
     expect(env.push.sent[0]!.payload.title).toContain('[Teste]');
     // cuidadores não veem alertas de teste no histórico
     const hist = await panel(env.app, w.anaCookie).get('/api/alerts?period=2026-09');
@@ -224,11 +224,11 @@ describe('quem é avisado (RF12, D05)', () => {
   });
 
   it('remove assinaturas de push expiradas (410)', async () => {
-    env.push.goneEndpoints.add('https://push.example/ana');
+    env.push.goneEndpoints.add('https://fcm.googleapis.com/fcm/send/ana');
     await sendFall();
     const { pushSubscriptions } = await import('../src/db/schema.js');
     const subs = await env.ctx.db.select().from(pushSubscriptions);
-    expect(subs.map((s) => s.endpoint)).toEqual(['https://push.example/pedro']);
+    expect(subs.map((s) => s.endpoint)).toEqual(['https://fcm.googleapis.com/fcm/send/pedro']);
   });
 });
 
@@ -239,7 +239,7 @@ describe('escalonamento (D04)', () => {
     expect(await dispatchDueNotifications(env.ctx)).toBe(0);
     env.clock.set(T('2026-09-27T14:33:20.4'));
     expect(await dispatchDueNotifications(env.ctx)).toBe(1);
-    expect(env.push.sent.map((p) => p.target.endpoint)).toEqual(['https://push.example/ana', 'https://push.example/pedro']);
+    expect(env.push.sent.map((p) => p.target.endpoint)).toEqual(['https://fcm.googleapis.com/fcm/send/ana', 'https://fcm.googleapis.com/fcm/send/pedro']);
     const d = alertDetailSchema.parse((await panel(env.app, w.anaCookie).get(`/api/alerts/${alertId}`)).json());
     expect(d.timeline.at(-1)).toMatchObject({ type: 'escalated', contact: { name: 'Pedro Souza' } });
     expect(d.nextEscalation).toBeNull();
@@ -257,7 +257,7 @@ describe('escalonamento (D04)', () => {
     expect(d.nextEscalation).toBeNull();
     env.clock.set(T('2026-09-27T14:34:00'));
     await dispatchDueNotifications(env.ctx);
-    expect(env.push.sent.map((p) => p.target.endpoint)).toEqual(['https://push.example/ana']);
+    expect(env.push.sent.map((p) => p.target.endpoint)).toEqual(['https://fcm.googleapis.com/fcm/send/ana']);
     // a primeira pessoa que assume vale
     const again = await panel(env.app, w.pedroCookie).post(`/api/alerts/${alertId}/on-the-way`);
     expect(alertDetailSchema.parse(again.json()).ack?.by.name).toBe('Ana Souza');

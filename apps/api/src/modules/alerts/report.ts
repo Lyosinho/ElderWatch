@@ -234,7 +234,8 @@ export async function buildHistoryPdf(ctx: AppContext, data: HistoryData, q: His
 
 function cell(v: string | number | null | undefined): string {
   if (v === null || v === undefined) return '';
-  const s = String(v);
+  // texto que começa com = + - @ vira fórmula ao abrir na planilha: o apóstrofo mantém como texto
+  const s = typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v);
   return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

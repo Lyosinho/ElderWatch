@@ -33,6 +33,7 @@ Papéis: **C** = cuidador (só idosos vinculados, RN08); **A** = administrador (
 | POST | `/api/elders` | `elderAdminInputSchema` | `elderDetailSchema` | A |
 | DELETE | `/api/elders/:id` | — | 204 (exclusão LGPD; exige pulseira desvinculada) | A |
 | POST | `/api/elders/:id/consent` | `consentInputSchema` | `elderDetailSchema` | C, A |
+| DELETE | `/api/elders/:id/consent` | — | `elderDetailSchema` (revoga e pausa a pulseira, D24) | C, A |
 | GET | `/api/elders/:id/export` | — | JSON com todos os dados do idoso (portabilidade) | A |
 
 ## Contatos de emergência (RF16)
@@ -94,7 +95,7 @@ Papéis: **C** = cuidador (só idosos vinculados, RN08); **A** = administrador (
 
 | Método | Rota | Corpo | Resposta | Papel |
 |--------|------|-------|----------|-------|
-| POST | `/api/push/subscriptions` | `pushSubscriptionInputSchema` | 204 | C, A |
+| POST | `/api/push/subscriptions` | `pushSubscriptionInputSchema` | 204 (400 fora dos serviços de push dos navegadores; até 5 aparelhos por conta) | C, A |
 | DELETE | `/api/push/subscriptions` | `{ endpoint }` | 204 | C, A |
 | POST | `/api/push/test` | — | 204 | C, A |
 

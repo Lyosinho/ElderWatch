@@ -58,6 +58,7 @@ import {
   getPeople,
   getReadings,
   recordConsent,
+  revokeConsent,
   updateElder,
 } from './people/service.js';
 import {
@@ -202,6 +203,12 @@ export async function panelRoutes(app: FastifyInstance, { ctx }: { ctx: AppConte
       return getElderDetail(ctx, user, req.params.id);
     },
   );
+
+  r.delete('/api/elders/:id/consent', { schema: { params: idParams, response: { 200: elderDetailSchema } } }, async (req) => {
+    const user = requireUser(req);
+    await revokeConsent(ctx, user, req.params.id, ipOf(req));
+    return getElderDetail(ctx, user, req.params.id);
+  });
 
   r.get('/api/elders/:id/export', { schema: { params: idParams } }, async (req, reply) => {
     const data = await exportElder(ctx, requireUser(req), req.params.id, ipOf(req));

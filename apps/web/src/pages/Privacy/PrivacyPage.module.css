@@ -1,0 +1,76 @@
+/* Aviso de privacidade: página pública, sem o menu do painel. */
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 40px 16px 56px;
+  background: var(--ew-bg);
+}
+
+.content {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 36px 40px 40px;
+  border-radius: var(--ew-radius-card);
+  background: var(--ew-surface);
+  color: var(--ew-text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ew-text);
+  text-decoration: none;
+}
+
+.title {
+  margin: 28px 0 4px;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.updated {
+  margin: 0 0 20px;
+  color: var(--ew-text-2);
+  font-size: 14px;
+}
+
+.content h2 {
+  margin: 28px 0 8px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.content p {
+  margin: 0;
+}
+
+.content ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 16px 12px 32px;
+  }
+  .content {
+    padding: 24px 20px 28px;
+    border-radius: 16px;
+  }
+  .title {
+    font-size: 24px;
+    line-height: 30px;
+  }
+}

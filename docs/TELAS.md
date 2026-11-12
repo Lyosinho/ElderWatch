@@ -119,15 +119,23 @@ Coluna de seções à esquerda (desktop) ou lista no celular; cada seção é um
 * **Pessoas acompanhadas**: lista (avatar, nome, idade, endereço curto, selo de consentimento) com
   "Editar" → modal com os dados de cuidado (telefone, situação, endereço, bairro, cidade, como
   entrar e versão curta, Wi-Fi da casa, faixa normal de batimentos, oxigenação mínima) e o
-  consentimento ("Registrado por Ana Souza em 17/08/2026" ou "Registrar consentimento").
+  consentimento ("Registrado por Ana Souza em 17/08/2026" com "Revogar", que pede confirmação e
+  pausa a pulseira, ou "Registrar consentimento").
   Administrador: "Adicionar pessoa", exportar dados (JSON) e excluir (confirmação digitando o
   nome; avisa que apaga leituras e histórico).
 * **Contatos de emergência**: por pessoa, lista com a descrição do slide 4 ("SMS, só quedas"),
   adicionar/editar/remover, mensagens RN05.
 * **Usuários** (administrador): tabela (Nome, E-mail, Papel, Pessoas, Último acesso, Situação) e
   modal de criação/edição.
-* **Privacidade**: o que é coletado e para quê, retenção de 90 dias das leituras, quem acessa,
-  direitos do titular (exportação, exclusão) e o aviso de que o ElderWatch não faz diagnóstico.
+* **Privacidade**: o que é coletado e para quê, retenção (90 dias das leituras, 12 meses dos
+  alertas encerrados), quem acessa, direitos do titular (exportação, exclusão, revogação), o link
+  para o aviso público e o aviso de que o ElderWatch não faz diagnóstico.
+
+## Aviso de privacidade (`/privacidade`)
+
+Página pública, sem login e sem o menu do painel: logo, "Privacidade no ElderWatch", data de
+atualização e as seções O que guardamos e para quê, Por que podemos usar esses dados, Quem recebe
+os dados, Por quanto tempo, Seus direitos, Segurança e cookies, e Não é diagnóstico.
 * **Sobre**: versão do painel, versão de firmware mais recente, equipe (Alex Barros, Lucas Pereira
   Silva, Rafael Mariano de Paula Dias — Projeto Integrador V, UNIPAM; orientação do Prof. Ms. Eder
   Manoel de Santana).

@@ -112,8 +112,8 @@ export async function processTelemetry(ctx: AppContext, device: DeviceRow, body:
 
     const open = await openAlertForDevice(tx, prev.id);
 
-    // Leituras (só com horário válido e pulseira vinculada).
-    if (prev.elderId && body.readings.length) {
+    // Leituras só com a pulseira ativa, que exige consentimento (LGPD): vinculada e inativa não grava.
+    if (monitored && body.readings.length) {
       const valid = body.readings.filter(
         (r) => r.ts >= MIN_VALID_TS && r.ts <= now.getTime() + MAX_FUTURE_MS && r.ts >= now.getTime() - MAX_PAST_MS,
       );

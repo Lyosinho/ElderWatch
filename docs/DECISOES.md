@@ -169,3 +169,20 @@ O app mostra o próprio painel num WebView, com o mesmo login, e acrescenta o qu
 consegue: quedas e SOS tocam no volume de alarme, em tela cheia por cima da tela de bloqueio, até
 alguém tocar em "Estou a caminho". Ele ouve o mesmo tempo real do painel (`GET /api/stream`), então
 o backend não mudou. No iPhone continua valendo a D06 (Web Push + SMS).
+
+## D24 — LGPD com efeito real e SMS fora por enquanto
+**Origem:** revisão LGPD de 12/11/2026 e pedido do Lucas no mesmo dia.
+* **Consentimento:** batimentos, oxigenação e alertas só são gravados com a pulseira ativa, e ativar
+  exige consentimento. Revogar (`DELETE /api/elders/:id/consent`) zera o registro, pausa a pulseira
+  e fica na auditoria. O que já foi guardado continua até alguém pedir a exclusão (LGPD, art. 8 §5).
+* **Prazos:** além dos 90 dias de leituras e dos 30 dias de telemetria, alertas encerrados, avisos
+  terminados e a auditoria saem depois de 12 meses. A auditoria guarda só ids: excluir uma pessoa
+  não deixa o nome dela nem o de quem consentiu.
+* **Pulseira trocada de pessoa:** a rede Wi-Fi da casa, o "no pulso" e a telemetria da pessoa
+  anterior são apagados.
+* **Aviso público:** `/privacidade` abre sem login, com o que é guardado, para quê, quem recebe, por
+  quanto tempo e os direitos. Fica ligado no consentimento e em Ajustes → Privacidade; o login
+  continua só com o logo e o formulário.
+* **SMS:** fora do painel por enquanto. O backend continua com o envio, e em produção o provedor
+  `console` registra o aviso como "não enviado", com o número mascarado no log. Sem SMS, o
+  iPhone fica só com o Web Push da D06.

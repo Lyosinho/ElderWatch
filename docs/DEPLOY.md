@@ -58,6 +58,20 @@ no próprio computador, sem PostgreSQL e sem HTTPS, troque por `DATABASE_URL=pgl
 `APP_URL=http://localhost:3000` e `COOKIE_SECURE=false` (em produção o cookie de sessão é
 `Secure` e só trafega por HTTPS).
 
+Num servidor com Nginx na mesma máquina, como o `elderwatch.codag.site`:
+
+* `TRUST_PROXY=127.0.0.1`: o IP de quem acessa só é lido do `X-Forwarded-For` vindo do Nginx, e o
+  Nginx precisa sobrescrever esse cabeçalho (`proxy_set_header X-Forwarded-For $remote_addr;`). Com
+  `true`, qualquer um forja o IP e escapa do limite de tentativas de login.
+* `LOG_LEVEL=warn`: o log não guarda uma linha por requisição com o IP de cada pessoa (LGPD). O
+  journald fica com `MaxRetentionSec=30day`.
+* Backup: `pg_dump` diário às 03:30, guardado por 14 dias em `/var/backups/elderwatch` (só root lê).
+  Ele fica na própria VM; uma cópia fora dela ainda precisa de destino.
+* Ao atualizar o painel, copie os arquivos de `assets/` da versão anterior para a nova pasta antes
+  de trocar, e apague os com mais de 7 dias. Quem está com o painel ou o app aberto continua com a
+  versão antiga até recarregar, e ela pede arquivos com o nome antigo; sem eles, a tela quebra.
+  Arquivo de `assets/` que não existe dá 404, e o painel recarrega sozinho.
+
 ## 3. Servidor com Docker Compose (PostgreSQL + HTTPS)
 
 ```bash
@@ -68,7 +82,8 @@ DOMAIN=elderwatch.exemplo.com.br docker compose --profile https up -d --build
 ```
 
 * O DNS do domínio precisa apontar para o servidor, com as portas 80 e 443 abertas.
-* Com o perfil `https`, defina `TRUST_PROXY=true` e `APP_URL=https://SEU_DOMINIO` no `.env`.
+* Com o perfil `https`, defina `TRUST_PROXY=true` e `APP_URL=https://SEU_DOMINIO` no `.env` (no
+  Compose, o Caddy é o único caminho até a API).
 * Sem HTTPS, acessando por `http://IP`, defina `COOKIE_SECURE=false` (senão o navegador não
   guarda o cookie de sessão).
 * Atualizar: `git pull && docker compose up -d --build`. Backup do banco:
@@ -96,6 +111,8 @@ Notificações da web não furam o modo silencioso (ver [`DECISOES.md`](./DECISO
 isso o SMS existe como canal complementar.
 
 ## 5. SMS (Twilio)
+
+O SMS está fora do painel por enquanto (D24). O backend continua pronto para quando voltar.
 
 1. Crie uma conta no Twilio e um número com SMS.
 2. No `.env`: `SMS_PROVIDER=twilio`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`

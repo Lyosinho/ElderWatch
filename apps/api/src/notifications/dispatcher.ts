@@ -60,20 +60,14 @@ export async function pushToUser(
   if (!ctx.push.enabled) return { sent: 0, failed: 0, error: 'push_not_configured', noSubscriptions: false };
   const subs = await ctx.db.select().from(pushSubscriptions).where(eq(pushSubscriptions.userId, userId));
   if (subs.length === 0) return { sent: 0, failed: 0, error: 'no_subscriptions', noSubscriptions: true };
-  let sent = 0;
-  let failed = 0;
-  let lastError: string | null = null;
-  for (const s of subs) {
-    const res = await ctx.push.send({ endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth }, payload, opts);
-    if (res.ok) {
-      sent += 1;
-      await ctx.db
-        .update(pushSubscriptions)
-        .set({ lastSuccessAt: ctx.clock.now(), failureCount: 0 })
-        .where(eq(pushSubscriptions.id, s.id));
-    } else {
-      failed += 1;
-      lastError = res.error ?? 'push_failed';
+  // em paralelo: um aparelho que não responde não atrasa os outros nem o escalonamento
+  const results = await Promise.all(
+    subs.map(async (s) => {
+      const res = await ctx.push.send({ endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth }, payload, opts);
+      if (res.ok) {
+        await ctx.db.update(pushSubscriptions).set({ lastSuccessAt: ctx.clock.now(), failureCount: 0 }).where(eq(pushSubscriptions.id, s.id));
+        return null;
+      }
       if (res.gone) {
         await ctx.db.delete(pushSubscriptions).where(eq(pushSubscriptions.id, s.id));
       } else {
@@ -82,8 +76,13 @@ export async function pushToUser(
           .set({ failureCount: sql`${pushSubscriptions.failureCount} + 1` })
           .where(eq(pushSubscriptions.id, s.id));
       }
-    }
-  }
+      return res.error ?? 'push_failed';
+    }),
+  );
+  const errors = results.filter((e): e is string => e !== null);
+  const sent = results.length - errors.length;
+  const failed = errors.length;
+  const lastError = errors.at(-1) ?? null;
   return { sent, failed, error: sent > 0 ? null : lastError, noSubscriptions: false };
 }
 
@@ -132,6 +131,7 @@ async function deliver(ctx: AppContext, n: AlertNotificationRow, alert: AlertRow
         : undefined;
       const res = await ctx.sms.send(phone, alert.testMode ? `[Teste] ${text}` : text, callback ? { statusCallbackUrl: callback } : {});
       if (!res.ok) return { status: 'failed', error: res.error ?? 'sms_failed' };
+      if (res.skipped) return { status: 'skipped', error: 'sms_not_configured' };
       if (res.deliveredAfterMs !== undefined) {
         return { status: 'delivered', providerRef: res.ref ?? null, deliveredAt: new Date(now.getTime() + res.deliveredAfterMs) };
       }
