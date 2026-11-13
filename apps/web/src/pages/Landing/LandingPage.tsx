@@ -1,16 +1,6 @@
 /** Página de apresentação (pública): o que é a pulseira, como funciona e a entrada para o painel. */
 import { Link } from 'react-router';
-import {
-  BatteryCharging,
-  BellRing,
-  Hand,
-  HeartPulse,
-  History,
-  Move3d,
-  ShieldCheck,
-  Vibrate,
-  Wifi,
-} from 'lucide-react';
+import { BellRing, HeartPulse, History, ShieldCheck } from 'lucide-react';
 import { LogoMark } from '../../components/Logo/Logo';
 import { Mascot } from './Mascot';
 import heroAltoAvif from '../../assets/casa/hero-alto-1152.avif';
@@ -23,6 +13,8 @@ import noite1600Avif from '../../assets/casa/noite-1600.avif';
 import noite1600Webp from '../../assets/casa/noite-1600.webp';
 import pulseiraAvif from './assets/pulseira-1200.avif';
 import pulseiraWebp from './assets/pulseira-1200.webp';
+import explodidaAvif from './assets/pulseira-explodida-840.avif';
+import explodidaWebp from './assets/pulseira-explodida-840.webp';
 import telaHistoricoAvif from './assets/tela-historico-780.avif';
 import telaHistoricoWebp from './assets/tela-historico-780.webp';
 import telaInicioAvif from './assets/tela-inicio-780.avif';
@@ -31,17 +23,19 @@ import telaSocorroAvif from './assets/tela-socorro-780.avif';
 import telaSocorroWebp from './assets/tela-socorro-780.webp';
 import styles from './LandingPage.module.css';
 
+/** Peças da vista explodida; x e y (%) apontam cada peça na imagem (anchors do render no Blender). */
 const PARTS = [
-  { icon: Hand, title: 'Botão SOS', text: 'Um toque chama ajuda a qualquer hora.' },
-  { icon: Move3d, title: 'Sensor de movimento', text: 'Percebe o impacto e a imobilidade de uma queda.' },
+  { title: 'Botão SOS', text: 'Um toque chama ajuda a qualquer hora.', x: 52.6, y: 24.7 },
+  { title: 'Wi-Fi', text: 'Manda o alerta pela internet de casa.', x: 45.5, y: 33.7 },
+  { title: 'Sensor de movimento', text: 'Percebe o impacto e a imobilidade de uma queda.', x: 64.5, y: 38.3 },
+  { title: 'Bateria com USB-C', text: 'Carrega com o mesmo cabo do celular.', x: 62.7, y: 50.2 },
   {
-    icon: HeartPulse,
     title: 'Batimentos e oxigenação',
     text: 'Leituras ao longo do dia. É estimativa, não diagnóstico.',
+    x: 50.2,
+    y: 62,
   },
-  { icon: Vibrate, title: 'Motor de vibração', text: 'Avisa no pulso antes de o alerta sair.' },
-  { icon: BatteryCharging, title: 'Bateria com USB-C', text: 'Carrega com o mesmo cabo do celular.' },
-  { icon: Wifi, title: 'Wi-Fi', text: 'Manda o alerta pela internet de casa.' },
+  { title: 'Motor de vibração', text: 'Avisa no pulso antes de o alerta sair.', x: 30, y: 64.1 },
 ];
 
 const FEATURES = [
@@ -240,34 +234,48 @@ export default function LandingPage() {
 
         <section id="pulseira" className={styles.product}>
           <div className={styles.productArt}>
-            <picture>
-              <source type="image/avif" srcSet={pulseiraAvif} />
-              <img
-                src={pulseiraWebp}
-                alt="A pulseira ElderWatch vista de perto"
-                width={1200}
-                height={1200}
-                loading="lazy"
-                decoding="async"
-              />
-            </picture>
+            <div className={styles.exploded}>
+              <picture>
+                <source type="image/avif" srcSet={explodidaAvif} />
+                <img
+                  src={explodidaWebp}
+                  alt="A pulseira aberta, com as peças separadas da tampa até a caixa"
+                  width={840}
+                  height={1480}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+              {PARTS.map((p, i) => (
+                <span
+                  key={p.title}
+                  className={styles.hotspot}
+                  style={{ left: `${p.x}%`, top: `${p.y}%` }}
+                  aria-hidden="true"
+                >
+                  {i + 1}
+                </span>
+              ))}
+            </div>
           </div>
           <div className={styles.productText}>
             <h2 className={styles.h2}>Uma pulseira simples, sem tela</h2>
             <p className={styles.sectionLead}>
               Nada para configurar no pulso. Quem usa só precisa lembrar de carregar.
             </p>
-            <ul className={styles.parts}>
-              {PARTS.map(({ icon: Icon, title, text }) => (
+            <ol className={styles.parts}>
+              {PARTS.map(({ title, text }, i) => (
                 <li key={title}>
-                  <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <span className={styles.partNumber} aria-hidden="true">
+                    {i + 1}
+                  </span>
                   <div>
                     <h3>{title}</h3>
                     <p>{text}</p>
                   </div>
                 </li>
               ))}
-            </ul>
+            </ol>
           </div>
         </section>
 
