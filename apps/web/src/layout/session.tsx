@@ -12,6 +12,7 @@ import { qk } from '../api/keys';
 import { useConnectionState, useStream, type ConnectionState } from '../api/sse';
 import { useDisplayedAlerts } from '../components/alert/useAlertPresence';
 import { useAlarm, useAudioUnlock } from '../lib/alarm';
+import { isAndroidApp } from '../lib/androidBridge';
 import { useTabAttention } from '../lib/attention';
 import { registerServiceWorker, resyncPushSubscription } from '../lib/push';
 
@@ -40,7 +41,13 @@ function loginPath(location: { pathname: string; search: string }): string {
   return next && next !== '/' ? `/entrar?next=${encodeURIComponent(next)}` : '/entrar';
 }
 
-/** Protege as rotas internas: sem sessão, vai para /entrar (preservando o destino). */
+/** Quem chega sem sessão pelo endereço do site vê a apresentação; no app, e nas outras rotas, vai ao login. */
+function visitorPath(location: { pathname: string; search: string }): string {
+  if (location.pathname === '/' && !isAndroidApp()) return '/conheca';
+  return loginPath(location);
+}
+
+/** Protege as rotas internas: sem sessão, vai para /entrar (preservando o destino) ou, na raiz, para /conheca. */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -60,7 +67,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (meQuery.isPending) return <FullScreenLoading />;
   if (meQuery.isError) {
     const status = meQuery.error instanceof ApiError ? meQuery.error.status : 0;
-    if (status === 401 || status === 403) return <Navigate to={loginPath(location)} replace />;
+    if (status === 401 || status === 403) return <Navigate to={visitorPath(location)} replace />;
     return <FullScreenError message={meQuery.error.message} onRetry={() => void meQuery.refetch()} />;
   }
   return <SessionRuntime me={meQuery.data}>{children}</SessionRuntime>;

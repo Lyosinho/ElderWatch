@@ -13,3 +13,8 @@ declare global {
 export function androidBridge(): AndroidBridge | undefined {
   return typeof window === 'undefined' ? undefined : window.ElderWatchAndroid;
 }
+
+/** O painel está dentro do app Android (o WebView acrescenta "ElderWatchAndroid/<versão>" ao user agent). */
+export function isAndroidApp(): boolean {
+  return typeof navigator !== 'undefined' && navigator.userAgent.includes('ElderWatchAndroid/');
+}

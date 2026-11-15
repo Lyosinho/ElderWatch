@@ -5,6 +5,15 @@ import { loadFixture, mockApi } from './admin-mocks';
 const unauthorized = { status: 401, body: { error: 'unauthorized', message: 'Faça login para continuar.' } };
 
 test.describe('login', () => {
+  test('sem sessão, o endereço do site abre a apresentação e o "Entrar" leva ao login', async ({ page }) => {
+    await mockApi(page, { handlers: { 'GET /api/me': () => unauthorized } });
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/conheca$/);
+    await page.getByRole('link', { name: 'Entrar', exact: true }).first().click();
+    await expect(page).toHaveURL(/\/entrar$/);
+    await expect(page.getByLabel('Senha', { exact: true })).toBeVisible();
+  });
+
   test('senha errada mostra o erro e não sai da tela', async ({ page }) => {
     const api = await mockApi(page, {
       handlers: {

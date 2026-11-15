@@ -148,6 +148,9 @@ Coluna de seções à esquerda (desktop) ou lista no celular; cada seção é um
 
 ## Apresentação (`/conheca`)
 
+Quem abre o endereço do site (`/`) sem sessão cai aqui; "Entrar", no topo, leva ao login. Com sessão,
+`/` é o Início. No app Android, sem sessão, `/` vai direto ao login.
+
 Página pública, no estilo de `docs/MARCA.md`, nesta ordem:
 
 * **Topo:** a ilustração da casa ocupa o quadro (cantos de 28 px) e o título em serifa fica no céu,
