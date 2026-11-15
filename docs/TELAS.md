@@ -192,7 +192,8 @@ os dados, Por quanto tempo, Seus direitos, Segurança e cookies, e Não é diagn
   Ficam por baixo da tela de socorro. Ao trocar de aba, a pílula branca desliza até a nova (220 ms;
   parada com "menos movimento").
 * **Início:** no lugar do título, um cartão-postal com a casa da marca na luz da hora (manhã das
-  5 h ao meio-dia, tarde até as 18 h, noite no resto), a saudação em serifa, a data e a hora. O
+  5 h ao meio-dia, tarde até as 18 h, noite no resto), a saudação em serifa, a data e a hora. Em
+  tela larga (tablet, celular deitado), o cartão ocupa a largura toda e para em 240 px de altura. O
   resumo ("Ninguém precisa de ajuda agora…") fica logo abaixo.
 * Conteúdo com margem de 16 px; cards empilhados; tabelas viram listas de cards.
 * Com alerta aberto, `/` e `/alertas/:id` mostram a tela de socorro do slide 9; "Abrir o painel
