@@ -98,7 +98,8 @@
 #define USB_CONSOLE_GRACE_MS 60000UL       // baixo consumo: sem sono nos primeiros 60 s (console)
 
 // Troca de Wi-Fi pelo app (ponto de acesso da pulseira), aberta com dois toques no botão
-#define PROV_WINDOW_MS 120000UL            // a janela de troca de Wi-Fi fica aberta por 2 min
+#define PROV_WINDOW_MS 300000UL            // a janela de troca de Wi-Fi fica aberta por 5 min
+#define PROV_EXTEND_MS 180000UL            // celular conectado na rede da pulseira: mais 3 min para escolher a rede
 #define PROV_AFTER_ALERT_MS 5000UL         // dois toques logo depois de um alerta não abrem a janela
 #define PROV_NET_PARK_MS 15000UL           // espera a tarefa de rede soltar a conexão antes de abrir a janela
 #define PROV_RESTART_DELAY_MS 2500UL       // ao fechar a janela, reinicia depois da vibração

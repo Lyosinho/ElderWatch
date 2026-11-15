@@ -395,8 +395,8 @@ até a 1.0.3 guardavam uma rede só: ela vira a primeira da lista na atualizaç�
 
 Para trocar a rede **sem cabo**, use o app Android (Pulseiras → "Trocar Wi-Fi por perto"):
 
-1. **Dois toques rápidos** no botão (cada um com menos de 0,4 s, o segundo até 0,5 s depois do
-   primeiro). A pulseira vibra 2 curtas + 1 longa e, por **2 minutos**, cria a rede com o nome do
+1. **Dois toques rápidos** no botão (cada um com até 0,5 s, o segundo até 0,7 s depois do
+   primeiro). A pulseira vibra 2 curtas + 1 longa e, por **5 minutos**, cria a rede com o nome do
    serial (ex.: `EW-0004`) e a senha fixa `elderwatch` (o app Android só conecta em WPA2; a senha
    não é segredo). Os dois toques não abrem a janela com alerta em andamento nem
    nos 5 s seguintes a um (os toques que cancelam a janela de 15 s não contam).
@@ -406,7 +406,9 @@ Para trocar a rede **sem cabo**, use o app Android (Pulseiras → "Trocar Wi-Fi 
    que enxerga; a senha vai cifrada.
 3. A pulseira testa a rede: só confirma ao app (e salva no começo da lista) depois de conectar.
    Senha errada ou rede fora do alcance vibram 1 longa e deixam tentar de novo na mesma janela.
-4. Ao fechar a janela (rede salva ou 2 min sem troca), a pulseira **reinicia** (uns 3 s) para
+   Quando um celular entra nessa rede, a janela passa a durar pelo menos mais 3 minutos, para dar
+   tempo de escolher a rede e digitar a senha.
+4. Ao fechar a janela (rede salva ou 5 min sem troca), a pulseira **reinicia** (uns 3 s) para
    voltar ao normal com a lista nova. Nunca reinicia no meio de um alerta: espera ele terminar.
 
 Durante a janela a tarefa de rede fica parada (a conexão TLS é fechada antes de a janela abrir) e

@@ -15,6 +15,7 @@ constexpr uint32_t kFirstBackoffMs = 5000;
 constexpr uint32_t kMaxBackoffMs = 60000;
 constexpr uint32_t kScanTimeoutMs = 8000;
 constexpr uint32_t kConnectTimeoutMs = 12000;  // por rede: autenticação e DHCP
+constexpr uint32_t kFirstScanDelayMs = 1500;   // logo após ligar o Wi-Fi a busca volta vazia
 }  // namespace
 
 void WifiManager::onEvent(WiFiEvent_t event, WiFiEventInfo_t info) {
@@ -41,8 +42,11 @@ void WifiManager::begin(const NetworkList& networks, const String& hostname) {
     WiFi.setHostname(hostname.c_str());
     WiFi.setAutoReconnect(false);  // a reconexão é feita aqui, rede por rede
     WiFi.onEvent(onEvent);
-    disconnectedSince_ = millis();
-    if (!networks_.empty()) startScan(millis());
+    const uint32_t now = millis();
+    disconnectedSince_ = now;
+    // primeira busca daqui a kFirstScanDelayMs (a fase de espera conta a partir de phaseStart_)
+    phase_ = Phase::Waiting;
+    phaseStart_ = now - (backoffMs_ - kFirstScanDelayMs);
 }
 
 void WifiManager::setNetworks(const NetworkList& networks) {

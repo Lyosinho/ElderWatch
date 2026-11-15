@@ -16,6 +16,8 @@ namespace {
 constexpr uint32_t kCloseWaitMs = 3000;  // depois de pedir o fim, espera o evento PROV_END
 
 std::atomic<bool> gSuccess{false};
+std::atomic<bool> gPhoneJoined{false};
+std::atomic<bool> gPhoneLeft{false};
 std::atomic<bool> gEnded{false};
 std::atomic<int> gFailReason{-1};  // wifi_prov_sta_fail_reason_t; -1 = nenhuma
 char gSsid[33];
@@ -40,13 +42,19 @@ void onProvEvent(arduino_event_id_t event, arduino_event_info_t info) {
         case ARDUINO_EVENT_PROV_END:
             gEnded = true;
             break;
+        case ARDUINO_EVENT_WIFI_AP_STACONNECTED:
+            gPhoneJoined = true;
+            break;
+        case ARDUINO_EVENT_WIFI_AP_STADISCONNECTED:
+            gPhoneLeft = true;
+            break;
         default:
             break;
     }
 }
 }  // namespace
 
-bool WifiProvisioning::start(const char* name, const char* pop, uint32_t now, uint32_t windowMs) {
+bool WifiProvisioning::start(const char* name, const char* pop, uint32_t now, uint32_t windowMs, uint32_t extendMs) {
     if (active_) return true;
     static bool registered = false;
     if (!registered) {
@@ -54,6 +62,8 @@ bool WifiProvisioning::start(const char* name, const char* pop, uint32_t now, ui
         registered = true;
     }
     gSuccess = false;
+    gPhoneJoined = false;
+    gPhoneLeft = false;
     gEnded = false;
     gFailReason = -1;
     wifi_prov_mgr_config_t config = {};  // sem tratadores extras: os eventos chegam pelo laço do Arduino
@@ -70,11 +80,18 @@ bool WifiProvisioning::start(const char* name, const char* pop, uint32_t now, ui
     active_ = true;
     closing_ = false;
     deadline_ = now + windowMs;
+    extendMs_ = extendMs;
     return true;
 }
 
 WifiProvisioning::Result WifiProvisioning::poll(uint32_t now, String& ssid, String& pass) {
     if (!active_) return Result::None;
+    if (gPhoneJoined.exchange(false)) {
+        // escolher a rede e digitar a senha leva tempo: a janela não fecha com o celular conectado
+        if (!closing_ && static_cast<int32_t>(now + extendMs_ - deadline_) > 0) deadline_ = now + extendMs_;
+        return Result::PhoneJoined;
+    }
+    if (gPhoneLeft.exchange(false)) return Result::PhoneLeft;
     const int fail = gFailReason.exchange(-1);
     if (fail >= 0) return fail == WIFI_PROV_STA_AUTH_ERROR ? Result::WrongPassword : Result::NotFound;
     if (gSuccess.exchange(false)) {

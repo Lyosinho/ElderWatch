@@ -293,7 +293,7 @@ void App::handleProvisioning(uint32_t now) {
     if (provStartPending_) {
         if (!netParked_ && now - provRequestedAt_ < PROV_NET_PARK_MS) return;
         provStartPending_ = false;
-        if (!prov_.start(serial_, serial_, now, PROV_WINDOW_MS)) {
+        if (!prov_.start(serial_, serial_, now, PROV_WINDOW_MS, PROV_EXTEND_MS)) {
             haptics_.play(Haptic::ProvFail, now);
             provRestartAt_ = now + PROV_RESTART_DELAY_MS;
             return;
@@ -315,6 +315,13 @@ void App::handleProvisioning(uint32_t now) {
     String ssid;
     String pass;
     switch (prov_.poll(now, ssid, pass)) {
+        case WifiProvisioning::Result::PhoneJoined:
+            LOGI("prov", "um celular entrou na rede da pulseira (a janela fica aberta pelo menos mais %lu s)",
+                 static_cast<unsigned long>(PROV_EXTEND_MS / 1000));
+            break;
+        case WifiProvisioning::Result::PhoneLeft:
+            LOGI("prov", "o celular saiu da rede da pulseira");
+            break;
         case WifiProvisioning::Result::Connected:
             store_.addNetwork(ssid, pass);
             provisioned_ = store_.provisioning().complete();

@@ -11,10 +11,11 @@ namespace ew {
 
 class WifiProvisioning {
 public:
-    enum class Result : uint8_t { None, Connected, WrongPassword, NotFound, Closed };
+    enum class Result : uint8_t { None, PhoneJoined, PhoneLeft, Connected, WrongPassword, NotFound, Closed };
 
-    /// Abre a janela com a rede `name` (o serial da pulseira); `pop` é a prova de posse.
-    bool start(const char* name, const char* pop, uint32_t now, uint32_t windowMs);
+    /// Abre a janela com a rede `name` (o serial da pulseira); `pop` é a prova de posse. Quando um
+    /// celular entra na rede, a janela passa a durar pelo menos mais `extendMs`.
+    bool start(const char* name, const char* pop, uint32_t now, uint32_t windowMs, uint32_t extendMs);
     /// Chamar no laço; devolve um resultado por vez. Em Connected, ssid e pass trazem a rede nova.
     Result poll(uint32_t now, String& ssid, String& pass);
     bool active() const { return active_; }
@@ -23,6 +24,7 @@ private:
     bool active_ = false;
     bool closing_ = false;
     uint32_t deadline_ = 0;
+    uint32_t extendMs_ = 0;
 };
 
 }  // namespace ew

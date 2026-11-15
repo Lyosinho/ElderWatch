@@ -37,8 +37,9 @@ private:
 
     uint32_t holdMs_ = 1000;
     uint32_t debounceMs_ = 30;
-    uint32_t tapMaxMs_ = 400;
-    uint32_t gapMaxMs_ = 500;
+    // folgados de propósito: o TTP223 fica sob a tampa e o plástico atrasa o toque e a soltura
+    uint32_t tapMaxMs_ = 500;
+    uint32_t gapMaxMs_ = 700;
     bool hasTap_ = false;
     uint32_t lastTapEnd_ = 0;
     bool raw_ = false;
