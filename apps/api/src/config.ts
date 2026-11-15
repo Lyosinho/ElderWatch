@@ -56,6 +56,8 @@ const envSchema = z.object({
   ADMIN_EMAIL: optionalString,
   ADMIN_PASSWORD: optionalString,
   ADMIN_NAME: z.string().default('Equipe ElderWatch'),
+  /** Bateria mínima (%) para oferecer uma atualização à pulseira (RNF09); 0 desliga a regra. */
+  OTA_MIN_BATTERY_PCT: z.coerce.number().int().min(0).max(100).default(DEFAULTS.otaMinBatteryPct),
 });
 
 export type Env = z.infer<typeof envSchema>;

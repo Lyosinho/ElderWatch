@@ -10,8 +10,8 @@
 #include "../power/PmLocks.h"
 #include "config.h"
 
-#ifndef EW_OTA_SEM_BATERIA
-#define EW_OTA_SEM_BATERIA 0
+#ifndef EW_OTA_IGNORA_BATERIA
+#define EW_OTA_IGNORA_BATERIA 0
 #endif
 
 namespace ew {
@@ -112,10 +112,9 @@ OtaManager::Decision OtaManager::decide(const proto::OtaOffer& offer, bool batte
         return Decision::AlreadyCurrent;
     }
     int reason = -1;
-    // RNF09 (UC04 3a). Na pulseira de bancada (EW_OTA_SEM_BATERIA), uma bateria que não dá para ler
-    // não trava a atualização: sem isso, um divisor solto obrigaria a abrir a caixa para cada versão
-    const bool unreadableBatteryOk = EW_OTA_SEM_BATERIA && !batteryValid;
-    if (!unreadableBatteryOk && (!batteryValid || batteryPct < OTA_MIN_BATTERY_PCT)) reason = 0;
+    // RNF09 (UC04 3a). Por enquanto a pulseira de bancada (EW_OTA_IGNORA_BATERIA) atualiza com qualquer
+    // bateria, mesmo sem conseguir lê-la; a versão final mantém o mínimo de 40%
+    if (!EW_OTA_IGNORA_BATERIA && (!batteryValid || batteryPct < OTA_MIN_BATTERY_PCT)) reason = 0;
     else if (alertActive) reason = 1;                                    // RN06
     if (reason >= 0) {
         if (postponedJob_ != job || postponedReason_ != reason) {

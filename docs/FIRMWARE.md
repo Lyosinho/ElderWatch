@@ -466,9 +466,10 @@ propósito no autoteste 20 s após iniciar; publique esse binário, aguarde a in
 que a pulseira volta sozinha à versão anterior e informa `rolled_back`. Depois, aposente a 1.1.90
 no painel.
 
-A atualização é recusada com bateria abaixo de 40% (RNF09) ou com alerta em andamento (RN06). Na
-pulseira de bancada (ambiente `esp32c3`, `EW_OTA_SEM_BATERIA`), uma bateria que não dá para ler
-(0 mV, divisor solto) não trava a atualização; a versão final segue a regra dos 40%.
+A atualização é recusada com bateria abaixo de 40% (RNF09) ou com alerta em andamento (RN06). Por
+enquanto, a pulseira de bancada (ambiente `esp32c3`, `EW_OTA_IGNORA_BATERIA`) atualiza com qualquer
+bateria, e o servidor também não exige bateria se `OTA_MIN_BATTERY_PCT=0` (assim está na produção);
+a versão final segue a regra dos 40%.
 Se um alerta começar durante o download, ele é interrompido e retomado depois.
 
 ## Testes no computador

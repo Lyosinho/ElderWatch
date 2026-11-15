@@ -3,7 +3,6 @@
  */
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import {
-  DEFAULTS,
   OTA_ACTIVE_STATUSES,
   SEMVER_RE,
   type FirmwareRelease,
@@ -293,8 +292,8 @@ export async function cancelOta(ctx: AppContext, user: AuthUser, deviceId: strin
 
 /**
  * Decide se a resposta da telemetria leva uma oferta de atualização. Cria automaticamente o job
- * quando há versão publicada mais nova. Condições (RN06, RNF09): bateria ≥ 40% e nenhum alerta
- * aberto da pulseira.
+ * quando há versão publicada mais nova. Condições (RN06, RNF09): bateria ≥ OTA_MIN_BATTERY_PCT
+ * (40% por padrão; 0 desliga) e nenhum alerta aberto da pulseira.
  */
 export async function otaOfferFor(
   ctx: AppContext,
@@ -338,7 +337,9 @@ export async function otaOfferFor(
     job = created;
   }
   if (!['pending', 'offered', 'postponed'].includes(job.status)) return null;
-  if (batteryPct < DEFAULTS.otaMinBatteryPct || hasOpenAlert) return null;
+  // OTA_MIN_BATTERY_PCT=0 desliga a regra, inclusive para a pulseira que não lê a bateria (manda -1)
+  const minBattery = ctx.config.OTA_MIN_BATTERY_PCT;
+  if ((minBattery > 0 && batteryPct < minBattery) || hasOpenAlert) return null;
   const rel = await loadRelease(tx, job.releaseId);
   if (rel.status === 'retired') return null;
   if (job.status !== 'offered') {
