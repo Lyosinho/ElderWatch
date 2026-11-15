@@ -1,5 +1,5 @@
 /**
- * Anel do herói de alerta: "há 0:42" no centro e um arco que avança até o próximo aviso
+ * Anel do herói de alerta: "0:42" no centro (com "há" logo acima) e um arco que avança até o próximo aviso
  * automático (ver `ringProgress`). Trilho branco translúcido, arco branco com pontas
  * arredondadas começando no topo, sentido horário.
  */

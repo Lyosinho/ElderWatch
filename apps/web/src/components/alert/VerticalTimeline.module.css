@@ -67,10 +67,10 @@
   border-radius: 1px;
 }
 
-/* janela de cancelamento: pílula hachurada */
+/* janela de cancelamento: pílula hachurada, centrada no mesmo eixo dos pontos (8 px) */
 .window {
   position: absolute;
-  left: 4px;
+  left: 2.5px;
   width: 11px;
   top: 21.25px;
   bottom: -16.25px;

@@ -29,9 +29,11 @@
   color: #ffffff;
 }
 
+/* o tempo fica no centro exato do anel e o "há" logo acima dele */
+
 /* Visão geral (slide 5): caixa 138 px, "há" 13,5 px e "0:42" 40 px */
 .desktop .label {
-  top: 39.6px;
+  top: 35.7px;
   font-size: 13.5px;
   line-height: 18px;
   font-weight: 400;
@@ -39,21 +41,21 @@
 }
 
 .desktop .value {
-  top: 56.05px;
+  top: 45px;
   font-size: 39.75px;
   line-height: 48px;
 }
 
 /* Celular (slide 9): caixa 126 px */
 .mobile .label {
-  top: 33.7px;
+  top: 29.8px;
   font-size: 14.25px;
   line-height: 18px;
   letter-spacing: -0.02em;
 }
 
 .mobile .value {
-  top: 50.75px;
+  top: 40px;
   font-size: 38.5px;
   line-height: 46px;
   letter-spacing: -0.02em;
