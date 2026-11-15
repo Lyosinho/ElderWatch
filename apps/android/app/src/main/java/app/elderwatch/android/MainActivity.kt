@@ -76,15 +76,16 @@ class MainActivity : ComponentActivity() {
         val root = FrameLayout(this)
         // o Android 15 desenha o app atrás das barras: o fundo do painel e ícones escuros emendam com a barra de cima
         root.setBackgroundColor(getColor(R.color.paper))
-        WindowCompat.getInsetsController(window, root).apply {
-            isAppearanceLightStatusBars = true
-            isAppearanceLightNavigationBars = true
-        }
         root.addView(web)
         offline = layoutInflater.inflate(R.layout.view_offline, root, false)
         offline.findViewById<View>(R.id.offline_retry).setOnClickListener { web.reload() }
         root.addView(offline)
         setContentView(root)
+        // só depois do setContentView: no Android 11 a janela ainda não tem DecorView e o controle das barras dá NullPointerException
+        WindowCompat.getInsetsController(window, root).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
