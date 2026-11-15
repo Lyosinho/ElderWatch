@@ -157,7 +157,7 @@ Página pública, no estilo de `docs/MARCA.md`, nesta ordem:
   com "Entrar no painel" e "Como funciona". O cartão "Maria Aparecida pode ter caído" aparece no
   canto de baixo, já na primeira tela.
 * **Uma queda, minuto a minuto** (`#como-funciona`): quatro momentos com horário (14:32:00 a pulseira
-  sente a queda, com o anel de 15 s; 14:32:15 o celular toca; 14:32:40 alguém responde; 14:41 fica
+  detecta a queda, com o anel de 15 s; 14:32:15 o celular toca; 14:32:40 alguém responde; 14:41 fica
   no histórico), cada um com a tela de verdade.
 * **A pulseira** (`#pulseira`): o render do modelo 3D e as peças (botão SOS, sensor de movimento,
   batimentos e oxigenação, motor de vibração, bateria com USB-C e Wi-Fi).

@@ -150,7 +150,7 @@ export default function LandingPage() {
             <li className={styles.moment}>
               <div className={styles.momentText}>
                 <time className={styles.time}>14:32:05</time>
-                <h3>A pulseira sente a queda</h3>
+                <h3>A pulseira detecta a queda</h3>
                 <p>
                   Um impacto forte seguido de imobilidade dispara o alerta. A pulseira vibra e dá 15 segundos
                   para cancelar, se foi só um susto.
