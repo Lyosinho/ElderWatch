@@ -48,6 +48,9 @@ flowchart LR
   `readingEveryS` = 10 min, mediana de trechos de 10 s) e, durante um alerta, uma leitura a cada
   `alertReadingS` = 20 s. Entre medições o MAX30102 fica desligado; a cada minuto faz uma
   verificação rápida (~300 ms) de contato com a pele (D17).
+  No ambiente de bancada `esp32c3` (a pulseira de demonstração), `EW_PPG_CONTINUA` deixa o sensor
+  sempre ligado: cada trecho de 10 s vira uma leitura e a telemetria sai a cada 10 s, para o painel
+  mostrar o pulso quase ao vivo. Gasta bem mais bateria; o `esp32c3-lowpower` mantém a rotina.
 * **Tarefa de rede** — envia a fila (alertas primeiro, lotes de até 20, espera crescente
   1→30 s), a telemetria (60 s; 20 s durante alerta), aplica a configuração vinda do servidor e
   conduz a atualização remota.

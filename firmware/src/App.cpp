@@ -25,6 +25,14 @@ constexpr uint32_t kTelemetryRetryMs = 10000;
 constexpr uint32_t kBackoffSteps[] = {1000, 2000, 4000, 8000, 15000, 30000};
 constexpr float kMotionThresholdG = 0.1f;  // movimento = variação pico a pico > 0,2 g em 0,5 s
 
+#ifndef EW_PPG_CONTINUA
+#define EW_PPG_CONTINUA 0
+#endif
+// Pulseira de demonstração (ambiente esp32c3): o sensor de pulso não desliga, cada trecho de 10 s vira
+// uma leitura e a telemetria sai a cada 10 s, para o painel mostrar o pulso quase ao vivo.
+constexpr bool kPpgContinua = EW_PPG_CONTINUA;
+constexpr uint32_t kTelemetriaContinuaS = 10;
+
 const char* resetReasonName(esp_reset_reason_t r) {
     switch (r) {
         case ESP_RST_POWERON: return "poweron";
@@ -626,6 +634,10 @@ void App::ppgTask() {
         vote(r.contact);
         return r;
     };
+    auto readingOf = [](uint32_t t, const PpgResult& r, bool alert) {
+        return PendingReading{t, static_cast<int16_t>(r.hrValid ? r.hr : -1), static_cast<int16_t>(r.spo2Valid ? r.spo2 : -1),
+                              r.quality, alert};
+    };
 
     for (;;) {
         esp_task_wdt_reset();
@@ -653,7 +665,7 @@ void App::ppgTask() {
             mode = Mode::Idle;
             lastSkin = now;
         }
-        const uint32_t routineDelay = firstRoutine ? 30000 : c.readingEveryS * 1000UL;
+        const uint32_t routineDelay = firstRoutine ? 30000 : (kPpgContinua ? 0 : c.readingEveryS * 1000UL);
         if (mode == Mode::Idle && now - lastRoutine >= routineDelay) {
             firstRoutine = false;
             lastRoutine = now;
@@ -697,6 +709,7 @@ void App::ppgTask() {
         if (mode == Mode::Routine) {
             if (now - chunkStart >= 10000 && count >= 400) {
                 const PpgResult r = estimate(count);
+                if (kPpgContinua && (r.hrValid || r.spo2Valid)) pushReading(readingOf(now, r, false));
                 if (r.hrValid && nHr < 16) hrVals[nHr++] = r.hr;
                 if (r.spo2Valid && nSpo2 < 16) spo2Vals[nSpo2++] = r.spo2;
                 if (r.hrValid) {
@@ -706,7 +719,7 @@ void App::ppgTask() {
                 count = 0;
                 chunkStart = now;
             }
-            if (static_cast<int32_t>(now - routineEnd) >= 0) {
+            if (!kPpgContinua && static_cast<int32_t>(now - routineEnd) >= 0) {
                 ppg_.stop();
                 mode = Mode::Idle;
                 lastSkin = now;
@@ -723,10 +736,7 @@ void App::ppgTask() {
         } else if (now - lastAlertReading >= c.alertReadingS * 1000UL && count >= 300) {
             lastAlertReading = now;
             const PpgResult r = estimate(count);
-            if (r.hrValid || r.spo2Valid) {
-                pushReading(PendingReading{now, static_cast<int16_t>(r.hrValid ? r.hr : -1),
-                                           static_cast<int16_t>(r.spo2Valid ? r.spo2 : -1), r.quality, true});
-            }
+            if (r.hrValid || r.spo2Valid) pushReading(readingOf(now, r, true));
         }
         vTaskDelay(pdMS_TO_TICKS(60));
     }
@@ -782,7 +792,8 @@ void App::netTask() {
         if (pending > 0 && waited(now, eventFailAt_, eventWaitMs_)) sendEvents(now);
 
         const DeviceConfig c = configCopy();
-        const uint32_t interval = (alertSensing_ ? c.alertReadingS : c.telemetryS) * 1000UL;
+        const uint32_t telemetryS = kPpgContinua ? std::min<uint32_t>(c.telemetryS, kTelemetriaContinuaS) : c.telemetryS;
+        const uint32_t interval = (alertSensing_ ? c.alertReadingS : telemetryS) * 1000UL;
         size_t backlog;
         {
             Lock l(readingsMutex_);
