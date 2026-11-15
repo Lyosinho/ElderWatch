@@ -32,7 +32,7 @@
     <string name="perm_later">Agora não</string>
 
     <string name="wifi_title">Trocar o Wi-Fi da pulseira</string>
-    <string name="wifi_search_hint">Dê dois toques rápidos no botão da pulseira. Ela vibra (duas curtas e uma longa) e fica visível para o celular por 2 minutos.\n\nProcurando pulseiras por perto…</string>
+    <string name="wifi_search_hint">Dê dois toques rápidos no botão da pulseira. Ela vibra (duas curtas e uma longa) e fica visível para o celular por 5 minutos.\n\nProcurando pulseiras por perto…</string>
     <string name="wifi_bracelet_item">Pulseira por perto · sinal %1$s</string>
     <string name="wifi_connecting">Conectando o celular na %1$s. Se o Android perguntar, toque em Conectar.</string>
     <string name="wifi_connect_failed">Não deu para conectar na %1$s. Ela ainda está com a janela aberta? Dê dois toques no botão de novo.</string>

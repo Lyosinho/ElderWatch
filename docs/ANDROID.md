@@ -31,8 +31,8 @@ tela cheia por cima da tela de bloqueio, até alguém responder. Decisão em
   existe no WebView.
 * **Trocar o Wi-Fi de uma pulseira por perto** (Pulseiras → "Trocar o Wi-Fi de uma pulseira"; o
   painel só mostra o botão dentro do app, pela ponte `window.ElderWatchAndroid.trocarWifi()`):
-  1. Dois toques no botão da pulseira abrem por 2 min a rede dela, com o nome do serial (`EW-0004`).
-     O app procura as redes `EW-` por perto. No Android 13+ pede "Dispositivos Wi-Fi por perto";
+  1. Dois toques no botão da pulseira abrem por 5 min a rede dela, com o nome do serial (`EW-0004`).
+     O app procura as redes `EW-` por perto e só mostra as vistas nos últimos 30 s. No Android 13+ pede "Dispositivos Wi-Fi por perto";
      até o 12, a busca de redes exige a localização ligada.
   2. Ao tocar numa pulseira, o Android pergunta se pode conectar nela (rede sem internet, senha
      fixa `elderwatch`). O app usa a biblioteca oficial da Espressif

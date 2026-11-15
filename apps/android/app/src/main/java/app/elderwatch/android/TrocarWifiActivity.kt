@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
+import android.os.SystemClock
 import android.text.InputType
 import android.util.TypedValue
 import android.view.View
@@ -147,8 +148,10 @@ class TrocarWifiActivity : ComponentActivity() {
     @Suppress("DEPRECATION")
     private fun showBracelets() {
         if (!searching || !hasPermissions()) return
+        // o Android guarda resultados de buscas antigas: uma pulseira cuja janela já fechou ainda apareceria
+        val freshSince = SystemClock.elapsedRealtime() * 1000 - FRESH_SCAN_US
         val found = wifi.scanResults
-            .filter { it.SSID.startsWith(BRACELET_PREFIX) }
+            .filter { it.SSID.startsWith(BRACELET_PREFIX) && it.timestamp >= freshSince }
             .sortedByDescending { it.level }
             .distinctBy { it.SSID }
         list.removeAllViews()
@@ -323,6 +326,8 @@ class TrocarWifiActivity : ComponentActivity() {
         /** Senha fixa da rede da pulseira (PROV_AP_PASSWORD no firmware). Não é segredo: a troca vai cifrada. */
         const val BRACELET_AP_PASSWORD = "elderwatch"
         const val SCAN_EVERY_MS = 5000L
+        /** Só pulseiras vistas nos últimos 30 s (ScanResult.timestamp é em µs desde o boot). */
+        const val FRESH_SCAN_US = 30_000_000L
         /** wifi_auth_mode_t do ESP-IDF: 0 = rede aberta. */
         const val OPEN_SECURITY = 0
     }
