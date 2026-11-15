@@ -113,11 +113,11 @@ export default function LandingPage() {
             </picture>
             <div className={styles.heroText}>
               <h1 className={styles.title}>
-                Se alguém cair em casa, <br className={styles.titleBreak} />a família fica sabendo na hora.
+                Se alguém precisar de ajuda, <br className={styles.titleBreak} />a família fica sabendo na hora.
               </h1>
               <p className={styles.lead}>
-                Uma pulseira que percebe quedas e pedidos de socorro e avisa quem cuida, no celular e no
-                painel.
+                Uma pulseira que percebe quedas sozinha, tem um botão de socorro e avisa quem cuida, no celular e
+                no painel.
               </p>
               <div className={styles.actions}>
                 <Link to="/entrar" className={styles.pillLight}>
