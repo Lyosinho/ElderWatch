@@ -68,19 +68,20 @@ export default function LoginPage() {
 
   return (
     <main className={styles.page}>
-      <picture className={styles.art}>
-        <source media="(max-width: 899px)" type="image/avif" srcSet={heroLargoAvif} />
-        <source media="(max-width: 899px)" type="image/webp" srcSet={heroLargoWebp} />
-        <source type="image/avif" srcSet={heroAltoAvif} />
-        <img src={heroAltoWebp} alt="" />
-      </picture>
-      <div className={styles.content}>
+      <div className={styles.art}>
+        <picture>
+          <source media="(max-width: 899px)" type="image/avif" srcSet={heroLargoAvif} />
+          <source media="(max-width: 899px)" type="image/webp" srcSet={heroLargoWebp} />
+          <source type="image/avif" srcSet={heroAltoAvif} />
+          <img src={heroAltoWebp} alt="" />
+        </picture>
         <div className={styles.brand}>
-          <LogoMark size={28} color="var(--ew-text)" />
+          <LogoMark size={28} />
           <span>ElderWatch</span>
         </div>
-        <h1 className={styles.title}>Entrar no ElderWatch</h1>
-        <p className={styles.lead}>Para acompanhar quem você cuida e receber os alertas.</p>
+      </div>
+      <div className={styles.content}>
+        <h1 className={styles.title}>Entrar</h1>
         <div className={styles.card}>
           <form className={styles.form} onSubmit={onSubmit} noValidate>
             <TextField

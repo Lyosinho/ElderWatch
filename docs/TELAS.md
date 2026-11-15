@@ -52,15 +52,14 @@ borda, selos verde/roxo/laranja. Nenhuma cor nova. Textos em linguagem do dia a 
 
 ## Login — `/entrar`
 
-* No papel da marca (`docs/MARCA.md`): à esquerda, o logo, o título "Entrar no ElderWatch" em
-  serifa, a frase "Para acompanhar quem você cuida e receber os alertas." e um card branco (largura
-  400, raio 20, padding 28) com os campos E-mail e Senha (campo 48 px de altura, raio 12) e o botão
+* No papel da marca (`docs/MARCA.md`): à esquerda, o título "Entrar" em serifa e um card branco
+  (largura 400, raio 20, padding 28) com os campos E-mail e Senha (campo 48 px de altura, raio 12) e o botão
   primário escuro "Entrar" (48 px, largura total); embaixo, os links "Conheça o ElderWatch" e
-  "Privacidade". À direita, a casa da marca num quadro de cantos de 28 px. Erro em
-  `--ew-orange-text`.
+  "Privacidade". À direita, a casa da marca num quadro de cantos de 28 px, com o logo em branco,
+  sem caixa, no canto de cima à esquerda. Erro em `--ew-orange-text`.
 * A senha tem o botão de mostrar/ocultar (olho), como todo campo de senha do painel.
-* Celular e tablet em pé (< 900 px): a casa vira uma faixa de 168 px no alto e o formulário vem
-  logo abaixo, para o teclado não empurrá-lo; card com padding 24/20 e raio 16.
+* Celular e tablet em pé (< 900 px): a casa vira uma faixa de 168 px no alto, com o logo, e o formulário
+  vem logo abaixo, para o teclado não empurrá-lo; card com padding 24/20 e raio 16.
 * Depois de entrar volta para `next` ou `/`.
 
 ## Pulseiras — `/pulseiras`

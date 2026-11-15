@@ -39,7 +39,11 @@
   padding: 40px 24px;
 }
 
+/* o logo fica no céu da arte, em branco e sem caixa */
 .brand {
+  position: absolute;
+  top: 36px;
+  left: 40px;
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -47,24 +51,17 @@
   line-height: 28px;
   font-weight: 600;
   letter-spacing: -0.03em;
-  color: var(--ew-text);
+  color: #fffaf0;
 }
 
 .title {
-  margin: 44px 0 0;
+  margin: 0 0 28px;
   font-family: var(--ew-font-serif);
   font-size: 48px;
   line-height: 1.02;
   font-weight: 400;
   letter-spacing: -0.015em;
   color: #1b1a17;
-}
-
-.lead {
-  margin: 12px 0 28px;
-  font-size: 16px;
-  line-height: 24px;
-  color: #5f5a52;
 }
 
 .card {
@@ -132,12 +129,13 @@
     align-self: start;
     padding: 24px 20px 40px;
   }
-  .title {
-    margin-top: 24px;
-    font-size: 40px;
+  .brand {
+    top: 18px;
+    left: 20px;
   }
-  .lead {
-    margin-bottom: 22px;
+  .title {
+    margin: 24px 0 22px;
+    font-size: 40px;
   }
   .card {
     padding: 24px 20px;
