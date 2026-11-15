@@ -2,6 +2,7 @@ package app.elderwatch.android
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.AlertDialog
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
@@ -20,6 +21,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -135,6 +137,9 @@ class MainActivity : ComponentActivity() {
             mediaPlaybackRequiresUserGesture = false
             userAgentString = "$userAgentString ${Config.userAgentSuffix}"
         }
+        // o painel mostra "Trocar Wi-Fi por perto" só quando esta ponte existe (dentro do app);
+        // o WebView só navega no próprio servidor, então só o painel a enxerga
+        web.addJavascriptInterface(PainelNativo(this), "ElderWatchAndroid")
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (request.url.host == Config.host) return false
@@ -247,5 +252,14 @@ class MainActivity : ComponentActivity() {
             if (path != null) intent.putExtra(EXTRA_PATH, path)
             return intent
         }
+    }
+}
+
+/** Funções nativas que o painel chama pelo WebView. */
+private class PainelNativo(private val activity: Activity) {
+    /** Abre a troca de Wi-Fi de uma pulseira por perto (TrocarWifiActivity). */
+    @JavascriptInterface
+    fun trocarWifi() {
+        activity.runOnUiThread { activity.startActivity(Intent(activity, TrocarWifiActivity::class.java)) }
     }
 }

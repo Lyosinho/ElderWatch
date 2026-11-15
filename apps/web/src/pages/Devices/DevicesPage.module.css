@@ -22,6 +22,18 @@
   padding-bottom: 12px;
 }
 
+/* só no app Android: abre a troca de Wi-Fi de uma pulseira por perto */
+.wifiButton {
+  margin-top: 20px;
+  font-size: 15px;
+  font-weight: 500;
+  gap: 10px;
+}
+
+.wifiButton + .card {
+  margin-top: 16px;
+}
+
 .stack {
   display: flex;
   flex-direction: column;

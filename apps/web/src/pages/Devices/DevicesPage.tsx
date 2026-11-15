@@ -1,10 +1,11 @@
 /**
  * Pulseiras (RF17, RF20): situação de cada pulseira — pessoa, bateria, último sinal, versão do
  * firmware e atualização em andamento. Administradores cadastram pulseiras e vão às versões de
- * firmware; cuidadores veem só as pulseiras das pessoas vinculadas, sem ações.
+ * firmware; cuidadores veem só as pulseiras das pessoas vinculadas. Dentro do app Android, todos
+ * podem trocar o Wi-Fi de uma pulseira por perto.
  */
 import { useMemo, useState } from 'react';
-import { Cpu, Plus, Watch } from 'lucide-react';
+import { Cpu, Plus, Watch, Wifi } from 'lucide-react';
 import { formatDayMonth, type DeviceSummary } from '@elderwatch/shared';
 import { useDevices } from '../../api/hooks';
 import { useNow } from '../../api/clock';
@@ -18,6 +19,7 @@ import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { DataTable, type DataColumn } from '../../components/admin/DataTable';
 import { PageHeader } from '../../layout/PageHeader';
 import { useSession } from '../../layout/session';
+import { androidBridge } from '../../lib/androidBridge';
 import { cx } from '../../lib/cx';
 import { COMPACT_QUERY, useMediaQuery } from '../../lib/useMediaQuery';
 import { batteryLabel, deviceStatusBadge, devicesSubtitle, isLowBattery, lastSignal } from './deviceText';
@@ -53,6 +55,7 @@ export default function DevicesPage() {
   const [registering, setRegistering] = useState(false);
   // no celular os dois botões cabem numa linha só com nomes curtos (o nome inteiro fica para leitores de tela)
   const compact = useMediaQuery(COMPACT_QUERY);
+  const bridge = androidBridge();
 
   const list = useMemo(() => sortDevices(devices.data ?? []), [devices.data]);
 
@@ -174,6 +177,19 @@ export default function DevicesPage() {
           ) : undefined
         }
       />
+
+      {bridge && (
+        <Button
+          size="lg"
+          variant="secondary"
+          block
+          icon={<Wifi size={18} strokeWidth={1.75} />}
+          onClick={() => bridge.trocarWifi()}
+          className={styles.wifiButton}
+        >
+          Trocar o Wi-Fi de uma pulseira
+        </Button>
+      )}
 
       <Card className={styles.card} aria-labelledby="ew-devices-title">
         <CardHeader title="Agora" titleId="ew-devices-title" />

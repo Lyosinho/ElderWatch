@@ -6,4 +6,7 @@
     <color name="alarm">#DF6230</color>
     <color name="alarm_dark">#B84E25</color>
     <color name="white">#FFFFFF</color>
+    <!-- texto do painel (ew-text e ew-text-2) -->
+    <color name="ink">#1D2326</color>
+    <color name="ink_soft">#4F5A5E</color>
 </resources>

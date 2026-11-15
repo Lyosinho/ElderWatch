@@ -29,6 +29,20 @@ tela cheia por cima da tela de bloqueio, até alguém responder. Decisão em
   (com ícones escuros) e a moldura da tela do alarme mantêm a margem e os ícones legíveis.
 * **Ajustes:** dentro do app, Ajustes → Notificações mostra "Pelo app", porque o Web Push não
   existe no WebView.
+* **Trocar o Wi-Fi de uma pulseira por perto** (Pulseiras → "Trocar o Wi-Fi de uma pulseira"; o
+  painel só mostra o botão dentro do app, pela ponte `window.ElderWatchAndroid.trocarWifi()`):
+  1. Dois toques no botão da pulseira abrem por 2 min a rede dela, com o nome do serial (`EW-0004`).
+     O app procura as redes `EW-` por perto. No Android 13+ pede "Dispositivos Wi-Fi por perto";
+     até o 12, a busca de redes exige a localização ligada.
+  2. Ao tocar numa pulseira, o Android pergunta se pode conectar nela (rede sem internet, senha
+     fixa `elderwatch`). O app usa a biblioteca oficial da Espressif
+     (`esp-idf-provisioning-android`, segurança 1 com o serial como prova de posse): a conversa vai
+     cifrada.
+  3. A pulseira mostra as redes que enxerga (só 2,4 GHz) e testa a escolhida antes de salvar.
+     Senha errada ou rede fora do alcance voltam para a lista, na mesma janela.
+  4. A tela roda num processo próprio (`:trocawifi`), porque a biblioteca prende o processo à rede
+     da pulseira, que não tem internet. O painel e o alarme seguem na rede normal, e o processo
+     termina ao fechar a tela.
 
 O backend não muda. O código fica em `apps/android/app/src/main/java/app/elderwatch/android`:
 
@@ -39,6 +53,7 @@ O backend não muda. O código fica em `apps/android/app/src/main/java/app/elder
 | `AlarmActivity.kt` | tela cheia do alarme |
 | `Notifications.kt` | canais: alarme (som de alarme, insistente) e aviso fixo de conexão |
 | `SseParser.kt`, `Alerts.kt` | leitura do tempo real e dos alertas (com testes em `app/src/test`) |
+| `TrocarWifiActivity.kt` | troca do Wi-Fi de uma pulseira por perto (processo `:trocawifi`) |
 
 ## Gerar o APK
 

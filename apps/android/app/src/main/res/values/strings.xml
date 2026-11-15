@@ -30,4 +30,37 @@
     <string name="perm_battery">Deixe o ElderWatch rodar sem restrição de bateria. Sem isso, o Android pode cortar a conexão e o alarme não toca.</string>
     <string name="perm_go">Abrir ajustes</string>
     <string name="perm_later">Agora não</string>
+
+    <string name="wifi_title">Trocar o Wi-Fi da pulseira</string>
+    <string name="wifi_search_hint">Dê dois toques rápidos no botão da pulseira. Ela vibra (duas curtas e uma longa) e fica visível para o celular por 2 minutos.\n\nProcurando pulseiras por perto…</string>
+    <string name="wifi_bracelet_item">Pulseira por perto · sinal %1$s</string>
+    <string name="wifi_connecting">Conectando o celular na %1$s. Se o Android perguntar, toque em Conectar.</string>
+    <string name="wifi_connect_failed">Não deu para conectar na %1$s. Ela ainda está com a janela aberta? Dê dois toques no botão de novo.</string>
+    <string name="wifi_reading_networks">Conectado na %1$s. Vendo as redes que ela enxerga…</string>
+    <string name="wifi_scan_failed">A %1$s não conseguiu procurar as redes. Tente de novo.</string>
+    <string name="wifi_pick_network">Escolha a rede para a %1$s. Só aparecem as de 2,4 GHz, que são as que a pulseira pega.</string>
+    <string name="wifi_network_secured">Com senha · sinal %1$s</string>
+    <string name="wifi_network_open">Aberta · sinal %1$s</string>
+    <string name="wifi_hidden_network">Outra rede</string>
+    <string name="wifi_hidden_network_detail">Rede oculta ou que não apareceu na lista</string>
+    <string name="wifi_network_name">Nome da rede</string>
+    <string name="wifi_password">Senha do Wi-Fi</string>
+    <string name="wifi_send">Enviar</string>
+    <string name="wifi_back">Voltar</string>
+    <string name="wifi_sending">Mandando a rede %1$s para a pulseira…</string>
+    <string name="wifi_testing">A %1$s está testando a rede %2$s. Ela só salva se conectar.</string>
+    <string name="wifi_wrong_password">Senha errada para %1$s. Confira e tente de novo.</string>
+    <string name="wifi_not_found">A pulseira não encontrou %1$s. A rede é de 2,4 GHz e está perto dela?</string>
+    <string name="wifi_failed">A troca não terminou. Dê dois toques na %1$s e tente de novo.</string>
+    <string name="wifi_done_title">Pronto</string>
+    <string name="wifi_done">A %1$s conectou em %2$s e guardou a rede. Ela reinicia em alguns segundos e volta a aparecer no painel.</string>
+    <string name="wifi_search_again">Procurar de novo</string>
+    <string name="wifi_search_again_detail">Dê dois toques no botão da pulseira antes</string>
+    <string name="wifi_cancel">Cancelar</string>
+    <string name="wifi_close">Fechar</string>
+    <string name="wifi_permission_denied">Sem a permissão de dispositivos por perto, o celular não consegue encontrar a pulseira. Permita nos ajustes do Android e abra esta tela de novo.</string>
+    <string name="wifi_location_off">Ligue a Localização do celular: até o Android 12, ele só mostra as redes por perto com ela ligada.</string>
+    <string name="wifi_signal_strong">forte</string>
+    <string name="wifi_signal_ok">bom</string>
+    <string name="wifi_signal_weak">fraco</string>
 </resources>

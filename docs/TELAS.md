@@ -76,6 +76,9 @@ borda, selos verde/roxo/laranja. Nenhuma cor nova. Textos em linguagem do dia a 
 * Cadastrar: modal com Serial (ex.: EW-0004) e Apelido → ao salvar mostra o token **uma única vez**
   com botão "Copiar" e o comando do console serial `token ewd.EW-0004.…`.
 * Cuidador vê só as pulseiras das pessoas vinculadas, sem ações.
+* Dentro do app Android (quando existe `window.ElderWatchAndroid`), qualquer pessoa vê, abaixo do
+  título, o botão secundário de largura total "Trocar o Wi-Fi de uma pulseira" (ícone `Wifi`), que
+  abre a tela nativa de troca de Wi-Fi (`docs/ANDROID.md`). No navegador ele não aparece.
 
 ## Detalhe da pulseira — `/pulseiras/:id`
 

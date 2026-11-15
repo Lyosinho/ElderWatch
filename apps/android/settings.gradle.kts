@@ -11,6 +11,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // provisionamento Wi-Fi da Espressif (troca de rede da pulseira) só é publicado no JitPack
+        maven { url = uri("https://jitpack.io") }
     }
 }
 
