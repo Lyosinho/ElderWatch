@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="910" viewBox="0 0 1500 910" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1500" height="910" fill="#ffffff"/>
+  <text x="60" y="70" font-size="34" font-weight="600" fill="#1c2326">Ligação da bateria na ESP32-C3</text>
+  <text x="60" y="106" font-size="18" fill="#5e6a6e">Faça tudo com o USB da ESP desligado. Cada cor é um caminho: vermelho = positivo da bateria, preto = GND, laranja = 3V3.</text>
+  <g transform="translate(0 40)">
+
+  <!-- TP4056 -->
+  <rect x="130" y="250" width="44" height="80" rx="6" fill="#b8c0c3" stroke="#8a9598" stroke-width="2"/>
+  <rect x="160" y="180" width="340" height="220" rx="14" fill="#2453a6"/>
+  <text x="300" y="282" font-size="26" font-weight="600" fill="#ffffff" text-anchor="middle">TP4056</text>
+  <text x="300" y="308" font-size="16" fill="#c9d6f0" text-anchor="middle">carregador</text>
+  <g fill="#c9a227">
+    <rect x="482" y="208" width="30" height="24" rx="4"/>
+    <rect x="482" y="256" width="30" height="24" rx="4"/>
+    <rect x="482" y="304" width="30" height="24" rx="4"/>
+    <rect x="482" y="352" width="30" height="24" rx="4"/>
+  </g>
+  <g font-size="17" font-weight="600" fill="#ffffff" text-anchor="end">
+    <text x="470" y="227">OUT+</text>
+    <text x="470" y="275">B+</text>
+    <text x="470" y="323">B−</text>
+    <text x="470" y="371">OUT−</text>
+  </g>
+  <text x="160" y="430" font-size="16" fill="#5e6a6e">o USB desta plaquinha carrega a bateria</text>
+  <text x="160" y="452" font-size="15" fill="#5e6a6e">confira os nomes escritos nela: OUT+, B+, B−, OUT−</text>
+
+  <!-- bateria -->
+  <rect x="590" y="258" width="12" height="20" fill="#8a9598"/>
+  <rect x="590" y="306" width="12" height="20" fill="#8a9598"/>
+  <rect x="600" y="246" width="200" height="92" rx="12" fill="#cfd6d9" stroke="#8a9598" stroke-width="3"/>
+  <text x="620" y="275" font-size="16" font-weight="700" fill="#d03b3b">+</text>
+  <text x="620" y="323" font-size="16" font-weight="700" fill="#1c2326">−</text>
+  <text x="710" y="286" font-size="20" font-weight="600" fill="#1c2326" text-anchor="middle">bateria LiPo</text>
+  <text x="710" y="312" font-size="15" fill="#5e6a6e" text-anchor="middle">3,7 V · 200 mAh</text>
+  <text x="700" y="234" font-size="15" fill="#5e6a6e" text-anchor="middle">já está soldada no B+ e no B−</text>
+
+  <!-- ESP32-C3 -->
+  <rect x="1253" y="156" width="60" height="22" rx="6" fill="#9aa3a6"/>
+  <rect x="1148" y="170" width="270" height="420" rx="22" fill="#20262a"/>
+  <g fill="#c9a227">
+    <rect x="1136" y="218" width="30" height="24" rx="4"/>
+    <rect x="1136" y="318" width="30" height="24" rx="4"/>
+    <rect x="1136" y="448" width="30" height="24" rx="4"/>
+  </g>
+  <g font-size="19" font-weight="600" fill="#ffffff">
+    <text x="1180" y="238">5V</text>
+    <text x="1180" y="338">G (GND)</text>
+    <text x="1180" y="468">3.3 (3V3)</text>
+  </g>
+  <text x="1283" y="520" font-size="26" font-weight="600" fill="#ffffff" text-anchor="middle">ESP32-C3</text>
+  <text x="1283" y="546" font-size="16" fill="#a7b1b3" text-anchor="middle">SuperMini</text>
+  <text x="1283" y="622" font-size="15" fill="#5e6a6e" text-anchor="middle">na placa, 5V, G e 3.3 ficam</text>
+  <text x="1283" y="642" font-size="15" fill="#5e6a6e" text-anchor="middle">um do lado do outro</text>
+
+  <!-- fios -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="7">
+    <path d="M512 268 H590" stroke="#d03b3b"/>
+    <path d="M512 316 H590" stroke="#1c2326"/>
+    <path d="M512 220 H550 V150 H860" stroke="#d03b3b"/>
+    <path d="M960 150 H1100 V230 H1136" stroke="#d03b3b"/>
+    <path d="M512 364 H940 V330 H1136" stroke="#1c2326"/>
+    <path d="M1010 460 H1136" stroke="#e08a1e"/>
+  </g>
+
+  <!-- diodo -->
+  <rect x="860" y="136" width="100" height="28" rx="6" fill="#1c2326"/>
+  <rect x="932" y="136" width="12" height="28" fill="#d8dddf"/>
+  <text x="910" y="118" font-size="19" font-weight="600" fill="#1c2326" text-anchor="middle">diodo 1N5819</text>
+  <text x="910" y="196" font-size="17" font-weight="600" fill="#b84a1e" text-anchor="middle">faixa prateada do lado da ESP</text>
+
+  <!-- capacitores -->
+  <g stroke="#9aa3a6" stroke-width="5" stroke-linecap="round">
+    <line x1="1010" y1="330" x2="1010" y2="354"/>
+    <line x1="1010" y1="436" x2="1010" y2="460"/>
+    <line x1="1080" y1="330" x2="1080" y2="372"/>
+    <line x1="1080" y1="418" x2="1080" y2="460"/>
+  </g>
+  <rect x="990" y="354" width="40" height="82" rx="8" fill="#1f3f6e"/>
+  <rect x="990" y="354" width="40" height="18" rx="4" fill="#c7d0d6"/>
+  <text x="1010" y="368" font-size="14" font-weight="700" fill="#1f3f6e" text-anchor="middle">−</text>
+  <text x="1010" y="398" font-size="11" fill="#ffffff" text-anchor="middle">100µF</text>
+  <text x="1010" y="412" font-size="11" fill="#ffffff" text-anchor="middle">50V</text>
+  <text x="1010" y="430" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">+</text>
+  <circle cx="1080" cy="395" r="23" fill="#d9a43b" stroke="#b07e22" stroke-width="2"/>
+  <text x="1080" y="400" font-size="13" font-weight="700" fill="#3a2a08" text-anchor="middle">103</text>
+  <circle cx="1010" cy="330" r="8" fill="#1c2326"/>
+  <circle cx="1080" cy="330" r="8" fill="#1c2326"/>
+  <circle cx="1010" cy="460" r="8" fill="#e08a1e"/>
+  <circle cx="1080" cy="460" r="8" fill="#e08a1e"/>
+  <text x="965" y="412" font-size="18" font-weight="600" fill="#1c2326" text-anchor="end">capacitor 100 µF</text>
+  <text x="965" y="435" font-size="16" font-weight="600" fill="#b84a1e" text-anchor="end">faixa (−) para o G</text>
+  <text x="965" y="458" font-size="16" fill="#5e6a6e" text-anchor="end">cerâmico 103: tanto faz o lado</text>
+
+  <!-- rotulos dos fios -->
+  <g font-size="18" font-weight="600">
+    <text x="580" y="138" fill="#d03b3b">positivo da bateria</text>
+    <text x="990" y="138" fill="#d03b3b">para o 5V</text>
+    <text x="620" y="392" fill="#1c2326">GND</text>
+    <text x="1085" y="490" fill="#e08a1e">3V3</text>
+  </g>
+
+  <!-- checagem -->
+  <rect x="60" y="680" width="1380" height="170" rx="14" fill="#fcefe8"/>
+  <text x="84" y="716" font-size="18" font-weight="600" fill="#b84a1e">Solde nesta ordem: capacitores, fio preto, diodo até o 5V. Por último, ligue o diodo no fio do OUT+: nessa hora a ESP liga sozinha.</text>
+  <text x="84" y="746" font-size="17" fill="#1c2326">Antes da última solda: multímetro em continuidade entre o 3.3 e o G. Um bipe curtinho é o capacitor carregando; apito sem parar é curto.</text>
+  <text x="84" y="776" font-size="17" fill="#1c2326">Nunca ligue a bateria no 3.3. Com o diodo no lugar, pode plugar o USB da ESP mesmo com a bateria ligada.</text>
+  <text x="84" y="806" font-size="17" fill="#1c2326">Os fios dos sensores e do motor que já estão no 3.3 e no G continuam onde estão. A chave, quando chegar, entra no fio do OUT+, antes do diodo.</text>
+  </g>
+</svg>

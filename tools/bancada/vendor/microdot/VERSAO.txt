@@ -1,0 +1,1 @@
+Microdot 2.7.0 (https://github.com/miguelgrinberg/microdot), so o necessario para servir arquivos e SSE.

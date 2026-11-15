@@ -1,0 +1,152 @@
+{
+ "image": "produto-explodido.png",
+ "width": 2400,
+ "height": 1600,
+ "coords": "pixels, origin top-left; x/y = centre of the part's on-screen box; anchor = a visible point on the part for a leader line; bbox = [left, top, right, bottom]",
+ "parts": {
+  "base": {
+   "label": "Caixa",
+   "x": 1200.2,
+   "y": 1283.6,
+   "anchor": [
+    1069.2,
+    1376.1
+   ],
+   "anchor_visible": true,
+   "bbox": [
+    914,
+    1063,
+    1486,
+    1504
+   ]
+  },
+  "lid": {
+   "label": "Tampa com anel SOS",
+   "x": 1200.0,
+   "y": 210.7,
+   "anchor": [
+    1201.4,
+    192.9
+   ],
+   "anchor_visible": true,
+   "bbox": [
+    893,
+    96,
+    1507,
+    325
+   ]
+  },
+  "ttp223": {
+   "label": "Botão SOS",
+   "x": 1221.7,
+   "y": 429.6,
+   "anchor": [
+    1221.7,
+    426.2
+   ],
+   "anchor_visible": true,
+   "bbox": [
+    1121,
+    389,
+    1323,
+    470
+   ]
+  },
+  "esp32": {
+   "label": "ESP32-C3 (Wi-Fi)",
+   "x": 1156.8,
+   "y": 586.8,
+   "anchor": [
+    1162.3,
+    558.5
+   ],
+   "anchor_visible": true,
+   "bbox": [
+    1010,
+    511,
+    1304,
+    663
+   ]
+  },
+  "gy291": {
+   "label": "Acelerômetro",
+   "x": 1321.8,
+   "y": 644.1,
+   "anchor": [
+    1321.8,
+    627.3
+   ],
+   "anchor_visible": true,
+   "bbox": [
+    1189,
+    584,
+    1455,
+    704
+   ]
+  },
+  "lipo": {
+   "label": "Bateria",
+   "x": 1304.7,
+   "y": 831.2,
+   "anchor": [
+    1306.5,
+    803.0
+   ],
+   "anchor_visible": true,
+   "bbox": [
+    1146,
+    735,
+    1463,
+    928
+   ]
+  },
+  "tp4056": {
+   "label": "Carregador USB-C",
+   "x": 1085.5,
+   "y": 820.7,
+   "anchor": [
+    1084.0,
+    786.0
+   ],
+   "anchor_visible": true,
+   "bbox": [
+    922,
+    739,
+    1250,
+    902
+   ]
+  },
+  "max30102": {
+   "label": "Sensor de batimentos e oxigenação",
+   "x": 1201.4,
+   "y": 995.8,
+   "anchor": [
+    1201.4,
+    977.2
+   ],
+   "anchor_visible": true,
+   "bbox": [
+    1073,
+    931,
+    1330,
+    1060
+   ]
+  },
+  "motor": {
+   "label": "Motor de vibração",
+   "x": 1028.4,
+   "y": 1018.4,
+   "anchor": [
+    1031.6,
+    1008.6
+   ],
+   "anchor_visible": true,
+   "bbox": [
+    955,
+    977,
+    1101,
+    1060
+   ]
+  }
+ }
+}

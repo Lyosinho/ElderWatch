@@ -1,0 +1,258 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1810" viewBox="0 0 2400 1810" font-family="Segoe UI, Arial, sans-serif">
+<rect width="2400" height="1810" fill="#ffffff"/>
+<text x="60" y="62" font-size="34" font-weight="600" fill="#1c2326">ElderWatch — ligação completa</text>
+<text x="60" y="98" font-size="18" fill="#5e6a6e">Faça tudo com o USB e a bateria desligados. Bolinha = ponto de solda. Onde um fio passa por cima do outro sem bolinha, eles não se tocam.</text>
+<text x="60" y="126" font-size="16" fill="#5e6a6e">Cores: laranja 3V3 · preto GND · vermelho bateria/5V · azul SDA · roxo SCL · rosa INT1 · verde-água toque · verde GPIO10 · marrom coletor · dourado nível da bateria. Siga sempre os nomes escritos em cada plaquinha.</text>
+<g transform="translate(0 60)">
+<path d="M1040 626 V130 H2265 V1480 H2008 V1440" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1040 626 V130 H2265 V1480 H2008 V1440" fill="none" stroke="#1c2326" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1120 626 V100 H2290 V1110 H2008 V1150" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1120 626 V100 H2290 V1110 H2008 V1150" fill="none" stroke="#e08a1e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1040 500 H420 V434 H398" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1040 500 H420 V434 H398" fill="none" stroke="#1c2326" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M398 330 H458" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M398 330 H458" fill="none" stroke="#d03b3b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M398 382 H458" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M398 382 H458" fill="none" stroke="#1c2326" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M398 278 H430 V250 H745 V228" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M398 278 H430 V250 H745 V228" fill="none" stroke="#d03b3b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M775 228 V290 H1200 V330" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M775 228 V290 H1200 V330" fill="none" stroke="#d03b3b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M960 290 V626" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M960 290 V626" fill="none" stroke="#d03b3b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1200 440 V626" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1200 440 V626" fill="none" stroke="#c48a12" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1200 500 H1240" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1200 500 H1240" fill="none" stroke="#c48a12" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1350 500 H1410 V130" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1350 500 H1410 V130" fill="none" stroke="#1c2326" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1040 520 H1054 M1040 585 H1066" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1040 520 H1054 M1040 585 H1066" fill="none" stroke="#1c2326" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1106 520 H1120 M1094 585 H1120" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1106 520 H1120 M1094 585 H1120" fill="none" stroke="#e08a1e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1566 330 H1540 V100" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1566 330 H1540 V100" fill="none" stroke="#e08a1e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1578 440 V490 H1750 V130" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1578 440 V490 H1750 V130" fill="none" stroke="#1c2326" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1915 100 V700 H1996 M1915 650 H1996" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1915 100 V700 H1996 M1915 650 H1996" fill="none" stroke="#e08a1e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1940 130 V600 H1996" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1940 130 V600 H1996" fill="none" stroke="#1c2326" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1280 626 V560 H1898 V750 H1996" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1280 626 V560 H1898 V750 H1996" fill="none" stroke="#d0457f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1520 626 V380 H1566" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1520 626 V380 H1566" fill="none" stroke="#1a9e96" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1850 100 V990 H1700 V1022 M1800 990 V1022" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1850 100 V990 H1700 V1022 M1800 990 V1022" fill="none" stroke="#e08a1e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1040 954 V1350 H1975 V900 H1996 M1975 1250 H1996" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1040 954 V1350 H1975 V900 H1996 M1975 1250 H1996" fill="none" stroke="#2a78d6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1120 954 V1330 H1960 V950 H1996 M1960 1205 H1996" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1120 954 V1330 H1960 V950 H1996 M1960 1205 H1996" fill="none" stroke="#7b4fc9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1360 954 V1260 H1600 V1185" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1360 954 V1260 H1600 V1185" fill="none" stroke="#2f8a62" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1560 1185 V1215 H1875 V130" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1560 1185 V1215 H1875 V130" fill="none" stroke="#1c2326" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1640 1185 H1700 V1100 M1700 1130 H1800 V1098" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1640 1185 H1700 V1100 M1700 1130 H1800 V1098" fill="none" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="960" cy="290" r="9" fill="#d03b3b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1200" cy="500" r="9" fill="#c48a12" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1040" cy="500" r="9" fill="#1c2326" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1040" cy="520" r="9" fill="#1c2326" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1040" cy="585" r="9" fill="#1c2326" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1120" cy="520" r="9" fill="#e08a1e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1120" cy="585" r="9" fill="#e08a1e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1410" cy="130" r="9" fill="#1c2326" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1750" cy="130" r="9" fill="#1c2326" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1875" cy="130" r="9" fill="#1c2326" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1940" cy="130" r="9" fill="#1c2326" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1540" cy="100" r="9" fill="#e08a1e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1850" cy="100" r="9" fill="#e08a1e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1915" cy="100" r="9" fill="#e08a1e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1915" cy="650" r="9" fill="#e08a1e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1975" cy="1250" r="9" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1960" cy="1205" r="9" fill="#7b4fc9" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1700" cy="990" r="9" fill="#e08a1e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1800" cy="990" r="9" fill="#e08a1e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1700" cy="1130" r="9" fill="#8b5a2b" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1800" cy="1130" r="9" fill="#8b5a2b" stroke="#ffffff" stroke-width="2"/>
+
+  <!-- TP4056 -->
+  <rect x="52" y="320" width="40" height="60" rx="6" fill="#b8c0c3" stroke="#8a9598" stroke-width="2"/>
+  <rect x="80" y="250" width="300" height="200" rx="14" fill="#2453a6"/>
+  <text x="215" y="342" font-size="26" font-weight="600" fill="#ffffff" text-anchor="middle">TP4056</text>
+  <text x="215" y="368" font-size="16" fill="#c9d6f0" text-anchor="middle">carregador</text>
+  <text x="215" y="476" font-size="15" fill="#5e6a6e" text-anchor="middle">o USB desta plaquinha carrega a bateria</text>
+  <g fill="#c9a227">
+    <rect x="370" y="266" width="28" height="24" rx="4"/><rect x="370" y="318" width="28" height="24" rx="4"/>
+    <rect x="370" y="370" width="28" height="24" rx="4"/><rect x="370" y="422" width="28" height="24" rx="4"/>
+  </g>
+  <g font-size="17" font-weight="600" fill="#ffffff" text-anchor="end">
+    <text x="360" y="284">OUT+</text><text x="360" y="336">B+</text><text x="360" y="388">B−</text><text x="360" y="440">OUT−</text>
+  </g>
+
+  <!-- bateria -->
+  <rect x="458" y="320" width="12" height="20" fill="#8a9598"/>
+  <rect x="458" y="372" width="12" height="20" fill="#8a9598"/>
+  <rect x="470" y="300" width="200" height="112" rx="12" fill="#cfd6d9" stroke="#8a9598" stroke-width="3"/>
+  <text x="484" y="336" font-size="16" font-weight="700" fill="#d03b3b">+</text>
+  <text x="484" y="388" font-size="16" font-weight="700" fill="#1c2326">−</text>
+  <text x="580" y="352" font-size="20" font-weight="600" fill="#1c2326" text-anchor="middle">bateria LiPo</text>
+  <text x="580" y="378" font-size="15" fill="#5e6a6e" text-anchor="middle">3,7 V · 200 mAh</text>
+  <text x="570" y="436" font-size="14" fill="#5e6a6e" text-anchor="middle">já soldada no B+ e no B−</text>
+
+  <!-- chave -->
+  <rect x="708" y="148" width="34" height="16" rx="3" fill="#c0c6c8"/>
+  <rect x="690" y="160" width="110" height="46" rx="6" fill="#2e3538"/>
+  <g stroke="#9aa3a6" stroke-width="5" stroke-linecap="round">
+    <line x1="715" y1="206" x2="715" y2="228"/><line x1="745" y1="206" x2="745" y2="228"/><line x1="775" y1="206" x2="775" y2="228"/>
+  </g>
+  <text x="745" y="132" font-size="18" font-weight="600" fill="#1c2326" text-anchor="middle">chave liga/desliga</text>
+  <g font-size="14" fill="#5e6a6e">
+    <text x="812" y="174">meio: fio do OUT+</text>
+    <text x="812" y="194">ponta: vai para o diodo</text>
+    <text x="812" y="214">sem a chave: ligue direto</text>
+  </g>
+
+  <!-- diodo 1N5819 -->
+  <rect x="946" y="380" width="28" height="90" rx="6" fill="#1c2326"/>
+  <rect x="946" y="452" width="28" height="12" fill="#d8dddf"/>
+  <text x="930" y="404" font-size="18" font-weight="600" fill="#1c2326" text-anchor="end">diodo 1N5819</text>
+  <text x="930" y="428" font-size="15" font-weight="600" fill="#b84a1e" text-anchor="end">faixa prateada para baixo</text>
+  <text x="930" y="448" font-size="14" fill="#5e6a6e" text-anchor="end">(lado da ESP)</text>
+
+  <!-- medidor da bateria -->
+  <rect x="1186" y="330" width="28" height="110" rx="10" fill="#e8d5a8" stroke="#b89a5e" stroke-width="2"/>
+  <rect x="1186" y="346" width="28" height="10" fill="#7b4a1e"/><rect x="1186" y="364" width="28" height="10" fill="#1c1c1c"/>
+  <rect x="1186" y="382" width="28" height="10" fill="#e0b000"/><rect x="1186" y="418" width="28" height="8" fill="#c9a227"/>
+  <rect x="1240" y="486" width="110" height="28" rx="10" fill="#e8d5a8" stroke="#b89a5e" stroke-width="2"/>
+  <rect x="1256" y="486" width="10" height="28" fill="#7b4a1e"/><rect x="1274" y="486" width="10" height="28" fill="#1c1c1c"/>
+  <rect x="1292" y="486" width="10" height="28" fill="#e0b000"/><rect x="1328" y="486" width="8" height="28" fill="#c9a227"/>
+  <text x="1228" y="352" font-size="15" font-weight="600" fill="#1c2326">medidor da bateria</text>
+  <text x="1228" y="372" font-size="13" fill="#5e6a6e">(opcional) 2 × 100 kΩ</text>
+  <text x="1228" y="390" font-size="13" fill="#5e6a6e">marrom, preto, amarelo</text>
+
+  <!-- capacitores -->
+  <text x="1080" y="499" font-size="11" font-weight="600" fill="#1c2326" text-anchor="middle">100 µF</text>
+  <rect x="1054" y="506" width="52" height="28" rx="6" fill="#1f3f6e"/>
+  <rect x="1054" y="506" width="14" height="28" fill="#c7d0d6"/>
+  <text x="1061" y="525" font-size="13" font-weight="700" fill="#1f3f6e" text-anchor="middle">−</text>
+  <text x="1092" y="525" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">+</text>
+  <circle cx="1080" cy="585" r="14" fill="#d9a43b" stroke="#b07e22" stroke-width="2"/>
+  <text x="1080" y="589" font-size="10" font-weight="700" fill="#3a2a08" text-anchor="middle">103</text>
+
+  <!-- ESP32-C3 SuperMini, vista de cima -->
+  <rect x="846" y="745" width="44" height="90" rx="10" fill="#9aa3a6"/>
+  <rect x="880" y="640" width="700" height="300" rx="26" fill="#20262a"/>
+  <text x="1230" y="790" font-size="30" font-weight="600" fill="#ffffff" text-anchor="middle">ESP32-C3</text>
+  <text x="1230" y="818" font-size="17" fill="#a7b1b3" text-anchor="middle">SuperMini</text>
+  <text x="1230" y="852" font-size="14" fill="#a7b1b3" text-anchor="middle">vista de cima (lado do chip), USB-C à esquerda</text>
+  <g fill="#c9a227">
+    <rect x="946" y="626" width="28" height="28" rx="4"/><rect x="1026" y="626" width="28" height="28" rx="4"/>
+    <rect x="1106" y="626" width="28" height="28" rx="4"/><rect x="1186" y="626" width="28" height="28" rx="4"/>
+    <rect x="1266" y="626" width="28" height="28" rx="4"/><rect x="1506" y="626" width="28" height="28" rx="4"/>
+    <rect x="1026" y="926" width="28" height="28" rx="4"/><rect x="1106" y="926" width="28" height="28" rx="4"/>
+    <rect x="1346" y="926" width="28" height="28" rx="4"/>
+  </g>
+  <g fill="#5d6669">
+    <rect x="1346" y="626" width="28" height="28" rx="4"/><rect x="1426" y="626" width="28" height="28" rx="4"/>
+    <rect x="946" y="926" width="28" height="28" rx="4"/><rect x="1186" y="926" width="28" height="28" rx="4"/>
+    <rect x="1266" y="926" width="28" height="28" rx="4"/><rect x="1426" y="926" width="28" height="28" rx="4"/>
+    <rect x="1506" y="926" width="28" height="28" rx="4"/>
+  </g>
+  <g font-size="18" font-weight="600" fill="#ffffff" text-anchor="middle">
+    <text x="960" y="684">5V</text><text x="1040" y="684">G</text><text x="1120" y="684">3.3</text>
+    <text x="1200" y="684">4</text><text x="1280" y="684">3</text><text x="1520" y="684">0</text>
+    <text x="1040" y="910">6</text><text x="1120" y="910">7</text><text x="1360" y="910">10</text>
+  </g>
+  <g font-size="18" font-weight="600" fill="#6f7a7d" text-anchor="middle">
+    <text x="1360" y="684">2</text><text x="1440" y="684">1</text><text x="960" y="910">5</text>
+    <text x="1200" y="910">8</text><text x="1280" y="910">9</text><text x="1440" y="910">20</text><text x="1520" y="910">21</text>
+  </g>
+
+  <!-- botao de toque TTP223 -->
+  <text x="1650" y="288" font-size="15" font-weight="600" fill="#1c2326" text-anchor="middle">botão de toque TTP223</text>
+  <rect x="1580" y="300" width="140" height="160" rx="12" fill="#a8323e"/>
+  <circle cx="1670" cy="380" r="34" fill="#d98a92" stroke="#f2c6cb" stroke-width="3"/>
+  <g fill="#c9a227">
+    <rect x="1566" y="320" width="24" height="20" rx="3"/><rect x="1566" y="370" width="24" height="20" rx="3"/>
+    <rect x="1566" y="420" width="24" height="20" rx="3"/>
+  </g>
+  <g font-size="13" font-weight="700" fill="#ffffff">
+    <text x="1596" y="335">VCC</text><text x="1596" y="385">I/O</text><text x="1596" y="435">GND</text>
+  </g>
+
+  <!-- GY-291 / ADXL345 -->
+  <rect x="2010" y="572" width="230" height="406" rx="12" fill="#3b3f9e"/>
+  <g fill="#c9a227">
+    <rect x="1996" y="590" width="24" height="20" rx="3"/><rect x="1996" y="640" width="24" height="20" rx="3"/>
+    <rect x="1996" y="690" width="24" height="20" rx="3"/><rect x="1996" y="740" width="24" height="20" rx="3"/>
+    <rect x="1996" y="790" width="24" height="20" rx="3"/><rect x="1996" y="840" width="24" height="20" rx="3"/>
+    <rect x="1996" y="890" width="24" height="20" rx="3"/><rect x="1996" y="940" width="24" height="20" rx="3"/>
+  </g>
+  <path d="M2018 850 H2030 V600 H2018" fill="none" stroke="#1c2326" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-size="14" font-weight="700" fill="#ffffff">
+    <text x="2044" y="605">GND</text><text x="2044" y="655">VCC</text><text x="2044" y="705">CS</text>
+    <text x="2044" y="755">INT1</text><text x="2044" y="805">INT2 <tspan font-weight="400" fill="#c9cdf2">(não liga)</tspan></text>
+    <text x="2044" y="855">SDO <tspan font-weight="400" fill="#c9cdf2">(ponte no GND)</tspan></text>
+    <text x="2044" y="905">SDA</text><text x="2044" y="955">SCL</text>
+  </g>
+  <text x="2165" y="700" font-size="24" font-weight="600" fill="#ffffff" text-anchor="middle">GY-291</text>
+  <text x="2165" y="726" font-size="14" fill="#c9cdf2" text-anchor="middle">acelerômetro</text>
+  <text x="2165" y="746" font-size="13" fill="#c9cdf2" text-anchor="middle">ADXL345</text>
+
+  <!-- MAX30102 -->
+  <rect x="2010" y="1132" width="230" height="326" rx="12" fill="#2f7d4a"/>
+  <rect x="2138" y="1380" width="44" height="34" rx="6" fill="#111111"/>
+  <circle cx="2150" cy="1397" r="5" fill="#d03b3b"/>
+  <g fill="#c9a227">
+    <rect x="1996" y="1150" width="24" height="20" rx="3"/><rect x="1996" y="1195" width="24" height="20" rx="3"/>
+    <rect x="1996" y="1240" width="24" height="20" rx="3"/><rect x="1996" y="1285" width="24" height="20" rx="3"/>
+    <rect x="1996" y="1330" width="24" height="20" rx="3"/><rect x="1996" y="1375" width="24" height="20" rx="3"/>
+    <rect x="1996" y="1420" width="24" height="20" rx="3"/>
+  </g>
+  <g font-size="14" font-weight="700" fill="#ffffff">
+    <text x="2030" y="1165">VIN</text><text x="2030" y="1210">SCL</text><text x="2030" y="1255">SDA</text>
+    <text x="2030" y="1300">INT <tspan font-weight="400" fill="#cfe8d6">(não liga)</tspan></text>
+    <text x="2030" y="1345">IRD <tspan font-weight="400" fill="#cfe8d6">(não liga)</tspan></text>
+    <text x="2030" y="1390">RD <tspan font-weight="400" fill="#cfe8d6">(não liga)</tspan></text>
+    <text x="2030" y="1435">GND</text>
+  </g>
+  <text x="2165" y="1200" font-size="21" font-weight="600" fill="#ffffff" text-anchor="middle">MAX30102</text>
+  <text x="2165" y="1224" font-size="13" fill="#cfe8d6" text-anchor="middle">batimento e oxigênio</text>
+
+  <!-- motor: transistor, resistor, motor e diodo -->
+  <path d="M1552 1145 V1098 Q1552 1080 1572 1080 H1628 Q1648 1080 1648 1098 V1145 Z" fill="#1c2326"/>
+  <text x="1600" y="1104" font-size="11" fill="#ffffff" text-anchor="middle">2N2222A</text>
+  <g font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">
+    <text x="1564" y="1136">E</text><text x="1600" y="1136">B</text><text x="1636" y="1136">C</text>
+  </g>
+  <g stroke="#9aa3a6" stroke-width="5" stroke-linecap="round">
+    <line x1="1560" y1="1145" x2="1560" y2="1185"/><line x1="1600" y1="1145" x2="1600" y2="1185"/><line x1="1640" y1="1145" x2="1640" y2="1185"/>
+  </g>
+  <text x="1540" y="1112" font-size="14" font-weight="600" fill="#1c2326" text-anchor="end">transistor 2N2222A</text>
+  <text x="1540" y="1130" font-size="13" fill="#5e6a6e" text-anchor="end">lado reto virado para você</text>
+  <rect x="1400" y="1246" width="120" height="28" rx="10" fill="#e8d5a8" stroke="#b89a5e" stroke-width="2"/>
+  <rect x="1418" y="1246" width="10" height="28" fill="#7b4a1e"/><rect x="1436" y="1246" width="10" height="28" fill="#1c1c1c"/>
+  <rect x="1454" y="1246" width="10" height="28" fill="#d03b3b"/><rect x="1494" y="1246" width="8" height="28" fill="#c9a227"/>
+  <text x="1460" y="1302" font-size="14" fill="#5e6a6e" text-anchor="middle">resistor 1 kΩ (marrom, preto, vermelho)</text>
+  <circle cx="1700" cy="1060" r="40" fill="#c0c6c8" stroke="#8a9598" stroke-width="3"/>
+  <circle cx="1700" cy="1060" r="27" fill="#d8dddf"/>
+  <text x="1700" y="1069" font-size="24" font-weight="700" fill="#3a4346" text-anchor="middle">M</text>
+  <text x="1650" y="1040" font-size="16" font-weight="600" fill="#1c2326" text-anchor="end">motor de vibração</text>
+  <text x="1650" y="1060" font-size="13" fill="#5e6a6e" text-anchor="end">fios em qualquer lado</text>
+  <rect x="1788" y="1022" width="24" height="76" rx="8" fill="#d0624f"/>
+  <rect x="1788" y="1030" width="24" height="10" fill="#1c2326"/>
+  <text x="1722" y="1160" font-size="14" font-weight="600" fill="#1c2326">diodo 1N4148</text>
+  <text x="1722" y="1178" font-size="13" font-weight="600" fill="#b84a1e">faixa preta para cima</text>
+
+  <!-- rotulos -->
+  <g font-size="15" font-weight="700">
+    <text x="972" y="560" fill="#d03b3b">5V</text>
+    <text x="1212" y="610" fill="#c48a12">nível</text>
+    <text x="1420" y="550" fill="#d0457f">INT1</text>
+    <text x="1372" y="1000" fill="#2f8a62">GPIO10</text>
+    <text x="2245" y="92" fill="#e08a1e" text-anchor="end">trilho 3V3 (sai do pino 3.3)</text>
+    <text x="2245" y="154" fill="#1c2326" text-anchor="end">trilho GND (sai do pino G)</text>
+  </g>
+
+  <!-- lista de conferencia -->
+  <rect x="60" y="1500" width="2280" height="230" rx="14" fill="#fcefe8"/>
+  <g font-size="17" font-weight="700" fill="#b84a1e">
+    <text x="90" y="1536">Energia</text><text x="840" y="1536">Sensores e botão</text><text x="1590" y="1536">Motor</text>
+  </g>
+  <g font-size="15" fill="#1c2326">
+    <text x="90" y="1562">☐ OUT+ do TP4056 → pino do meio da chave</text>
+    <text x="90" y="1586">☐ ponta da chave → diodo 1N5819 → 5V (faixa do lado da ESP)</text>
+    <text x="90" y="1610">☐ OUT− do TP4056 → G</text>
+    <text x="90" y="1634">☐ 100 µF (faixa no G) e 103 entre o 3.3 e o G</text>
+    <text x="90" y="1658">☐ medidor: 100 kΩ da chave ao 4, outro 100 kΩ do 4 ao G</text>
+    <text x="840" y="1562">☐ GY-291: VCC e CS → 3.3 · GND e SDO → G</text>
+    <text x="840" y="1586">☐ GY-291: SDA → 6 · SCL → 7 · INT1 → 3</text>
+    <text x="840" y="1610">☐ MAX30102: VIN → 3.3 · GND → G · SDA → 6 · SCL → 7</text>
+    <text x="840" y="1634">☐ TTP223: VCC → 3.3 · GND → G · I/O → 0</text>
+    <text x="840" y="1658" fill="#5e6a6e">Os trilhos podem ser fios emendados de plaquinha em plaquinha.</text>
+    <text x="1590" y="1562">☐ 10 → resistor 1 kΩ → B do transistor</text>
+    <text x="1590" y="1586">☐ E do transistor → G</text>
+    <text x="1590" y="1610">☐ C do transistor → motor e diodo 1N4148</text>
+    <text x="1590" y="1634">☐ outro fio do motor e faixa do 1N4148 → 3.3</text>
+  </g>
+  <text x="90" y="1696" font-size="16" font-weight="600" fill="#b84a1e">Antes de ligar: multímetro em continuidade entre o 3.3 e o G (bipe curto = capacitor carregando; apito sem parar = curto). Nunca ligue a bateria no 3.3.</text>
+  <text x="90" y="1720" font-size="15" fill="#1c2326">Solde o fio do OUT+ por último: nessa hora a ESP liga. Com o diodo no lugar, pode plugar o USB da ESP com a bateria ligada.</text>
+
+</g>
+</svg>

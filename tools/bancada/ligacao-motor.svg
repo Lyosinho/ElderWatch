@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1500" height="900" fill="#ffffff"/>
+  <text x="60" y="70" font-size="34" font-weight="600" fill="#1c2326">Ligação do motor de vibração na ESP32-C3</text>
+  <text x="60" y="106" font-size="18" fill="#5e6a6e">Faça tudo com o USB desligado. Cada cor é um caminho: vermelho = 3V3, preto = GND, verde = sinal do GPIO10, azul = coletor do transistor.</text>
+
+  <!-- ESP32-C3 -->
+  <rect x="60" y="170" width="270" height="580" rx="22" fill="#20262a"/>
+  <text x="185" y="300" font-size="26" font-weight="600" fill="#ffffff" text-anchor="middle">ESP32-C3</text>
+  <text x="185" y="328" font-size="16" fill="#a7b1b3" text-anchor="middle">SuperMini</text>
+  <text x="185" y="390" font-size="15" fill="#a7b1b3" text-anchor="middle">procure na placa os pinos</text>
+  <text x="185" y="410" font-size="15" fill="#a7b1b3" text-anchor="middle">escritos 3.3, G e 10</text>
+  <g font-size="19" font-weight="600" fill="#ffffff" text-anchor="end">
+    <rect x="312" y="228" width="30" height="24" rx="4" fill="#c9a227"/>
+    <text x="300" y="248">3.3 (3V3)</text>
+    <rect x="312" y="563" width="30" height="24" rx="4" fill="#c9a227"/>
+    <text x="300" y="583">G (GND)</text>
+    <rect x="312" y="668" width="30" height="24" rx="4" fill="#c9a227"/>
+    <text x="300" y="688">10 (GPIO10)</text>
+  </g>
+
+  <!-- fios -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="7">
+    <path d="M342 240 H1180" stroke="#d03b3b"/>
+    <path d="M342 575 H760" stroke="#1c2326"/>
+    <path d="M342 680 H565" stroke="#2f8a62"/>
+    <path d="M715 680 H800 V575" stroke="#2f8a62"/>
+    <path d="M840 575 H1000 V440 H1180" stroke="#2a78d6"/>
+    <path d="M1040 240 V288" stroke="#d03b3b"/>
+    <path d="M1040 372 V440" stroke="#2a78d6"/>
+  </g>
+  <g stroke="#9aa3a6" stroke-width="5" stroke-linecap="round">
+    <line x1="1180" y1="240" x2="1180" y2="292"/>
+    <line x1="1180" y1="368" x2="1180" y2="440"/>
+    <line x1="760" y1="505" x2="760" y2="575"/>
+    <line x1="800" y1="505" x2="800" y2="575"/>
+    <line x1="840" y1="505" x2="840" y2="575"/>
+  </g>
+  <circle cx="1040" cy="240" r="9" fill="#d03b3b"/>
+  <circle cx="1180" cy="240" r="9" fill="#d03b3b"/>
+  <circle cx="1040" cy="440" r="9" fill="#2a78d6"/>
+  <circle cx="1180" cy="440" r="9" fill="#2a78d6"/>
+
+  <!-- rotulos dos fios -->
+  <g font-size="18" font-weight="600">
+    <text x="560" y="226" fill="#d03b3b">3V3</text>
+    <text x="520" y="561" fill="#1c2326">GND</text>
+    <text x="420" y="666" fill="#2f8a62">GPIO10</text>
+    <text x="880" y="561" fill="#2a78d6">coletor</text>
+  </g>
+
+  <!-- motor -->
+  <circle cx="1040" cy="330" r="44" fill="#c0c6c8" stroke="#8a9598" stroke-width="3"/>
+  <circle cx="1040" cy="330" r="30" fill="#d8dddf"/>
+  <text x="1040" y="340" font-size="28" font-weight="700" fill="#3a4346" text-anchor="middle">M</text>
+  <text x="980" y="316" font-size="19" font-weight="600" fill="#1c2326" text-anchor="end">motor de vibração</text>
+  <text x="980" y="340" font-size="16" fill="#5e6a6e" text-anchor="end">tanto faz qual fio vai em cima</text>
+
+  <!-- diodo -->
+  <rect x="1166" y="290" width="28" height="80" rx="6" fill="#1c2326"/>
+  <rect x="1166" y="297" width="28" height="12" fill="#d8dddf"/>
+  <text x="1215" y="312" font-size="19" font-weight="600" fill="#1c2326">diodo</text>
+  <text x="1215" y="338" font-size="17" fill="#b84a1e" font-weight="600">faixa prateada para CIMA</text>
+  <text x="1215" y="362" font-size="16" fill="#5e6a6e">(lado do 3V3)</text>
+  <text x="1215" y="410" font-size="16" fill="#5e6a6e">fica do lado do motor, ligando</text>
+  <text x="1215" y="432" font-size="16" fill="#5e6a6e">os mesmos dois pontos que ele</text>
+
+  <!-- transistor 2N2222A visto de frente -->
+  <path d="M752 505 V438 Q752 420 772 420 H828 Q848 420 848 438 V505 Z" fill="#1c2326"/>
+  <text x="800" y="452" font-size="13" fill="#ffffff" text-anchor="middle">2N2222A</text>
+  <text x="760" y="496" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">E</text>
+  <text x="800" y="496" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">B</text>
+  <text x="840" y="496" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">C</text>
+  <text x="735" y="446" font-size="19" font-weight="600" fill="#1c2326" text-anchor="end">transistor 2N2222A</text>
+  <text x="735" y="470" font-size="16" fill="#5e6a6e" text-anchor="end">lado reto virado para você,</text>
+  <text x="735" y="491" font-size="16" fill="#5e6a6e" text-anchor="end">pernas para baixo</text>
+
+  <!-- resistor -->
+  <rect x="565" y="666" width="150" height="28" rx="12" fill="#e8d5a8" stroke="#b89a5e" stroke-width="2"/>
+  <rect x="590" y="666" width="12" height="28" fill="#7b4a1e"/>
+  <rect x="615" y="666" width="12" height="28" fill="#1c1c1c"/>
+  <rect x="640" y="666" width="12" height="28" fill="#d03b3b"/>
+  <rect x="685" y="666" width="10" height="28" fill="#c9a227"/>
+  <text x="640" y="726" font-size="19" font-weight="600" fill="#1c2326" text-anchor="middle">resistor 1 kΩ</text>
+  <text x="640" y="749" font-size="16" fill="#5e6a6e" text-anchor="middle">marrom, preto, vermelho</text>
+
+  <text x="1000" y="640" font-size="17" fill="#1c2326">E = emissor → GND</text>
+  <text x="1000" y="666" font-size="17" fill="#1c2326">B = base → resistor → GPIO10</text>
+  <text x="1000" y="692" font-size="17" fill="#1c2326">C = coletor → motor e diodo</text>
+
+  <!-- checagem -->
+  <rect x="60" y="790" width="1380" height="84" rx="14" fill="#fcefe8"/>
+  <text x="84" y="824" font-size="18" font-weight="600" fill="#b84a1e">Antes de ligar o USB: multímetro em continuidade entre o 3V3 e o GND da ESP. Não pode apitar.</text>
+  <text x="84" y="852" font-size="17" fill="#1c2326">Se apitar, tem curto: o erro mais comum é o diodo invertido (a faixa tem que ficar no 3V3). Nunca ligue o motor direto no GPIO.</text>
+</svg>

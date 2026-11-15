@@ -21,9 +21,13 @@ repositório reúne todo o software do projeto: o firmware da pulseira, o backen
 | **Firmware da pulseira** | [`firmware/`](firmware) | C++/Arduino na ESP32-C3: detecção de quedas, SOS, janela de 15 s com vibração, batimentos e oxigenação, fila offline, telemetria HTTPS e atualização remota com retorno automático |
 | **Backend** | [`apps/api/`](apps/api) | API do painel e da pulseira, motor de alertas (quem avisar, quando e por onde), escalonamento, tempo real, push, SMS, OTA, relatórios e LGPD |
 | **Painel web** | [`apps/web/`](apps/web) | Painel responsivo (PWA) de quem cuida, fiel às telas da apresentação, com a tela de socorro no celular |
+| App Android | [`apps/android/`](apps/android) | O painel no celular com um alarme nativo: quedas e SOS tocam como despertador, em tela cheia, até alguém responder |
 | Simulador de pulseira | [`apps/simulator/`](apps/simulator) | Pulseira virtual que fala o mesmo protocolo, para testar e apresentar sem o hardware |
 | Contrato compartilhado | [`packages/shared/`](packages/shared) | Esquemas do protocolo e da API e a formatação em português, usados pelo backend, pelo painel e pelo simulador |
 | Fidelidade visual | [`tools/pixel/`](tools/pixel) | Telas de referência dos slides e ferramentas de comparação pixel a pixel |
+| Caixa 3D | [`hardware/caixa/`](hardware/caixa) | Caixa da pulseira em OpenSCAD, pronta para imprimir, com conferência de encaixe e visualizador 3D |
+| Renders | [`hardware/renders/`](hardware/renders) | Imagens e vídeos do produto feitos no Blender |
+| Bancada | [`tools/bancada/`](tools/bancada) | Firmware de teste em MicroPython e a página ao vivo dos sensores, usados para validar o protótipo |
 
 ## Como funciona
 
@@ -141,11 +145,18 @@ elderwatch/
 ├── apps/
 │   ├── api/          backend (Fastify, Drizzle, PostgreSQL ou PGlite)
 │   ├── web/          painel (React + Vite, PWA)
+│   ├── android/      app Android (Kotlin): o painel num WebView e o alarme nativo
 │   └── simulator/    pulseira virtual (CLI)
 ├── packages/
 │   └── shared/       contrato: domínio, esquemas Zod, formatação pt-BR
 ├── firmware/         PlatformIO (ESP32-C3, Arduino)
-├── tools/pixel/      telas de referência e comparação visual
+├── hardware/
+│   ├── caixa/        caixa da pulseira (OpenSCAD e STL para imprimir)
+│   └── renders/      imagens e vídeos do produto (Blender)
+├── tools/
+│   ├── pixel/        telas de referência e comparação visual
+│   ├── imagens/      artes do site em AVIF e WebP
+│   └── bancada/      firmware de teste (MicroPython) e página ao vivo dos sensores
 ├── deploy/           Caddyfile (HTTPS)
 ├── docs/             documentação (pt-BR) e documentos originais do projeto
 ├── Dockerfile, docker-compose.yml

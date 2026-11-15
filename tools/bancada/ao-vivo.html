@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batimento ao vivo · ElderWatch</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ElderWatch">
+<meta name="theme-color" content="#EDF0F0">
+<link rel="apple-touch-icon" href="/icone.png">
+<link rel="icon" href="/icone.png">
+<link rel="stylesheet" href="/painel/style.css">
+<style>
+  .live { max-width: 1180px; margin: 0 auto; padding: 34px 44px 40px; display: flex; flex-direction: column; gap: 24px; }
+  .live .topline p { margin-top: 6px; }
+  .chips { display: flex; gap: 8px; flex-shrink: 0; }
+  .chips .chip { white-space: nowrap; }
+  .takeover.sos { grid-template-columns: 1fr; }
+  .takeover[hidden] { display: none; }
+  .hero { display: flex; align-items: center; gap: 28px; }
+  .heart { display: grid; place-items: center; color: var(--ink); transition: transform .14s ease-out; }
+  .heart svg.lucide { width: 60px; height: 60px; stroke-width: 1.6; }
+  .heart.beat { transform: scale(1.18); }
+  .bpm { font-family: "Inter Display", "Inter", sans-serif; font-weight: 600; font-size: 104px; line-height: .95; letter-spacing: -0.035em; }
+  .bpm .vazio { color: var(--line); }
+  .bpm .antigo { color: var(--muted); }
+  .bpm small { font-family: "Inter", sans-serif; font-size: 22px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 10px; }
+  .hero .nota-bpm { color: var(--muted); font-size: 14px; margin-top: 10px; max-width: 34ch; }
+  .hero .vital { margin-left: auto; }
+  .beats li { grid-template-columns: 74px 1fr auto; }
+  .beats .at { color: var(--muted); font-size: 14px; }
+  .beats .valor { font-weight: 600; }
+  .beats .fora { color: var(--faint); font-weight: 400; }
+  .beats .vazio { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+  .grafico { position: relative; }
+  .grafico canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--r-s); }
+  .grafico canvas:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .wave { height: 280px; }
+  .tacograma, .aceleracao { height: 210px; }
+  .ritmo-corpo .vitals + .vitals { margin-top: 18px; }
+  .cena { position: relative; height: 340px; border-radius: var(--r-m); background: var(--page); }
+  .cena canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cena .carregando { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+  .ritmo-corpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 34px; align-items: start; }
+  .ritmo-corpo .explicacao { font-size: 15px; max-width: 52ch; }
+  .ritmo-corpo .vitals { margin-top: 20px; }
+  .ritmo-corpo .vital .value { font-size: 30px; }
+  .aviso { margin-top: 20px; font-size: 13px; color: var(--muted); max-width: 60ch; }
+  .legenda { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .legenda .chave { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .legenda .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--care); }
+  .tip {
+    position: absolute; top: 4px; pointer-events: none; white-space: nowrap;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-s);
+    padding: 6px 10px; font-size: 13px; box-shadow: 0 6px 18px rgba(28, 35, 38, .08);
+  }
+  .tip strong { font-weight: 600; }
+  .tip span { color: var(--muted); }
+  @media (max-width: 720px) {
+    .live { padding: 18px 12px 28px; gap: 14px; }
+    .topline { flex-direction: column; align-items: flex-start; gap: 12px; }
+    h1 { font-size: 26px; }
+    .chips { flex-wrap: wrap; }
+    .two, .ritmo-corpo { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .panel { padding: 18px 16px; }
+    .panel-head { flex-wrap: wrap; gap: 6px 12px; }
+    .hero { flex-wrap: wrap; gap: 14px 18px; }
+    .hero > div:not(.vital) { flex: 1; min-width: 0; }
+    .hero .vital { margin-left: 0; padding-left: 0; border-left: 0; flex-basis: 100%; }
+    .bpm { font-size: 80px; }
+    .vital { padding: 4px 12px; }
+    .vital .value { font-size: 26px; }
+    .ritmo-corpo .vital .value { font-size: 24px; }
+    .wave { height: 200px; }
+    .cena { height: 300px; }
+  }
+</style>
+</head>
+<body>
+<main class="live">
+  <header class="topline">
+    <div>
+      <h1>Batimento ao vivo</h1>
+      <p class="muted">Sensores do relógio lidos pela ESP32: pulso (MAX30102), movimento (ADXL345) e botão SOS (TTP223).</p>
+    </div>
+    <div class="chips">
+      <span class="chip" id="botao-chip"><span class="ring"></span><span id="botao-texto">Botão não ligado</span></span>
+      <span class="chip care" id="estado"><span class="ring care" id="estado-anel"></span><span id="estado-texto">Conectando à placa</span></span>
+    </div>
+  </header>
+
+  <section class="takeover on-sos sos" id="sos" hidden>
+    <div>
+      <h1>SOS acionado</h1>
+      <p id="sos-texto">O botão ficou pressionado por 3 segundos.</p>
+      <div class="actions"><button class="btn primary" id="sos-ok" type="button">Ok, visto</button></div>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="panel hero">
+      <span class="heart" id="coracao"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg></span>
+      <div>
+        <div class="bpm"><span id="bpm" class="vazio">—</span><small>bpm</small></div>
+        <p class="nota-bpm" id="nota">Esperando os dados da placa.</p>
+      </div>
+      <div class="vital">
+        <div class="label"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>Oxigenação</div>
+        <div class="value"><span id="spo2">—</span><small>%</small></div>
+        <div class="note">estimativa, sem calibração</div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Últimas batidas</h2><span class="muted" style="font-size:13.5px">tempo desde a batida anterior</span></div>
+      <ul class="rows beats" id="batidas"><li><span class="vazio">Nenhuma batida ainda.</span></li></ul>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Onda de pulso</h2>
+      <span class="muted" style="font-size:13.5px">luz infravermelha refletida pela pele, filtrada · cada ponto é uma batida detectada</span>
+    </div>
+    <div class="grafico wave">
+      <canvas id="onda" tabindex="0" aria-label="Onda de pulso dos últimos 5 segundos. Use as setas para percorrer."></canvas>
+      <div class="tip" id="dica" hidden></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Ritmo</h2>
+      <span class="chip" id="ritmo-chip"><span class="ring" id="ritmo-anel"></span><span id="ritmo-titulo">Analisando o ritmo</span></span>
+    </div>
+    <div class="ritmo-corpo">
+      <div>
+        <p class="explicacao" id="ritmo-explicacao">Encoste o sensor na pele para começar.</p>
+        <div class="vitals">
+          <div class="vital"><div class="label">Batidas analisadas</div><div class="value" id="ritmo-batidas">0</div></div>
+          <div class="vital"><div class="label">Fora do ritmo</div><div class="value" id="ritmo-fora">—</div></div>
+          <div class="vital"><div class="label">Variação</div><div class="value"><span id="ritmo-variacao">—</span><small>ms</small></div></div>
+        </div>
+        <p class="aviso">Estimativa pelo pulso, não é diagnóstico: arritmia só se confirma com eletrocardiograma. Movimento atrapalha a leitura.</p>
+      </div>
+      <div>
+        <div class="legenda"><span>Intervalo entre as últimas batidas, da mais antiga à mais recente</span><span class="chave"><span class="ponto"></span>fora do ritmo</span></div>
+        <div class="grafico tacograma">
+          <canvas id="tacograma" tabindex="0" aria-label="Intervalo entre as últimas batidas. Use as setas para percorrer."></canvas>
+          <div class="tip" id="dica-ritmo" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Movimento</h2>
+      <span class="chip" id="mov-chip"><span class="ring"></span><span id="mov-titulo">Sem dados do acelerômetro</span></span>
+    </div>
+    <div class="ritmo-corpo">
+      <div>
+        <div class="vitals">
+          <div class="vital"><div class="label">Eixo X</div><div class="value"><span id="mov-x">—</span><small>g</small></div></div>
+          <div class="vital"><div class="label">Eixo Y</div><div class="value"><span id="mov-y">—</span><small>g</small></div></div>
+          <div class="vital"><div class="label">Eixo Z</div><div class="value"><span id="mov-z">—</span><small>g</small></div></div>
+        </div>
+        <div class="vitals">
+          <div class="vital"><div class="label">Maior pico em 10 s</div><div class="value"><span id="mov-pico">—</span><small>g</small></div></div>
+          <div class="vital">
+            <div class="label">Temperatura do sensor</div>
+            <div class="value"><span id="temperatura">—</span><small>°C</small></div>
+            <div class="note">no chip, não é a do corpo</div>
+          </div>
+        </div>
+        <p class="aviso">Parado, o acelerômetro marca 1 g no total, que é a gravidade. Uma queda aparece como um pico bem acima disso.</p>
+      </div>
+      <div>
+        <div class="legenda"><span>Aceleração total nos últimos 10 segundos</span></div>
+        <div class="grafico aceleracao">
+          <canvas id="aceleracao" tabindex="0" aria-label="Aceleração total nos últimos 10 segundos. Use as setas para percorrer."></canvas>
+          <div class="tip" id="dica-mov" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Posição</h2>
+      <span class="muted" style="font-size:13.5px">o relógio em 3D inclina junto com o acelerômetro</span>
+    </div>
+    <div class="ritmo-corpo">
+      <div>
+        <div class="vitals">
+          <div class="vital"><div class="label">Frente ou trás</div><div class="value"><span id="pos-frente">—</span><small>°</small></div></div>
+          <div class="vital"><div class="label">Para os lados</div><div class="value"><span id="pos-lado">—</span><small>°</small></div></div>
+          <div class="vital"><div class="label">Tela virada para</div><div class="value" id="pos-tela">—</div></div>
+        </div>
+        <p class="aviso">Frente ou trás é o quanto a seta Y impressa na plaquinha do acelerômetro aponta acima (+) ou abaixo (−) da horizontal; para os lados, a seta X. O acelerômetro sente a gravidade, então mostra a inclinação, mas não o giro em torno do eixo vertical: virar o relógio sobre a mesa não muda a leitura.</p>
+      </div>
+      <div class="cena">
+        <canvas id="relogio3d" aria-label="Relógio em 3D com a inclinação atual do acelerômetro"></canvas>
+        <div class="carregando" id="cena-aviso">Carregando o modelo do relógio…</div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="/processamento.js"></script>
+<script>
+// Servida pelo monitor.py do PC (porta 8765), a página recebe tudo já analisado; servida pelo próprio relógio
+// (celular no hotspot, sem PC), recebe as linhas cruas e faz a análise aqui, com o processamento.js.
+const DO_RELOGIO = location.port !== "8765";
+const FS = 105; // igual ao monitor.py: taxa real do MAX30102 do relogio
+const JANELA = 5 * FS;
+const JANELA_RITMO = 64;
+const ESQUERDA_RITMO = 44;
+const JANELA_MOV_MS = 10000;
+const SUAVIZAR_GRAVIDADE_MS = 300;
+const ESQUERDA_MOV = 44;
+const ESTADOS = {
+  "sem-dedo":   ["care", "Sensor sem contato", "Encoste a janelinha do sensor na pele, no dedo ou no pulso, sem apertar."],
+  "acomodando": ["care", "Acomodando o sinal", "Fique parado por alguns segundos."],
+  "instavel":   ["care", "Sinal instável", "Fique parado, com o sensor firme e sem apertar."],
+  "sinal-fraco": ["care", "Sinal fraco", "As batidas não têm formato de pulso. Encoste a janelinha do sensor na pele, firme e sem mexer."],
+  "medindo":    ["ok", "Medindo", "Mediana do intervalo entre as últimas batidas."],
+  "sem-dados":  ["care", "Sem dados da placa", DO_RELOGIO
+    ? "Confira se o relógio está ligado e no mesmo Wi-Fi (ou hotspot) que este aparelho."
+    : "Confira se o monitor.py está rodando e a placa está ligada."],
+};
+const NOTA_MEXENDO = "O braço está se mexendo: a leitura volta uns segundos depois que ele parar.";
+const AO_VIVO_S = 3;  // até isso desde a última batida boa o bpm é a leitura atual; depois, é a última medida
+const RITMOS = {
+  coletando: ["", "Analisando o ritmo"],
+  regular:   ["ok", "Ritmo regular"],
+  fora:      ["care", "Batidas fora do ritmo"],
+  irregular: ["care", "Ritmo irregular"],
+};
+const FREQUENCIAS = { baixa: " A frequência está abaixo de 50 bpm.", alta: " A frequência está acima de 100 bpm." };
+
+const $ = (id) => document.getElementById(id);
+const estilo = getComputedStyle(document.documentElement);
+const cor = (nome) => estilo.getPropertyValue(nome).trim();
+const COR = {
+  linha: cor("--case"), grade: cor("--grid"), rotulo: cor("--muted"),
+  superficie: cor("--surface"), mira: cor("--faint"), fora: cor("--care"),
+};
+const duasCasas = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const umaCasa = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const eixo = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "exceptZero" });
+const angulo = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0, signDisplay: "exceptZero" });
+const milhar = new Intl.NumberFormat("pt-BR");
+
+const onda = new Float32Array(JANELA);
+const ir = new Uint32Array(JANELA);
+const marcas = [];
+let aceleracoes = [];
+let gravidade = null, gravidadeMs = 0, leiturasRecentes = [];
+let ultimoSos = null, sosVisto = null;
+let ultimoN = 0, escala = 1, ultimoDado = 0, estadoAtual = null, ritmo = null;
+
+function receber(lote) {
+  ultimoDado = performance.now();
+  if (lote.onda.length) receberPulso(lote);
+  for (const [ms, x, y, z] of lote.acel) {
+    aceleracoes.push([ms, Math.hypot(x, y, z)]);
+    suavizarGravidade(ms, [x, y, z]);
+  }
+  if (gravidade) mostrarPosicao(...gravidade);
+  if (aceleracoes.length) {
+    const recente = aceleracoes[aceleracoes.length - 1][0];
+    aceleracoes = aceleracoes.filter(([ms]) => recente - ms <= JANELA_MOV_MS);
+  }
+  mostrarBpm(lote.bpm, lote.bpm_idade);
+  $("spo2").textContent = lote.spo2 ?? "—";
+  mostrarEstado(lote.estado, lote.movimento?.assentando, lote.bpm_idade);
+  mostrarRitmo(lote.ritmo);
+  mostrarMovimento(lote.movimento, lote.temperatura);
+  mostrarBotao(lote.botao);
+}
+
+function mostrarBotao(botao) {
+  if (!botao.ligado) return;
+  const toques = botao.toques === 1 ? "1 toque" : `${botao.toques} toques`;
+  const estado = botao.tocando ? `Botão tocando há ${umaCasa.format(botao.segurando)} s` : "Botão solto";
+  $("botao-texto").textContent = `${estado} · ${toques}`;
+  $("botao-chip").className = botao.tocando ? "chip care" : "chip";
+  ultimoSos = botao.sos;
+  if (botao.sos && botao.sos !== sosVisto) {
+    $("sos-texto").textContent = `O botão ficou pressionado por 3 segundos às ${botao.sos}.`;
+    $("sos").hidden = false;
+  }
+}
+
+$("sos-ok").addEventListener("click", () => {
+  sosVisto = ultimoSos;
+  $("sos").hidden = true;
+});
+
+function receberPulso(lote) {
+  if (lote.n <= ultimoN) {  // o monitor.py reiniciou
+    onda.fill(0); ir.fill(0); marcas.length = 0;
+  }
+  lote.onda.forEach((valor, i) => {
+    const n = lote.n + i;
+    onda[n % JANELA] = valor;
+    ir[n % JANELA] = lote.ir[i];
+    ultimoN = n;
+  });
+  for (const [n, intervalo, aceita] of lote.batidas) {
+    marcas.push(n);
+    bater();
+    if (intervalo !== null) listar(intervalo, aceita);
+  }
+  while (marcas.length && marcas[0] <= ultimoN - JANELA) marcas.shift();
+}
+
+function mostrarBpm(bpm, idade) {
+  $("bpm").textContent = bpm ?? "—";
+  $("bpm").classList.toggle("vazio", bpm == null);
+  $("bpm").classList.toggle("antigo", idade > AO_VIVO_S);
+}
+
+function bater() {
+  $("coracao").classList.add("beat");
+  setTimeout(() => $("coracao").classList.remove("beat"), 140);
+}
+
+function listar(intervalo, aceita) {
+  const lista = $("batidas");
+  lista.querySelector(".vazio")?.parentElement.remove();
+  const hora = document.createElement("span");
+  hora.className = "at tnum";
+  hora.textContent = new Date().toLocaleTimeString("pt-BR");
+  const tempo = document.createElement("span");
+  tempo.className = "tnum";
+  tempo.textContent = duasCasas.format(intervalo) + " s";
+  const valor = document.createElement("span");
+  valor.className = aceita ? "valor tnum" : "fora tnum";
+  valor.textContent = Math.round(60 / intervalo) + " bpm" + (aceita ? "" : " · ignorada");
+  const item = document.createElement("li");
+  item.append(hora, tempo, valor);
+  lista.prepend(item);
+  while (lista.children.length > 6) lista.lastElementChild.remove();
+}
+
+function mostrarEstado(chave, assentando, idade) {
+  const [tom, rotulo, notaPadrao] = ESTADOS[chave];
+  const motivo = chave === "sinal-fraco" && assentando ? NOTA_MEXENDO : notaPadrao;
+  const nota = idade > AO_VIVO_S ? `Última medida há ${idade} s. ${motivo}` : motivo;
+  if (chave + nota === estadoAtual) return;
+  estadoAtual = chave + nota;
+  $("estado").className = "chip " + tom;
+  $("estado-anel").className = "ring " + tom;
+  $("estado-texto").textContent = rotulo;
+  $("nota").textContent = nota;
+}
+
+// Mediana das últimas 5 leituras (descarta um pico isolado inteiro) e depois média contínua pelo tempo do
+// próprio sensor: usa todas as amostras e tira os trancos que faziam o 3D tremer.
+function suavizarGravidade(ms, leitura) {
+  const recomecar = !gravidade || ms < gravidadeMs;  // primeira leitura, ou a placa reiniciou
+  leiturasRecentes = recomecar ? [leitura] : [...leiturasRecentes.slice(-4), leitura];
+  const mediana = [0, 1, 2].map((eixo) => medianaDe(leiturasRecentes.map((l) => l[eixo])));
+  if (recomecar) gravidade = mediana;
+  const peso = 1 - Math.exp(-(ms - gravidadeMs) / SUAVIZAR_GRAVIDADE_MS);
+  gravidade = gravidade.map((valor, i) => valor + peso * (mediana[i] - valor));
+  gravidadeMs = ms;
+}
+
+function medianaDe(valores) {
+  const ordenados = [...valores].sort((a, b) => a - b);
+  return ordenados[Math.floor(ordenados.length / 2)];
+}
+
+function mostrarPosicao(x, y, z) {
+  window.gravidade = [x, y, z];  // lido a cada quadro pelo 3D, no script de módulo
+  const graus = (radianos) => (radianos * 180) / Math.PI;
+  $("pos-frente").textContent = angulo.format(graus(Math.atan2(y, Math.hypot(x, z))));
+  $("pos-lado").textContent = angulo.format(graus(Math.atan2(x, Math.hypot(y, z))));
+  $("pos-tela").textContent = z >= 0 ? "cima" : "baixo";
+}
+
+function mostrarMovimento(movimento, temperatura) {
+  $("temperatura").textContent = temperatura === null ? "—" : umaCasa.format(temperatura);
+  if (!movimento) return;
+  $("mov-titulo").textContent = movimento.mexendo ? "Em movimento" : "Parado";
+  $("mov-x").textContent = eixo.format(movimento.x);
+  $("mov-y").textContent = eixo.format(movimento.y);
+  $("mov-z").textContent = eixo.format(movimento.z);
+  $("mov-pico").textContent = duasCasas.format(movimento.pico);
+}
+
+function mostrarRitmo(resumo) {
+  ritmo = resumo;
+  const [tom, titulo] = RITMOS[resumo.classe];
+  $("ritmo-chip").className = "chip " + tom;
+  $("ritmo-anel").className = "ring " + tom;
+  $("ritmo-titulo").textContent = titulo;
+  $("ritmo-explicacao").textContent = explicarRitmo(resumo);
+  $("ritmo-batidas").textContent = resumo.batidas;
+  $("ritmo-fora").textContent = resumo.classe === "coletando" ? "—" : resumo.marcados.length;
+  $("ritmo-variacao").textContent = resumo.rmssd_ms ?? "—";
+}
+
+function explicarRitmo(resumo) {
+  const frequencia = FREQUENCIAS[resumo.frequencia] ?? "";
+  if (resumo.classe === "coletando" && !resumo.batidas) return "Encoste o sensor na pele para começar.";
+  if (resumo.classe === "coletando") {
+    return `Juntando batidas para a primeira estimativa: ${resumo.batidas} de ${resumo.minimo}. Fique parado.`;
+  }
+  if (resumo.classe === "irregular") {
+    return "Os intervalos entre as batidas variam sem nenhum padrão, como acontece na fibrilação atrial. " +
+      "Vale procurar um médico e fazer um eletrocardiograma." + frequencia;
+  }
+  if (resumo.classe === "fora") {
+    const quantas = resumo.marcados.length;
+    const verbo = quantas === 1 ? "saiu" : "saíram";
+    return `${quantas} das últimas ${resumo.batidas} batidas ${verbo} do ritmo: batida antecipada seguida de pausa, ` +
+      "ou uma pausa longa. Pode ser extrassístole, em geral benigna, ou falha de leitura por movimento." + frequencia;
+  }
+  const respiracao = resumo.respiracao ? " Eles mudam um pouco com a respiração, o que é normal em repouso." : "";
+  return "Os intervalos entre as batidas seguem um padrão constante." + respiracao + frequencia;
+}
+
+setInterval(() => {
+  if (performance.now() - ultimoDado > 2000) {
+    mostrarEstado("sem-dados");
+    mostrarBpm(null);
+    $("spo2").textContent = "—";
+  }
+}, 500);
+
+if (DO_RELOGIO) {
+  const transmissao = new Processamento.Transmissao();
+  new EventSource("/bruto").onmessage = (evento) => receber(transmissao.lote(evento.data.split(";")));
+} else {
+  new EventSource("/dados").onmessage = (evento) => receber(JSON.parse(evento.data));
+}
+
+function preparar(canvas) {
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.font = "12px Inter, sans-serif";
+  return { ctx, w, h };
+}
+
+function linha(ctx, x1, y1, x2, y2, corDaLinha) {
+  ctx.strokeStyle = corDaLinha;
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+}
+
+function rotulo(ctx, conteudo, x, y, alinhamento) {
+  ctx.fillStyle = COR.rotulo;
+  ctx.textAlign = alinhamento;
+  ctx.fillText(conteudo, x, y);
+}
+
+function tracar(ctx, pontos) {
+  ctx.strokeStyle = COR.linha;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  pontos.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.stroke();
+}
+
+function marcar(ctx, x, y, preenchimento) {
+  ctx.beginPath();
+  ctx.arc(x, y, 4, 0, Math.PI * 2);
+  ctx.fillStyle = preenchimento;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = COR.superficie;
+  ctx.stroke();
+}
+
+function mostrarDica(dica, x, largura, destaque, detalhe) {
+  const forte = document.createElement("strong");
+  forte.textContent = destaque;
+  const resto = document.createElement("span");
+  resto.textContent = detalhe;
+  dica.replaceChildren(forte, resto);
+  dica.hidden = false;
+  dica.style.left = Math.min(Math.max(x + 12, 0), largura - dica.offsetWidth) + "px";
+}
+
+function interativo(canvas, passo) {
+  const mira = { x: null };
+  canvas.addEventListener("pointermove", (evento) => { mira.x = evento.clientX - canvas.getBoundingClientRect().left; });
+  canvas.addEventListener("pointerleave", () => { mira.x = null; });
+  canvas.addEventListener("focus", () => { mira.x = canvas.clientWidth - 1; });
+  canvas.addEventListener("blur", () => { mira.x = null; });
+  canvas.addEventListener("keydown", (evento) => {
+    if (mira.x === null || !["ArrowLeft", "ArrowRight"].includes(evento.key)) return;
+    const sentido = evento.key === "ArrowLeft" ? -1 : 1;
+    mira.x = Math.min(canvas.clientWidth - 1, Math.max(0, mira.x + sentido * passo()));
+    evento.preventDefault();
+  });
+  return mira;
+}
+
+function alinhamento(indice, ultimo) {
+  if (indice === 0) return "right";
+  if (indice === ultimo) return "left";
+  return "center";
+}
+
+const canvasOnda = $("onda");
+const miraOnda = interativo(canvasOnda, () => (canvasOnda.clientWidth * (FS / 10)) / (JANELA - 1));
+const valorEm = (vetor, n) => (n > 0 ? vetor[n % JANELA] : 0);
+
+function desenharOnda() {
+  const { ctx, w, h } = preparar(canvasOnda);
+  const topo = 12, base = h - 26, meio = (topo + base) / 2;
+  const xDa = (idade) => w - 1 - (idade * (w - 1)) / (JANELA - 1);
+  for (let s = 0; s <= 5; s++) {
+    const x = Math.round(xDa(Math.min(s * FS, JANELA - 1))) + 0.5;
+    linha(ctx, x, topo, x, base, COR.grade);
+    rotulo(ctx, s === 0 ? "agora" : `−${s} s`, x, h - 6, alinhamento(s, 5));
+  }
+
+  let maior = 0;
+  for (let idade = 0; idade < JANELA; idade++) maior = Math.max(maior, Math.abs(valorEm(onda, ultimoN - idade)));
+  escala += (Math.max(maior, 1) - escala) * 0.08;
+  const yDe = (valor) => meio - (valor / escala) * (base - topo) * 0.45;
+  const pontos = [];
+  for (let idade = JANELA - 1; idade >= 0; idade--) pontos.push([xDa(idade), yDe(valorEm(onda, ultimoN - idade))]);
+  tracar(ctx, pontos);
+  for (const n of marcas) {
+    const idade = ultimoN - n;
+    if (idade >= 0 && idade < JANELA) marcar(ctx, xDa(idade), yDe(valorEm(onda, n)), COR.linha);
+  }
+
+  const dica = $("dica");
+  if (miraOnda.x === null) {
+    dica.hidden = true;
+    return;
+  }
+  const idade = Math.round(((w - 1 - Math.min(Math.max(miraOnda.x, 0), w - 1)) * (JANELA - 1)) / (w - 1));
+  const x = Math.round(xDa(idade)) + 0.5;
+  linha(ctx, x, topo, x, base, COR.mira);
+  const n = ultimoN - idade;
+  const leitura = valorEm(ir, n);
+  const batida = marcas.some((m) => Math.abs(m - n) <= 4);
+  const quando = idade === 0 ? " · agora" : ` · há ${umaCasa.format(idade / FS)} s`;
+  mostrarDica(dica, x, w, leitura ? "IR " + milhar.format(leitura) : "sem leitura", quando + (batida ? " · batida" : ""));
+}
+
+const canvasRitmo = $("tacograma");
+const passoRitmo = () => (canvasRitmo.clientWidth - ESQUERDA_RITMO - 6) / (JANELA_RITMO - 1);
+const miraRitmo = interativo(canvasRitmo, passoRitmo);
+
+function desenharRitmo() {
+  const { ctx, w, h } = preparar(canvasRitmo);
+  const intervalos = ritmo ? ritmo.intervalos : [];
+  const marcados = new Set(ritmo ? ritmo.marcados : []);
+  const topo = 8, base = h - 8, direita = w - 6, passo = passoRitmo(), piso = 0.25;
+  const teto = Math.max(1.5, Math.ceil((Math.max(0, ...intervalos) + 0.1) * 2) / 2);
+  const yDe = (s) => base - ((s - piso) / (teto - piso)) * (base - topo);
+  for (let s = 0.5; s <= teto + 1e-9; s += 0.5) {
+    const y = Math.round(yDe(s)) + 0.5;
+    linha(ctx, ESQUERDA_RITMO, y, direita, y, COR.grade);
+    rotulo(ctx, umaCasa.format(s) + " s", ESQUERDA_RITMO - 8, y + 4, "right");
+  }
+  if (!intervalos.length) {
+    $("dica-ritmo").hidden = true;
+    return;
+  }
+  const xDo = (i) => direita - (intervalos.length - 1 - i) * passo;
+  tracar(ctx, intervalos.map((s, i) => [xDo(i), yDe(s)]));
+  for (const i of marcados) marcar(ctx, xDo(i), yDe(intervalos[i]), COR.fora);
+
+  const dica = $("dica-ritmo");
+  if (miraRitmo.x === null) {
+    dica.hidden = true;
+    return;
+  }
+  const i = Math.min(intervalos.length - 1, Math.max(0, Math.round((miraRitmo.x - xDo(0)) / passo)));
+  const x = Math.round(xDo(i)) + 0.5;
+  linha(ctx, x, topo, x, base, COR.mira);
+  const detalhe = ` · ${Math.round(60 / intervalos[i])} bpm` + (marcados.has(i) ? " · fora do ritmo" : "");
+  mostrarDica(dica, x, w, duasCasas.format(intervalos[i]) + " s", detalhe);
+}
+
+const canvasMov = $("aceleracao");
+const miraMov = interativo(canvasMov, () => (canvasMov.clientWidth - ESQUERDA_MOV - 6) / 50);
+
+function desenharMovimento() {
+  const { ctx, w, h } = preparar(canvasMov);
+  const topo = 8, base = h - 24, direita = w - 6;
+  const agora = aceleracoes.length ? aceleracoes[aceleracoes.length - 1][0] : 0;
+  const teto = Math.max(2, Math.ceil(Math.max(0, ...aceleracoes.map(([, g]) => g))));
+  const xDe = (ms) => direita - ((agora - ms) / JANELA_MOV_MS) * (direita - ESQUERDA_MOV);
+  const yDe = (g) => base - (g / teto) * (base - topo);
+  for (let g = 0; g <= teto; g++) {
+    const y = Math.round(yDe(g)) + 0.5;
+    linha(ctx, ESQUERDA_MOV, y, direita, y, COR.grade);
+    rotulo(ctx, g + " g", ESQUERDA_MOV - 8, y + 4, "right");
+  }
+  for (let s = 0; s <= 10; s += 2) {
+    rotulo(ctx, s === 0 ? "agora" : `−${s} s`, xDe(agora - s * 1000), h - 6, alinhamento(s / 2, 5));
+  }
+  const dica = $("dica-mov");
+  if (aceleracoes.length < 2) {
+    dica.hidden = true;
+    return;
+  }
+  tracar(ctx, aceleracoes.map(([ms, g]) => [xDe(ms), yDe(g)]));
+  if (miraMov.x === null) {
+    dica.hidden = true;
+    return;
+  }
+  const alvo = agora - ((direita - miraMov.x) / (direita - ESQUERDA_MOV)) * JANELA_MOV_MS;
+  const [ms, g] = aceleracoes.reduce((perto, a) => (Math.abs(a[0] - alvo) < Math.abs(perto[0] - alvo) ? a : perto));
+  const x = Math.round(xDe(ms)) + 0.5;
+  linha(ctx, x, topo, x, base, COR.mira);
+  const quando = agora === ms ? " · agora" : ` · há ${umaCasa.format((agora - ms) / 1000)} s`;
+  mostrarDica(dica, x, w, duasCasas.format(g) + " g", quando);
+}
+
+function desenhar() {
+  desenharOnda();
+  desenharRitmo();
+  desenharMovimento();
+  requestAnimationFrame(desenhar);
+}
+requestAnimationFrame(desenhar);
+</script>
+<script type="module">
+// Caminhos completos em vez de importmap, que só existe a partir do Safari 16.4.
+import * as THREE from "/vendor/three/three.module.js";
+import { GLTFLoader } from "/vendor/three/addons/loaders/GLTFLoader.js";
+
+const canvas = document.getElementById("relogio3d");
+const aviso = document.getElementById("cena-aviso");
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+} catch (erro) {
+  aviso.textContent = "Este aparelho não tem WebGL 2, então o relógio em 3D não aparece aqui. O resto funciona.";
+  throw erro;
+}
+renderer.setPixelRatio(window.devicePixelRatio);
+const cena = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 10);
+camera.position.set(0.11, 0.11, 0.19);
+camera.lookAt(0, -0.02, 0);
+cena.add(new THREE.HemisphereLight(0xffffff, 0x9aa3a6, 2.6));
+const luz = new THREE.DirectionalLight(0xffffff, 2.4);
+luz.position.set(0.3, 0.6, 0.4);
+cena.add(luz);
+const suporte = new THREE.Group();
+cena.add(suporte);
+
+// O acelerômetro está montado com os eixos do modelo (X, Y e Z para fora da tela, como no Blender);
+// o three.js usa Y para cima, então o (x, y, z) do sensor vira (x, z, −y) na cena.
+const CIMA = new THREE.Vector3(0, 1, 0);
+const medido = new THREE.Vector3();
+const alvo = new THREE.Quaternion();
+const relogioDeQuadros = new THREE.Clock();
+const SUAVIZAR_3D_S = 0.08;  // desliza entre um lote de dados e o seguinte, igual em qualquer taxa de quadros
+
+new GLTFLoader().load(
+  "/relogio.glb",
+  (gltf) => {
+    gltf.scene.position.y = -0.009;  // gira em torno do meio da caixa, não da ponta da pulseira
+    suporte.add(gltf.scene);
+    aviso.remove();
+  },
+  undefined,
+  () => { aviso.textContent = "Não consegui carregar o modelo do relógio (relogio.glb)."; },
+);
+
+function desenhar3d() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const tamanho = renderer.getSize(new THREE.Vector2());
+  if (tamanho.x !== w || tamanho.y !== h) {
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  const passo = relogioDeQuadros.getDelta();
+  const g = window.gravidade;
+  if (g) {
+    medido.set(g[0], g[2], -g[1]);
+    if (medido.lengthSq() > 0.01) {
+      alvo.setFromUnitVectors(medido.normalize(), CIMA);
+      suporte.quaternion.slerp(alvo, 1 - Math.exp(-passo / SUAVIZAR_3D_S));
+    }
+  }
+  renderer.render(cena, camera);
+  requestAnimationFrame(desenhar3d);
+}
+requestAnimationFrame(desenhar3d);
+</script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+{
+ "pecas": [
+  {
+   "nome": "placa do MAX30102",
+   "cor": "#2E7D4F",
+   "andar": 0,
+   "tipo": "BOX",
+   "min": [
+    -10.15,
+    -7.6,
+    -0.35
+   ],
+   "max": [
+    10.15,
+    7.6,
+    1.25
+   ]
+  },
+  {
+   "nome": "chip do sensor",
+   "cor": "#151515",
+   "andar": 0,
+   "tipo": "BOX",
+   "min": [
+    -2.8,
+    -1.65,
+    -1.9
+   ],
+   "max": [
+    2.8,
+    1.65,
+    -0.35
+   ]
+  },
+  {
+   "nome": "peças de trás e soldas",
+   "cor": "#3E9E68",
+   "andar": 0,
+   "tipo": "BOX",
+   "min": [
+    -8.65,
+    -6.1,
+    1.25
+   ],
+   "max": [
+    8.65,
+    6.1,
+    2.65
+   ]
+  },
+  {
+   "nome": "fios do sensor",
+   "cor": "#D9A441",
+   "andar": 0,
+   "tipo": "BOX",
+   "min": [
+    -8.65,
+    7.2,
+    1.25
+   ],
+   "max": [
+    8.65,
+    11.2,
+    3.65
+   ]
+  },
+  {
+   "nome": "motor de vibração",
+   "cor": "#B8A06A",
+   "andar": 0,
+   "tipo": "CIL",
+   "min": [
+    -18.0,
+    -18.5,
+    -1.0
+   ],
+   "max": [
+    -8.0,
+    -8.5,
+    1.7
+   ]
+  },
+  {
+   "nome": "transistor, resistor e diodo do motor",
+   "cor": "#5A5A5A",
+   "andar": 0,
+   "tipo": "BOX",
+   "min": [
+    -4.0,
+    -17.6,
+    0.0
+   ],
+   "max": [
+    9.0,
+    -9.6,
+    3.8
+   ]
+  },
+  {
+   "nome": "bateria 501530",
+   "cor": "#B9BEC3",
+   "andar": 1,
+   "tipo": "BOX",
+   "min": [
+    2.0,
+    -16.5,
+    5.0
+   ],
+   "max": [
+    17.5,
+    15.5,
+    10.2
+   ]
+  },
+  {
+   "nome": "fios da bateria",
+   "cor": "#C0392B",
+   "andar": 1,
+   "tipo": "BOX",
+   "min": [
+    5.75,
+    15.5,
+    5.0
+   ],
+   "max": [
+    13.75,
+    18.5,
+    7.5
+   ]
+  },
+  {
+   "nome": "placa TP4056",
+   "cor": "#1F3A93",
+   "andar": 1,
+   "tipo": "BOX",
+   "min": [
+    -16.0,
+    -19.2,
+    5.0
+   ],
+   "max": [
+    1.6,
+    8.95,
+    6.1
+   ]
+  },
+  {
+   "nome": "USB-C do carregador",
+   "cor": "#C9CDD1",
+   "andar": 1,
+   "tipo": "BOX",
+   "min": [
+    -11.67,
+    -20.01,
+    6.1
+   ],
+   "max": [
+    -2.73,
+    -12.71,
+    9.36
+   ]
+  },
+  {
+   "nome": "peças e resistor R3",
+   "cor": "#28479F",
+   "andar": 1,
+   "tipo": "BOX",
+   "min": [
+    -14.5,
+    -8.125,
+    6.1
+   ],
+   "max": [
+    0.1,
+    5.875,
+    8.7
+   ]
+  },
+  {
+   "nome": "fios do carregador",
+   "cor": "#E67E22",
+   "andar": 1,
+   "tipo": "BOX",
+   "min": [
+    -14.5,
+    5.95,
+    6.1
+   ],
+   "max": [
+    0.1,
+    8.95,
+    9.1
+   ]
+  },
+  {
+   "nome": "chave liga/desliga",
+   "cor": "#222222",
+   "andar": 1,
+   "tipo": "BOX",
+   "min": [
+    -14.3,
+    15.6,
+    5.0
+   ],
+   "max": [
+    -5.7,
+    19.2,
+    8.5
+   ]
+  },
+  {
+   "nome": "alavanca da chave",
+   "cor": "#EEEEEE",
+   "andar": 1,
+   "tipo": "BOX",
+   "min": [
+    -10.75,
+    19.2,
+    6.0
+   ],
+   "max": [
+    -9.25,
+    21.7,
+    7.5
+   ]
+  },
+  {
+   "nome": "diodo 1N5819 e divisor 2×100k",
+   "cor": "#7D3C98",
+   "andar": 1,
+   "tipo": "BOX",
+   "min": [
+    -12.0,
+    10.1,
+    5.0
+   ],
+   "max": [
+    -3.0,
+    14.7,
+    8.5
+   ]
+  },
+  {
+   "nome": "ESP32-C3 SuperMini",
+   "cor": "#2B2B2B",
+   "andar": 2,
+   "tipo": "BOX",
+   "min": [
+    -12.01,
+    -18.6,
+    11.4
+   ],
+   "max": [
+    12.01,
+    -0.6,
+    15.52
+   ]
+  },
+  {
+   "nome": "GY-291 (ADXL345)",
+   "cor": "#6C3483",
+   "andar": 2,
+   "tipo": "BOX",
+   "min": [
+    -10.0,
+    0.1,
+    11.4
+   ],
+   "max": [
+    10.0,
+    15.1,
+    13.7
+   ]
+  },
+  {
+   "nome": "fios do acelerômetro",
+   "cor": "#D9A441",
+   "andar": 2,
+   "tipo": "BOX",
+   "min": [
+    -9.0,
+    12.7,
+    12.7
+   ],
+   "max": [
+    9.0,
+    15.1,
+    15.9
+   ]
+  },
+  {
+   "nome": "capacitor 100 µF",
+   "cor": "#1C2833",
+   "andar": 2,
+   "tipo": "CIL",
+   "min": [
+    12.5,
+    -8.0,
+    11.4
+   ],
+   "max": [
+    17.5,
+    -3.0,
+    16.8
+   ]
+  },
+  {
+   "nome": "cerâmico 103",
+   "cor": "#E2B33C",
+   "andar": 2,
+   "tipo": "BOX",
+   "min": [
+    13.0,
+    -1.55,
+    11.4
+   ],
+   "max": [
+    17.0,
+    0.95,
+    15.4
+   ]
+  },
+  {
+   "nome": "TTP223 (botão de toque)",
+   "cor": "#B03A2E",
+   "andar": 3,
+   "tipo": "BOX",
+   "min": [
+    -7.5,
+    -5.5,
+    16.6
+   ],
+   "max": [
+    7.5,
+    5.5,
+    18.8
+   ]
+  }
+ ],
+ "partes": [
+  {
+   "nome": "base",
+   "arquivo": "pecas/base.stl",
+   "cor": "#4A5559",
+   "andar": 0
+  },
+  {
+   "nome": "deck A",
+   "arquivo": "pecas/deck_a.stl",
+   "cor": "#9AA5AB",
+   "andar": 1
+  },
+  {
+   "nome": "deck B",
+   "arquivo": "pecas/deck_b.stl",
+   "cor": "#9AA5AB",
+   "andar": 2
+  },
+  {
+   "nome": "tampa",
+   "arquivo": "pecas/tampa.stl",
+   "cor": "#6B777C",
+   "andar": 3
+  }
+ ]
+}

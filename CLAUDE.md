@@ -90,8 +90,12 @@ Sem o hardware, o simulador fala o mesmo protocolo. Veja `docs/SIMULADOR.md` ou 
 | `docs/PROTOCOLO.md` | descrição do protocolo |
 | `apps/api` | Fastify 5, Drizzle, PostgreSQL ou PGlite; configuração em `apps/api/.env.example` |
 | `apps/web` | React 19 PWA |
+| `apps/android` | app Android (Kotlin): o painel num WebView e o alarme nativo; veja `docs/ANDROID.md` |
 | `firmware/lib/ew_core` | lógica pura e testável: detector de quedas, alerta, fila, PPG |
 | `firmware/src` | drivers, rede, OTA e console |
+| `hardware/caixa` | caixa da pulseira em OpenSCAD; `pulseira.scad` é a fonte e `checar_encaixe.py` confere o encaixe |
+| `hardware/renders` | renders e vídeos do Blender (os `.blend` ficam fora do repositório) |
+| `tools/bancada` | firmware de teste em MicroPython, não o oficial; redes e senha da OTA em `segredos.py`, fora do Git |
 | `docs/DECISOES.md` | decisões tomadas quando requisitos e slides divergiam |
 | `docs/RASTREABILIDADE.md` | requisito → código → teste |
 
