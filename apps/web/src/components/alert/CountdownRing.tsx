@@ -5,6 +5,18 @@
  */
 import styles from './CountdownRing.module.css';
 
+/** Com horas o tempo não cabe no tamanho de "0:42": "2:54:12" diminui e "12:54:12" diminui mais. */
+enum ValueLength {
+  Hours = 'horas',
+  ManyHours = 'muitas-horas',
+}
+
+function valueLength(value: string): ValueLength | undefined {
+  if (value.length > 7) return ValueLength.ManyHours;
+  if (value.length > 5) return ValueLength.Hours;
+  return undefined;
+}
+
 interface CountdownRingProps {
   /** 0–1. */
   progress: number;
@@ -26,7 +38,13 @@ export function CountdownRing({ progress, label, value, size, radius, stroke, va
   const circumference = 2 * Math.PI * radius;
   const p = Math.min(1, Math.max(0, progress));
   return (
-    <div className={`${styles.ring} ${styles[variant]}`} style={{ width: size, height: size }} role="timer" aria-label={ariaLabel}>
+    <div
+      className={`${styles.ring} ${styles[variant]}`}
+      data-length={valueLength(value)}
+      style={{ width: size, height: size }}
+      role="timer"
+      aria-label={ariaLabel}
+    >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className={styles.svg}>
         <circle cx={c} cy={c} r={radius} fill="none" stroke="rgba(255, 255, 255, 0.28)" strokeWidth={stroke} />
         {p > 0.001 && (

@@ -60,3 +60,44 @@
   line-height: 46px;
   letter-spacing: -0.02em;
 }
+
+/* com horas o tempo diminui para caber no anel, ainda no centro exato: "2:54:12" e, com 10 h ou mais, "12:54:12" */
+.desktop[data-length='horas'] .label {
+  top: 40.7px;
+}
+
+.desktop[data-length='horas'] .value {
+  top: 52px;
+  font-size: 26px;
+  line-height: 34px;
+}
+
+.desktop[data-length='muitas-horas'] .label {
+  top: 42.1px;
+}
+
+.desktop[data-length='muitas-horas'] .value {
+  top: 54px;
+  font-size: 22px;
+  line-height: 30px;
+}
+
+.mobile[data-length='horas'] .label {
+  top: 35.1px;
+}
+
+.mobile[data-length='horas'] .value {
+  top: 47px;
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.mobile[data-length='muitas-horas'] .label {
+  top: 36.2px;
+}
+
+.mobile[data-length='muitas-horas'] .value {
+  top: 49px;
+  font-size: 21px;
+  line-height: 28px;
+}
