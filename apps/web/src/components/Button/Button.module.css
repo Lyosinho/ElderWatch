@@ -10,9 +10,15 @@
   transition:
     background-color var(--ew-duration) var(--ew-ease),
     border-color var(--ew-duration) var(--ew-ease),
-    color var(--ew-duration) var(--ew-ease);
+    color var(--ew-duration) var(--ew-ease),
+    transform var(--ew-duration) var(--ew-ease);
   user-select: none;
   flex: none;
+}
+
+/* retorno do toque (o destaque azul padrão do navegador está desligado em global.css) */
+.button:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .icon {

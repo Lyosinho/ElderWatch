@@ -61,6 +61,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* no Android (e no app) o toque pintava um quadrado azul em volta do que foi tocado; os botões
+     respondem ao toque por conta própria (Button.module.css, :active) */
+  -webkit-tap-highlight-color: transparent;
 }
 
 html,
