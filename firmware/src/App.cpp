@@ -169,11 +169,10 @@ void App::setup() {
     const Provisioning p = store_.provisioning();
     provisioned_ = p.complete();
     api_.configure(p.apiUrl, p.token);
-    char serial[33] = "pulseira";
-    serialFromToken(p.token.c_str(), serial, sizeof(serial));
-    String host = String("elderwatch-") + serial;
+    serialFromToken(p.token.c_str(), serial_, sizeof(serial_));
+    String host = String("elderwatch-") + serial_;
     host.toLowerCase();
-    wifi_.begin(p.ssid, p.pass, host);
+    wifi_.begin(p.networks, host);
     time_.begin();
     xTaskCreate(&App::netTaskEntry, "rede", 8192, this, 2, &netTask_);
 
@@ -183,7 +182,8 @@ void App::setup() {
     if (!provisioned_) {
         LOGW("app", "pulseira sem configuracao de rede: digite \"help\" no console serial (115200)");
     } else {
-        LOGI("app", "servidor %s | rede \"%s\" | serial %s", p.apiUrl.c_str(), p.ssid.c_str(), serial);
+        LOGI("app", "servidor %s | %u rede(s), primeira \"%s\" | serial %s", p.apiUrl.c_str(),
+             static_cast<unsigned>(p.networks.size()), p.networks.at(0).ssid.c_str(), serial_);
     }
 }
 
@@ -196,12 +196,16 @@ void App::loop() {
     esp_task_wdt_reset();
 
     wifi_.loop(now);
+    String joined;
+    if (wifi_.takeNewConnection(joined)) store_.promoteNetwork(joined);
     handleTouch(now);
     handleFalls(now);
     handleNetMessages();
     alerts_.tick(now);
     handleAlertActions(now);
     alertFlow_ = alerts_.flowActive();
+    if (alerts_.state() != AlertStateMachine::State::Idle) lastAlertBusyMs_ = now;
+    if (provisioning_) handleProvisioning(now);
     motor_.set(haptics_.update(now));
 
     if (now - lastBatteryRead_ >= BATTERY_READ_EVERY_MS) {
@@ -261,7 +265,78 @@ void App::handleTouch(uint32_t now) {
             alerts_.onSosHold(now);
         } else if (e.type == TouchEvent::Type::Release) {
             alerts_.onTouchRelease(now, e.pressStart);
+        } else if (e.type == TouchEvent::Type::DoubleTap) {
+            startProvisioning(now);
         }
+    }
+}
+
+// Dois toques: abre a janela para o app trocar o Wi-Fi. Não abre com alerta em andamento nem
+// logo depois de um (os toques que cancelaram a janela de 15 s não podem virar dois toques).
+void App::startProvisioning(uint32_t now) {
+    if (provisioning_) return;
+    if (alerts_.state() != AlertStateMachine::State::Idle || now - lastAlertBusyMs_ < PROV_AFTER_ALERT_MS) {
+        LOGI("prov", "dois toques ignorados: alerta em andamento");
+        return;
+    }
+    // primeiro a tarefa de rede fecha a conexão TLS; a janela só abre depois (memória)
+    provisioning_ = true;
+    provStartPending_ = true;
+    provRequestedAt_ = now;
+    provSaved_ = false;
+    wifi_.pause(true);
+    haptics_.play(Haptic::ProvOpen, now);
+    notifyNet();
+}
+
+void App::handleProvisioning(uint32_t now) {
+    if (provStartPending_) {
+        if (!netParked_ && now - provRequestedAt_ < PROV_NET_PARK_MS) return;
+        provStartPending_ = false;
+        if (!prov_.start(serial_, serial_, now, PROV_WINDOW_MS)) {
+            haptics_.play(Haptic::ProvFail, now);
+            provRestartAt_ = now + PROV_RESTART_DELAY_MS;
+            return;
+        }
+        LOGI("prov", "rede \"%s\" aberta por %lu s para o app trocar o Wi-Fi", serial_,
+             static_cast<unsigned long>(PROV_WINDOW_MS / 1000));
+        return;
+    }
+    if (provRestartAt_) {
+        // reinicia para devolver o rádio e a memória ao normal, mas nunca no meio de um alerta
+        if (static_cast<int32_t>(now - provRestartAt_) < 0 || alerts_.state() != AlertStateMachine::State::Idle ||
+            haptics_.busy()) {
+            return;
+        }
+        LOGI("prov", "reiniciando para voltar ao normal");
+        Serial.flush();
+        ESP.restart();
+    }
+    String ssid;
+    String pass;
+    switch (prov_.poll(now, ssid, pass)) {
+        case WifiProvisioning::Result::Connected:
+            store_.addNetwork(ssid, pass);
+            provisioned_ = store_.provisioning().complete();
+            provSaved_ = true;
+            haptics_.play(Haptic::ProvDone, now);
+            LOGI("prov", "rede \"%s\" salva pelo app", ssid.c_str());
+            break;
+        case WifiProvisioning::Result::WrongPassword:
+            haptics_.play(Haptic::ProvFail, now);
+            LOGW("prov", "senha errada; o app pode tentar de novo");
+            break;
+        case WifiProvisioning::Result::NotFound:
+            haptics_.play(Haptic::ProvFail, now);
+            LOGW("prov", "rede fora do alcance; o app pode tentar de novo");
+            break;
+        case WifiProvisioning::Result::Closed:
+            if (!provSaved_) haptics_.play(Haptic::ProvFail, now);
+            LOGI("prov", "janela de troca de Wi-Fi fechada%s", provSaved_ ? "" : " sem trocar a rede");
+            provRestartAt_ = now + PROV_RESTART_DELAY_MS;
+            break;
+        case WifiProvisioning::Result::None:
+            break;
     }
 }
 
@@ -754,6 +829,12 @@ void App::netTask() {
         esp_task_wdt_reset();
         ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(1000));
         esp_task_wdt_reset();
+        if (provisioning_) {  // janela de troca de Wi-Fi: solta a conexão TLS e espera (a pulseira reinicia depois)
+            if (!netParked_) api_.disconnect();
+            netParked_ = true;
+            continue;
+        }
+        netParked_ = false;
         const uint32_t now = millis();
         if (apiReconfigure_.exchange(false)) {
             const Provisioning p = store_.provisioning();
@@ -1052,8 +1133,9 @@ void App::printStatus() {
                   static_cast<unsigned long>(store_.bootCount()), resetReasonName(esp_reset_reason()),
                   static_cast<unsigned long>(now / 1000));
     Serial.printf("memoria livre %u bytes (minimo %u)\n", ESP.getFreeHeap(), ESP.getMinFreeHeap());
-    Serial.printf("Wi-Fi: \"%s\" %s | IP %s | RSSI %d dBm\n", p.ssid.c_str(), wifi_.connected() ? "conectado" : "desconectado",
-                  wifi_.ip().c_str(), wifi_.rssi());
+    Serial.printf("Wi-Fi: \"%s\" %s | IP %s | RSSI %d dBm | %u rede(s) salva(s)%s\n", wifi_.ssid().c_str(),
+                  wifi_.connected() ? "conectado" : "desconectado", wifi_.ip().c_str(), wifi_.rssi(),
+                  static_cast<unsigned>(p.networks.size()), provisioning_ ? " | troca de Wi-Fi aberta" : "");
     Serial.printf("servidor: %s | token %s | provisionada: %s\n", p.apiUrl.length() ? p.apiUrl.c_str() : "(vazio)",
                   tokenHint.c_str(), p.complete() ? "sim" : "NAO");
     Serial.printf("hora: %s (SNTP %s) | ultimo contato com o servidor ha %lu s\n", time_.valid() ? "ok" : "desconhecida",
@@ -1110,10 +1192,37 @@ void App::scanI2c() {
 }
 
 void App::setWifi(const String& ssid, const String& pass) {
-    store_.setWifi(ssid, pass);
-    provisioned_ = store_.provisioning().complete();
-    wifi_.reconfigure(ssid, pass);
-    Serial.printf("rede salva: \"%s\"\n", ssid.c_str());
+    store_.addNetwork(ssid, pass);
+    const Provisioning p = store_.provisioning();
+    provisioned_ = p.complete();
+    wifi_.setNetworks(p.networks);
+    Serial.printf("rede salva: \"%s\" (%u na lista)\n", ssid.c_str(), static_cast<unsigned>(p.networks.size()));
+}
+
+void App::listNetworks() {
+    const Provisioning p = store_.provisioning();
+    const String current = wifi_.connected() ? wifi_.ssid() : String("");
+    for (size_t i = 0; i < p.networks.size(); ++i) {
+        const char* ssid = p.networks.at(i).ssid.c_str();
+        Serial.printf("%u. \"%s\"%s\n", static_cast<unsigned>(i + 1), ssid, current == ssid ? " (conectada)" : "");
+    }
+    if (p.networks.empty()) Serial.println("nenhuma rede salva (use wifi \"<rede>\" <senha> ou dois toques no botao)");
+}
+
+void App::forgetNetwork(const String& ssid) {
+    if (!store_.forgetNetwork(ssid)) {
+        Serial.printf("rede \"%s\" nao esta na lista\n", ssid.c_str());
+        return;
+    }
+    const Provisioning p = store_.provisioning();
+    provisioned_ = p.complete();
+    wifi_.setNetworks(p.networks);
+    Serial.printf("rede \"%s\" esquecida (%u na lista)\n", ssid.c_str(), static_cast<unsigned>(p.networks.size()));
+}
+
+void App::openProvisioning() {
+    startProvisioning(millis());
+    Serial.println(provisioning_ ? "janela de troca de Wi-Fi abrindo (2 min)" : "a janela nao abriu (veja o log)");
 }
 
 void App::setApi(const String& url) {
@@ -1134,6 +1243,7 @@ bool App::setToken(const String& token) {
         return false;
     }
     store_.setToken(token);
+    serialFromToken(token.c_str(), serial_, sizeof(serial_));
     provisioned_ = store_.provisioning().complete();
     apiReconfigure_ = true;
     notifyNet();

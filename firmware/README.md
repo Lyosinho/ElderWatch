@@ -8,7 +8,7 @@ com o servidor em [`../docs/PROTOCOLO.md`](../docs/PROTOCOLO.md).
 ```bash
 pio run -e esp32c3                 # compila (Arduino 2.0.17, versão 1.0.3)
 pio run -e esp32c3-lowpower        # variante de baixo consumo (light sleep automático, Arduino + ESP-IDF)
-pio run -e esp32c3-falha-autoteste # versão 1.0.90 que falha no autoteste (teste de rollback)
+pio run -e esp32c3-falha-autoteste # versão 1.1.90 que falha no autoteste (teste de rollback)
 pio run -e esp32c3 -t upload       # grava pela USB-C
 pio device monitor                 # console: digite "help" para provisionar
 pio test -e native                 # testes da lógica pura (precisa de g++ no PATH)

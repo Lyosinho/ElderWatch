@@ -24,6 +24,7 @@
 #include "hw/Peripherals.h"
 #include "hw/PpgSensor.h"
 #include "net/ApiClient.h"
+#include "net/WifiProvisioning.h"
 #include "net/Protocol.h"
 #include "net/TimeSync.h"
 #include "net/WifiManager.h"
@@ -46,6 +47,10 @@ public:
     void printConfig();
     void scanI2c();
     void setWifi(const String& ssid, const String& pass);
+    void listNetworks();
+    void forgetNetwork(const String& ssid);
+    /// Abre a janela de troca de Wi-Fi pelo app (o mesmo que dois toques no botão).
+    void openProvisioning();
     void setApi(const String& url);
     bool setToken(const String& token);
     void testVibrate();
@@ -86,6 +91,8 @@ private:
     void handleAlertActions(uint32_t now);
     void handleOfflineSignal(uint32_t now);
     void handleCriticalBattery(uint32_t now);
+    void startProvisioning(uint32_t now);
+    void handleProvisioning(uint32_t now);
 
     // eventos
     bool enqueueEvent(EventPriority prio, const std::string& json,
@@ -132,6 +139,7 @@ private:
     BatteryMonitor battery_;
     StatusLed led_;
     WifiManager wifi_;
+    WifiProvisioning prov_;
     TimeSync time_;
     ApiClient api_;
     OtaManager ota_;
@@ -164,6 +172,8 @@ private:
     std::atomic<bool> mannequinMode_{false};  ///< não descarta quedas "fora do pulso" (testes com manequim)
     std::atomic<bool> urgentEvent_{false};    ///< alerta novo na fila: ignora a espera entre tentativas
     std::atomic<bool> touchIrqArmed_{false};  ///< baixo consumo: interrupção de nível do botão armada
+    std::atomic<bool> provisioning_{false};   ///< janela de troca de Wi-Fi aberta: a tarefa de rede espera
+    std::atomic<bool> netParked_{false};      ///< a tarefa de rede viu a janela e fechou a conexão TLS
 
     static constexpr size_t kMaxReadings = 64;
     PendingReading readings_[kMaxReadings];
@@ -177,6 +187,12 @@ private:
     bool protectiveSleepPending_ = false;
     uint32_t protectiveSleepRequestedAt_ = 0;
     uint32_t telemetryOkAtRequest_ = 0;
+    char serial_[33] = "pulseira";
+    uint32_t lastAlertBusyMs_ = 0;  ///< último instante com alerta em andamento (dois toques logo depois não abrem a janela)
+    uint32_t provRestartAt_ = 0;    ///< fim da janela de troca de Wi-Fi: reinicia neste instante
+    uint32_t provRequestedAt_ = 0;
+    bool provStartPending_ = false;  ///< dois toques recebidos; a janela abre quando a rede estacionar
+    bool provSaved_ = false;
 
     // tarefa de rede
     uint32_t lastTelemetry_ = 0;

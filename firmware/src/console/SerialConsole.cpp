@@ -11,7 +11,10 @@ namespace {
 const char kHelp[] =
     "\nComandos do ElderWatch:\n"
     "  status                     estado da pulseira (rede, bateria, sensores, fila)\n"
-    "  wifi \"<rede>\" <senha>      salva a rede Wi-Fi da casa\n"
+    "  wifi \"<rede>\" <senha>      salva uma rede Wi-Fi (ate 5; a ultima salva e tentada primeiro)\n"
+    "  redes                      redes Wi-Fi salvas, na ordem de tentativa\n"
+    "  esquecer \"<rede>\"          tira uma rede da lista\n"
+    "  trocar-wifi                abre por 2 min a rede da pulseira para o app trocar o Wi-Fi (= dois toques)\n"
     "  api <url>                  endereco do servidor (ex.: https://elderwatch.exemplo.com)\n"
     "  token <token>              token da pulseira gerado no painel (ewd.<serial>.<segredo>)\n"
     "  config                     configuracao recebida do servidor\n"
@@ -71,6 +74,12 @@ void SerialConsole::execute(char* line) {
         app_->printStatus();
     } else if (!strcmp(cmd, "wifi") && argc >= 2) {
         app_->setWifi(argv[1], argc >= 3 ? argv[2] : "");
+    } else if (!strcmp(cmd, "redes")) {
+        app_->listNetworks();
+    } else if (!strcmp(cmd, "esquecer") && argc == 2) {
+        app_->forgetNetwork(argv[1]);
+    } else if (!strcmp(cmd, "trocar-wifi")) {
+        app_->openProvisioning();
     } else if (!strcmp(cmd, "api") && argc == 2) {
         app_->setApi(argv[1]);
     } else if (!strcmp(cmd, "token") && argc == 2) {

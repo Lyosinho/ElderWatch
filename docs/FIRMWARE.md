@@ -324,6 +324,9 @@ queda seguida de levantar (a pessoa está bem) e queda livre sem impacto.
 | Sem falar com o servidor há mais de 2 min (RF08) | 3 curtas, repete a cada `offlineVibrateMin` (10 min) |
 | Atualização confirmada | 2 longas |
 | Bateria crítica (antes do sono de proteção) | 2 curtíssimas |
+| Dois toques: abriu a janela de troca de Wi-Fi | 2 curtas + 1 longa |
+| Rede nova salva pelo app | 2 longas |
+| Senha errada, rede fora do alcance ou janela fechada sem troca | 1 bem longa (900 ms) |
 
 O aviso de "sem conexão" não toca enquanto a pulseira está carregando nem antes do
 provisionamento.
@@ -364,7 +367,10 @@ status
 | Comando | Função |
 |---------|--------|
 | `status` | versão, partição, rede, servidor, hora, bateria, pulso, sensores, estado do alerta, fila |
-| `wifi "<rede>" <senha>` | salva a rede Wi-Fi (aspas para nomes com espaços) |
+| `wifi "<rede>" <senha>` | salva uma rede Wi-Fi (aspas para nomes com espaços); até 5, a última salva é tentada primeiro |
+| `redes` | redes salvas, na ordem de tentativa |
+| `esquecer "<rede>"` | tira uma rede da lista |
+| `trocar-wifi` | abre a janela de troca de Wi-Fi pelo app (o mesmo que dois toques no botão) |
 | `api <url>` | endereço do servidor (HTTPS em produção; HTTP só em rede local de desenvolvimento) |
 | `token <token>` | token da pulseira (validado antes de salvar) |
 | `config` | configuração recebida do servidor |
@@ -378,6 +384,37 @@ status
 Para desenvolvimento, `include/secrets.example.h` pode ser copiado para `include/secrets.h`
 (ignorado pelo Git) e compilado com `-DEW_USE_SECRETS_H=1` para preencher a NVS no primeiro
 boot.
+
+### Redes Wi-Fi e troca pelo app
+
+A pulseira guarda até **5 redes** (casa, hotspot do celular, faculdade...). Ao ligar e sempre que
+cai, ela busca as redes por perto e tenta as conhecidas que apareceram, na ordem da lista; a que
+conecta passa a ser a primeira. Se nenhuma conhecida aparece (rede oculta), tenta todas. Cada rede
+tem 12 s para conectar; depois de uma rodada sem sucesso a espera cresce de 5 s até 60 s. Versões
+até a 1.0.3 guardavam uma rede só: ela vira a primeira da lista na atualização.
+
+Para trocar a rede **sem cabo**, use o app Android (Pulseiras → "Trocar Wi-Fi por perto"):
+
+1. **Dois toques rápidos** no botão (cada um com menos de 0,4 s, o segundo até 0,5 s depois do
+   primeiro). A pulseira vibra 2 curtas + 1 longa e, por **2 minutos**, cria a rede com o nome do
+   serial (ex.: `EW-0004`) e a senha fixa `elderwatch` (o app Android só conecta em WPA2; a senha
+   não é segredo). Os dois toques não abrem a janela com alerta em andamento nem
+   nos 5 s seguintes a um (os toques que cancelam a janela de 15 s não contam).
+2. O app procura as redes `EW-...` por perto, conecta o celular nela por alguns segundos e usa o
+   **provisionamento padrão da Espressif** (`wifi_provisioning`, segurança 1: troca de chaves
+   Curve25519 e AES-CTR, com o serial como prova de posse). A pulseira mostra as redes de 2,4 GHz
+   que enxerga; a senha vai cifrada.
+3. A pulseira testa a rede: só confirma ao app (e salva no começo da lista) depois de conectar.
+   Senha errada ou rede fora do alcance vibram 1 longa e deixam tentar de novo na mesma janela.
+4. Ao fechar a janela (rede salva ou 2 min sem troca), a pulseira **reinicia** (uns 3 s) para
+   voltar ao normal com a lista nova. Nunca reinicia no meio de um alerta: espera ele terminar.
+
+Durante a janela a tarefa de rede fica parada (a conexão TLS é fechada antes de a janela abrir) e
+os eventos esperam na fila; quedas e SOS continuam funcionando. A janela usa o rádio Wi-Fi que já
+existe: o Bluetooth do núcleo do Arduino (Bluedroid) ocuparia ~700 KB e não cabe na partição de
+aplicação (1,75 MB). Limitação conhecida: com o serial como prova de posse, a proteção é a
+exigência dos dois toques na própria pulseira e a janela curta; uma prova de posse secreta,
+entregue pelo servidor ao app, fica para uma próxima versão.
 
 ## Atualização remota (RF09, RF10, UC04)
 
@@ -422,9 +459,9 @@ Passo a passo:
 1.0.6. Teste da imagem corrompida: ao pedir a atualização de uma pulseira, marque
 **"corromper o download (teste)"**; o servidor altera bytes durante o envio, a pulseira detecta
 o SHA-256 diferente, informa `failed / sha256_mismatch` e continua na versão atual. Teste do
-retorno automático: `pio run -e esp32c3-falha-autoteste` gera a versão **1.0.90**, que falha de
+retorno automático: `pio run -e esp32c3-falha-autoteste` gera a versão **1.1.90**, que falha de
 propósito no autoteste 20 s após iniciar; publique esse binário, aguarde a instalação e confira
-que a pulseira volta sozinha à versão anterior e informa `rolled_back`. Depois, aposente a 1.0.90
+que a pulseira volta sozinha à versão anterior e informa `rolled_back`. Depois, aposente a 1.1.90
 no painel.
 
 A atualização é recusada com bateria abaixo de 40% (RNF09) ou com alerta em andamento (RN06);

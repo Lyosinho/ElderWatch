@@ -13,6 +13,21 @@ void TouchLogic::push(const TouchEvent& e) {
     size_++;
 }
 
+// Um toque que acionou o "segurar" (SOS) ou que durou demais não conta como toque rápido.
+void TouchLogic::registerTap(uint32_t now, uint32_t releasedAt, uint32_t durationMs) {
+    if (holdFired_ || durationMs > tapMaxMs_) {
+        hasTap_ = false;
+        return;
+    }
+    if (hasTap_ && elapsed(pressStart_, lastTapEnd_) <= gapMaxMs_) {
+        hasTap_ = false;
+        push(TouchEvent{TouchEvent::Type::DoubleTap, now, pressStart_, durationMs});
+        return;
+    }
+    hasTap_ = true;
+    lastTapEnd_ = releasedAt;
+}
+
 bool TouchLogic::poll(TouchEvent& e) {
     if (size_ == 0) return false;
     e = queue_[head_];
@@ -47,7 +62,9 @@ void TouchLogic::update(uint32_t now, bool level) {
                 push(TouchEvent{TouchEvent::Type::Hold, now, pressStart_, 0});
             }
         } else {
-            push(TouchEvent{TouchEvent::Type::Release, now, pressStart_, elapsed(rawSince_, pressStart_)});
+            const uint32_t duration = elapsed(rawSince_, pressStart_);
+            push(TouchEvent{TouchEvent::Type::Release, now, pressStart_, duration});
+            registerTap(now, rawSince_, duration);
         }
     }
     if (stable_ && !holdFired_ && elapsed(now, pressStart_) >= holdMs_) {

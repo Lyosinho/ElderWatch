@@ -1,13 +1,14 @@
 #pragma once
 // Interpretação do botão de toque (TTP223): filtra ruído e gera eventos de toque, de segurar
-// (SOS, D08) e de soltar (cancelamento dentro da janela).
+// (SOS, D08), de soltar (cancelamento dentro da janela) e de dois toques rápidos (abre a janela
+// para trocar o Wi-Fi pelo app).
 #include <cstddef>
 #include <cstdint>
 
 namespace ew {
 
 struct TouchEvent {
-    enum class Type : uint8_t { None, Press, Hold, Release };
+    enum class Type : uint8_t { None, Press, Hold, Release, DoubleTap };
     Type type = Type::None;
     uint32_t t = 0;           ///< instante do evento
     uint32_t pressStart = 0;  ///< início do toque que gerou o evento
@@ -24,11 +25,22 @@ public:
     bool poll(TouchEvent& e);
     bool pressed() const { return stable_; }
 
+    /// Dois toques: cada um de até tapMaxMs, o segundo começando até gapMaxMs depois do primeiro.
+    void setDoubleTap(uint32_t tapMaxMs, uint32_t gapMaxMs) {
+        tapMaxMs_ = tapMaxMs;
+        gapMaxMs_ = gapMaxMs;
+    }
+
 private:
     void push(const TouchEvent& e);
+    void registerTap(uint32_t now, uint32_t releasedAt, uint32_t durationMs);
 
     uint32_t holdMs_ = 1000;
     uint32_t debounceMs_ = 30;
+    uint32_t tapMaxMs_ = 400;
+    uint32_t gapMaxMs_ = 500;
+    bool hasTap_ = false;
+    uint32_t lastTapEnd_ = 0;
     bool raw_ = false;
     uint32_t rawSince_ = 0;
     bool stable_ = false;

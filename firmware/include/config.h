@@ -97,6 +97,15 @@
 #define LOOP_IDLE_MS 200                   // laço ocioso no baixo consumo (toque e quedas acordam antes)
 #define USB_CONSOLE_GRACE_MS 60000UL       // baixo consumo: sem sono nos primeiros 60 s (console)
 
+// Troca de Wi-Fi pelo app (ponto de acesso da pulseira), aberta com dois toques no botão
+#define PROV_WINDOW_MS 120000UL            // a janela de troca de Wi-Fi fica aberta por 2 min
+#define PROV_AFTER_ALERT_MS 5000UL         // dois toques logo depois de um alerta não abrem a janela
+#define PROV_NET_PARK_MS 15000UL           // espera a tarefa de rede soltar a conexão antes de abrir a janela
+#define PROV_RESTART_DELAY_MS 2500UL       // ao fechar a janela, reinicia depois da vibração
+// Senha fixa da rede da pulseira na janela: o app Android (biblioteca da Espressif) só conecta em
+// WPA2. Não é segredo; quem protege a troca é a sessão cifrada e os dois toques na própria pulseira.
+#define PROV_AP_PASSWORD "elderwatch"
+
 // Build de teste para o critério "i" do PI: falha no autoteste de propósito para provar o
 // retorno automático à versão anterior (env esp32c3-falha-autoteste).
 #ifndef ELDERWATCH_FORCE_SELFTEST_FAIL

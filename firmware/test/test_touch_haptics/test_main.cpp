@@ -1,4 +1,4 @@
-// Testes do botão de toque (filtro, segurar, soltar) e do tocador de vibrações.
+// Testes do botão de toque (filtro, segurar, soltar, dois toques) e do tocador de vibrações.
 #include <unity.h>
 
 #include <vector>
@@ -78,6 +78,86 @@ void test_toque_presente_ao_ligar_nao_aciona() {
     TEST_ASSERT_EQUAL_UINT(1, b.size());  // só o soltar
 }
 
+// toque de `duracao` ms seguido de `pausa` ms solto, a partir de `ms` (que avança)
+std::vector<TouchEvent> tocar(TouchLogic& t, uint32_t& ms, uint32_t duracao, uint32_t pausa) {
+    auto ev = drive(t, ms, ms + duracao, true);
+    auto solto = drive(t, ms + duracao, ms + duracao + pausa, false);
+    ms += duracao + pausa;
+    ev.insert(ev.end(), solto.begin(), solto.end());
+    return ev;
+}
+
+int contar(const std::vector<TouchEvent>& ev, T tipo) {
+    int n = 0;
+    for (const auto& e : ev) n += e.type == tipo ? 1 : 0;
+    return n;
+}
+
+void test_dois_toques_rapidos_geram_double_tap() {
+    TouchLogic t;
+    drive(t, 0, 100, false);
+    uint32_t ms = 100;
+    auto primeiro = tocar(t, ms, 150, 200);
+    auto segundo = tocar(t, ms, 150, 300);
+    TEST_ASSERT_EQUAL_INT(0, contar(primeiro, T::DoubleTap));
+    TEST_ASSERT_EQUAL_INT(1, contar(segundo, T::DoubleTap));
+    TEST_ASSERT_EQUAL_INT(0, contar(segundo, T::Hold));
+}
+
+void test_toques_espacados_nao_geram_double_tap() {
+    TouchLogic t;
+    drive(t, 0, 100, false);
+    uint32_t ms = 100;
+    auto ev = tocar(t, ms, 150, 800);
+    auto ev2 = tocar(t, ms, 150, 300);
+    TEST_ASSERT_EQUAL_INT(0, contar(ev, T::DoubleTap) + contar(ev2, T::DoubleTap));
+}
+
+void test_toque_demorado_nao_conta_como_rapido() {
+    TouchLogic t;
+    t.setHoldMs(1000);
+    drive(t, 0, 100, false);
+    uint32_t ms = 100;
+    auto ev = tocar(t, ms, 600, 200);  // mais que 400 ms, menos que o SOS
+    auto ev2 = tocar(t, ms, 150, 300);
+    TEST_ASSERT_EQUAL_INT(0, contar(ev, T::DoubleTap) + contar(ev2, T::DoubleTap));
+}
+
+void test_sos_segurado_nao_vira_double_tap() {
+    TouchLogic t;
+    t.setHoldMs(1000);
+    drive(t, 0, 100, false);
+    uint32_t ms = 100;
+    auto sos = tocar(t, ms, 1500, 200);
+    auto depois = tocar(t, ms, 150, 300);
+    TEST_ASSERT_EQUAL_INT(1, contar(sos, T::Hold));
+    TEST_ASSERT_EQUAL_INT(0, contar(sos, T::DoubleTap) + contar(depois, T::DoubleTap));
+}
+
+void test_tres_toques_geram_um_double_tap() {
+    TouchLogic t;
+    drive(t, 0, 100, false);
+    uint32_t ms = 100;
+    std::vector<TouchEvent> todos;
+    for (int i = 0; i < 3; ++i) {
+        auto ev = tocar(t, ms, 150, 200);
+        todos.insert(todos.end(), ev.begin(), ev.end());
+    }
+    TEST_ASSERT_EQUAL_INT(1, contar(todos, T::DoubleTap));
+}
+
+void test_padroes_da_troca_de_wifi_existem_e_terminam() {
+    for (Haptic h : {Haptic::ProvOpen, Haptic::ProvDone, Haptic::ProvFail}) {
+        uint8_t n = 0;
+        TEST_ASSERT_NOT_NULL(HapticPlayer::steps(h, n));
+        TEST_ASSERT_TRUE(n > 0);
+        HapticPlayer p;
+        p.play(h, 0);
+        for (uint32_t ms = 0; ms < 5000; ms += 10) p.update(ms);
+        TEST_ASSERT_FALSE(p.busy());
+    }
+}
+
 void test_vibracao_acionamento_600ms() {
     HapticPlayer p;
     p.play(Haptic::Trigger, 0);
@@ -126,6 +206,12 @@ int main() {
     RUN_TEST(test_segurar_dispara_hold_uma_vez);
     RUN_TEST(test_hold_zero_dispara_no_toque);
     RUN_TEST(test_toque_presente_ao_ligar_nao_aciona);
+    RUN_TEST(test_dois_toques_rapidos_geram_double_tap);
+    RUN_TEST(test_toques_espacados_nao_geram_double_tap);
+    RUN_TEST(test_toque_demorado_nao_conta_como_rapido);
+    RUN_TEST(test_sos_segurado_nao_vira_double_tap);
+    RUN_TEST(test_tres_toques_geram_um_double_tap);
+    RUN_TEST(test_padroes_da_troca_de_wifi_existem_e_terminam);
     RUN_TEST(test_vibracao_acionamento_600ms);
     RUN_TEST(test_vibracao_cancelado_duas_curtas);
     RUN_TEST(test_prioridade_e_fila_de_vibracao);

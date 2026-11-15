@@ -1,5 +1,7 @@
 #include "ConfigStore.h"
 
+#include <ArduinoJson.h>
+
 #include <string>
 
 #include "../Log.h"
@@ -26,13 +28,12 @@ bool ConfigStore::begin() {
     }
     bootCount_ = prefs_.getUInt("boots", 0) + 1;
     prefs_.putUInt("boots", bootCount_);
-    cache_.ssid = prefs_.getString("ssid", "");
-    cache_.pass = prefs_.getString("pass", "");
+    loadNetworks();
     cache_.apiUrl = prefs_.getString("api", "");
     cache_.token = prefs_.getString("token", "");
 #if defined(EW_USE_SECRETS_H) && EW_USE_SECRETS_H
     // conveniência de desenvolvimento: só preenche o que ainda não foi configurado
-    if (!cache_.ssid.length()) setWifi(EW_DEV_WIFI_SSID, EW_DEV_WIFI_PASS);
+    if (cache_.networks.empty()) addNetwork(EW_DEV_WIFI_SSID, EW_DEV_WIFI_PASS);
     if (!cache_.apiUrl.length()) setApiUrl(EW_DEV_API_URL);
     if (!cache_.token.length()) setToken(EW_DEV_DEVICE_TOKEN);
 #endif
@@ -46,13 +47,64 @@ Provisioning ConfigStore::provisioning() {
     return p;
 }
 
-void ConfigStore::setWifi(const String& ssid, const String& pass) {
+// Lista em JSON ([{"s": rede, "p": senha}, ...], na ordem de tentativa). Versões até a 1.0.3
+// guardavam uma rede só, em "ssid"/"pass": ela vira a primeira da lista.
+void ConfigStore::loadNetworks() {
+    cache_.networks.clear();
+    const String json = prefs_.getString("redes", "");
+    if (!json.length()) {
+        const String ssid = prefs_.getString("ssid", "");
+        if (!ssid.length()) return;
+        cache_.networks.add(ssid.c_str(), prefs_.getString("pass", "").c_str());
+        saveNetworks();
+        prefs_.remove("ssid");
+        prefs_.remove("pass");
+        return;
+    }
+    JsonDocument doc;
+    if (deserializeJson(doc, json.c_str())) {
+        LOGE("config", "lista de redes ilegivel");
+        return;
+    }
+    JsonArray arr = doc.as<JsonArray>();
+    for (size_t i = arr.size(); i > 0; --i) {  // add() põe no começo: de trás para a frente mantém a ordem
+        JsonObject o = arr[i - 1];
+        cache_.networks.add(o["s"] | "", o["p"] | "");
+    }
+}
+
+void ConfigStore::saveNetworks() {
+    JsonDocument doc;
+    JsonArray arr = doc.to<JsonArray>();
+    for (size_t i = 0; i < cache_.networks.size(); ++i) {
+        JsonObject o = arr.add<JsonObject>();
+        o["s"] = cache_.networks.at(i).ssid;
+        o["p"] = cache_.networks.at(i).pass;
+    }
+    std::string json;
+    serializeJson(doc, json);
+    prefs_.putString("redes", json.c_str());
+}
+
+void ConfigStore::addNetwork(const String& ssid, const String& pass) {
     lock();
-    prefs_.putString("ssid", ssid);
-    prefs_.putString("pass", pass);
-    cache_.ssid = ssid;
-    cache_.pass = pass;
+    cache_.networks.add(ssid.c_str(), pass.c_str());
+    saveNetworks();
     unlock();
+}
+
+void ConfigStore::promoteNetwork(const String& ssid) {
+    lock();
+    if (cache_.networks.promote(ssid.c_str())) saveNetworks();
+    unlock();
+}
+
+bool ConfigStore::forgetNetwork(const String& ssid) {
+    lock();
+    const bool removed = cache_.networks.remove(ssid.c_str());
+    if (removed) saveNetworks();
+    unlock();
+    return removed;
 }
 
 void ConfigStore::setApiUrl(const String& url) {

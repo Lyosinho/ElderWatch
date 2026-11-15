@@ -1,19 +1,19 @@
 #pragma once
-// Configuração persistente na NVS: provisionamento (Wi-Fi, servidor, token), configuração vinda
-// do servidor, contador de inicializações e atualização pendente (para detectar o rollback).
+// Configuração persistente na NVS: provisionamento (redes Wi-Fi, servidor, token), configuração
+// vinda do servidor, contador de inicializações e atualização pendente (para detectar o rollback).
 #include <Arduino.h>
 #include <Preferences.h>
 
 #include "DeviceConfig.h"
+#include "NetworkList.h"
 
 namespace ew {
 
 struct Provisioning {
-    String ssid;
-    String pass;
-    String apiUrl;  ///< ex.: https://elderwatch.exemplo.com (sem barra no final)
-    String token;   ///< ewd.<serial>.<segredo>
-    bool complete() const { return ssid.length() && apiUrl.length() && token.length(); }
+    NetworkList networks;  ///< até 5 redes, a última que conectou primeiro
+    String apiUrl;         ///< ex.: https://elderwatch.exemplo.com (sem barra no final)
+    String token;          ///< ewd.<serial>.<segredo>
+    bool complete() const { return !networks.empty() && apiUrl.length() && token.length(); }
 };
 
 struct PendingOta {
@@ -27,7 +27,11 @@ public:
     bool begin();
 
     Provisioning provisioning();  ///< cópia protegida
-    void setWifi(const String& ssid, const String& pass);
+    /// Rede nova (console ou app) vai para o começo da lista.
+    void addNetwork(const String& ssid, const String& pass);
+    /// A rede conectou: vai para o começo (só grava se a ordem mudou).
+    void promoteNetwork(const String& ssid);
+    bool forgetNetwork(const String& ssid);
     void setApiUrl(const String& url);
     void setToken(const String& token);
 
@@ -50,6 +54,8 @@ public:
 private:
     void lock();
     void unlock();
+    void loadNetworks();
+    void saveNetworks();  ///< chamar com o mutex
 
     Preferences prefs_;
     SemaphoreHandle_t mutex_ = nullptr;

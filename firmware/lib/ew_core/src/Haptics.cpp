@@ -15,6 +15,8 @@ const HapticStep kThreeShort[] = {{150, 150}, {150, 150}, {150, 0}};
 const HapticStep kOtaDone[] = {{500, 300}, {500, 0}};
 const HapticStep kTest[] = {{300, 0}};
 const HapticStep kLowBattery[] = {{80, 120}, {80, 0}};
+const HapticStep kProvOpen[] = {{120, 150}, {120, 150}, {500, 0}};
+const HapticStep kProvFail[] = {{900, 0}};
 
 template <size_t N>
 const HapticStep* pick(const HapticStep (&arr)[N], uint8_t& count) {
@@ -34,6 +36,9 @@ const char* hapticName(Haptic h) {
         case Haptic::OtaDone: return "atualizado";
         case Haptic::Test: return "teste";
         case Haptic::LowBattery: return "bateria_critica";
+        case Haptic::ProvOpen: return "troca_wifi";
+        case Haptic::ProvDone: return "rede_salva";
+        case Haptic::ProvFail: return "rede_falhou";
         case Haptic::None: break;
     }
     return "nenhum";
@@ -47,7 +52,10 @@ uint8_t HapticPlayer::priority(Haptic h) {
         case Haptic::NotSent: return 4;
         case Haptic::Reminder: return 3;
         case Haptic::OtaDone:
-        case Haptic::Test: return 2;
+        case Haptic::Test:
+        case Haptic::ProvOpen:
+        case Haptic::ProvDone:
+        case Haptic::ProvFail: return 2;
         case Haptic::Offline:
         case Haptic::LowBattery: return 1;
         case Haptic::None: break;
@@ -66,6 +74,9 @@ const HapticStep* HapticPlayer::steps(Haptic h, uint8_t& count) {
         case Haptic::OtaDone: return pick(kOtaDone, count);
         case Haptic::Test: return pick(kTest, count);
         case Haptic::LowBattery: return pick(kLowBattery, count);
+        case Haptic::ProvOpen: return pick(kProvOpen, count);
+        case Haptic::ProvDone: return pick(kOtaDone, count);
+        case Haptic::ProvFail: return pick(kProvFail, count);
         case Haptic::None: break;
     }
     count = 0;

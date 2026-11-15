@@ -92,7 +92,7 @@ Agora os batimentos que a pulseira informa no gatilho viram uma leitura no horá
 | f) Autonomia ≥ 12 h | carga completa, uso real com o Wi-Fi da casa | gráfico **Bateria nas últimas 24 horas** do detalhe da pulseira | ≥ 12 h |
 | g) 24 h sem travar nem perder eventos | uso contínuo por 24 h com alertas de teste espalhados | detalhe da pulseira: "Ligada desde" sem reinício; contagem de eventos enviados × registrados | 0 reinícios, 0 perdas |
 | h) Tempo real, 7 dias e celular | abrir o painel no celular; disparar um alerta; consultar o histórico | painel muda sozinho; histórico com os últimos 7 dias; layout do celular | ok |
-| i) 3 OTA seguidas + imagem corrompida | publicar 3 versões seguidas (ex.: 1.0.4, 1.0.5, 1.0.6) e atualizar; depois enviar com "Corromper o download (teste)" e, separadamente, a versão do ambiente `esp32c3-falha-autoteste` (grava a versão 1.0.90) | **Atualização remota** no detalhe da pulseira: 3 "Confirmada"; a corrompida "descartada"; a com falha "voltou para a versão anterior" | 3/3 e retorno automático |
+| i) 3 OTA seguidas + imagem corrompida | publicar 3 versões seguidas (ex.: 1.0.4, 1.0.5, 1.0.6) e atualizar; depois enviar com "Corromper o download (teste)" e, separadamente, a versão do ambiente `esp32c3-falha-autoteste` (grava a versão 1.1.90) | **Atualização remota** no detalhe da pulseira: 3 "Confirmada"; a corrompida "descartada"; a com falha "voltou para a versão anterior" | 3/3 e retorno automático |
 
 ## 4. Teste rápido sem hardware
 

@@ -15,6 +15,9 @@ enum class Haptic : uint8_t {
     OtaDone,     ///< atualização concluída: 2 longas
     Test,        ///< comando "test vibrate"
     LowBattery,  ///< bateria crítica (antes do sono profundo protetor): 2 curtíssimas
+    ProvOpen,    ///< dois toques abriram a janela de troca de Wi-Fi: 2 curtas + 1 longa
+    ProvDone,    ///< rede nova salva pelo app: 2 longas
+    ProvFail,    ///< senha errada, rede não encontrada ou janela fechou sem troca: 1 bem longa
 };
 
 struct HapticStep {
