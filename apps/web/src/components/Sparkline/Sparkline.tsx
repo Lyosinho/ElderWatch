@@ -80,6 +80,8 @@ function SparklineSvg({
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
+      // o ponto final (raio 3,5 + contorno de 2) passa da folga da direita: sem isto, saía cortado
+      overflow="visible"
       className={className}
       role={ariaLabel ? 'img' : undefined}
       aria-label={ariaLabel}

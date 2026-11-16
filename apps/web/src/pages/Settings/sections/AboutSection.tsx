@@ -17,7 +17,7 @@ export function AboutSection() {
   return (
     <>
       <Card className={s.card} aria-labelledby="ew-about">
-        <CardHeader title="ElderWatch" titleId="ew-about" meta="Uma pulseira que detecta quedas e avisa quem cuida" />
+        <CardHeader title="ElderWatch" titleId="ew-about" meta="Uma pulseira que detecta quedas e avisa o cuidador" />
         <dl className={s.dl}>
           <dt>Versão do painel</dt>
           <dd className="tnum">{pkg.version}</dd>
@@ -34,10 +34,10 @@ export function AboutSection() {
       <Card className={s.card} aria-labelledby="ew-about-how">
         <CardHeader title="Como funciona" titleId="ew-about-how" />
         <ul className={s.bullets}>
-          <li>A pulseira detecta a queda (queda livre, impacto e imobilidade) ou o toque no botão de SOS.</li>
+          <li>A pulseira detecta a queda (impacto seguido de imobilidade) ou o pedido de SOS, com o botão segurado por 1 segundo.</li>
           <li>Ela vibra e dá 15 segundos para a pessoa cancelar se foi engano.</li>
-          <li>Sem cancelamento, o alerta vai pelo Wi-Fi e chega ao painel e ao celular de quem cuida, com os batimentos e o horário.</li>
-          <li>Quem cuida avisa que está a caminho e, depois, encerra o alerta dizendo como a pessoa está.</li>
+          <li>Sem cancelamento, a pulseira envia o alerta pelo Wi-Fi, e o cuidador recebe no celular e no painel, com o horário e os batimentos.</li>
+          <li>O cuidador avisa que está a caminho e, depois, encerra o alerta dizendo como a pessoa está.</li>
         </ul>
       </Card>
     </>

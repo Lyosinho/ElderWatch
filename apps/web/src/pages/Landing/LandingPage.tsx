@@ -25,35 +25,40 @@ import styles from './LandingPage.module.css';
 
 /** Peças da vista explodida; x e y (%) apontam cada peça na imagem (anchors do render no Blender). */
 const PARTS = [
-  { title: 'Botão SOS', text: 'Um toque chama ajuda a qualquer hora.', x: 52.6, y: 24.7 },
-  { title: 'Wi-Fi', text: 'Manda o alerta pela internet de casa.', x: 45.5, y: 33.7 },
-  { title: 'Sensor de movimento', text: 'Percebe o impacto e a imobilidade de uma queda.', x: 64.5, y: 38.3 },
-  { title: 'Bateria com USB-C', text: 'Carrega com o mesmo cabo do celular.', x: 62.7, y: 50.2 },
+  {
+    title: 'Botão SOS',
+    text: 'Segure por 1 segundo para pedir ajuda. Um toque cancela um alarme falso.',
+    x: 52.6,
+    y: 24.7,
+  },
+  { title: 'Wi-Fi', text: 'A pulseira manda o alerta pela internet de casa.', x: 45.5, y: 33.7 },
+  { title: 'Sensor de movimento', text: 'Mede o impacto e a imobilidade de uma queda.', x: 64.5, y: 38.3 },
+  { title: 'Bateria com USB-C', text: 'Você carrega com o mesmo cabo do celular.', x: 62.7, y: 50.2 },
   {
     title: 'Batimentos e oxigenação',
-    text: 'Leituras ao longo do dia. É estimativa, não diagnóstico.',
+    text: 'Estimativas com a pessoa em repouso, sem valor de diagnóstico.',
     x: 50.2,
     y: 62,
   },
-  { title: 'Motor de vibração', text: 'Avisa no pulso antes de o alerta sair.', x: 30, y: 64.1 },
+  { title: 'Motor de vibração', text: 'Vibra no pulso antes de a pulseira enviar o alerta.', x: 30, y: 64.1 },
 ];
 
 const FEATURES = [
   {
     icon: HeartPulse,
     title: 'Batimentos e oxigenação',
-    text: 'Acompanhamento ao longo do dia, para cada pessoa.',
+    text: 'Você acompanha cada pessoa ao longo do dia.',
   },
   { icon: History, title: 'Histórico', text: 'Cada alerta, com quem respondeu e em quanto tempo.' },
   {
     icon: BellRing,
     title: 'Alarme de verdade',
-    text: 'No Android, toca como despertador por cima da tela bloqueada.',
+    text: 'No Android, o celular toca como despertador por cima da tela bloqueada.',
   },
   {
     icon: ShieldCheck,
     title: 'Privacidade',
-    text: 'Dados guardados no Brasil, com consentimento e prazo para apagar.',
+    text: 'O ElderWatch guarda os dados no Brasil, com consentimento e prazo para apagar.',
   },
 ];
 
@@ -116,8 +121,7 @@ export default function LandingPage() {
                 Se alguém precisar de ajuda, <br className={styles.titleBreak} />a família fica sabendo na hora.
               </h1>
               <p className={styles.lead}>
-                Uma pulseira que percebe quedas sozinha, tem um botão de socorro e avisa quem cuida, no celular e
-                no painel.
+                A pulseira detecta quedas e tem um botão de socorro. Ela avisa o cuidador no celular e no painel.
               </p>
               <div className={styles.actions}>
                 <Link to="/entrar" className={styles.pillLight}>
@@ -143,7 +147,7 @@ export default function LandingPage() {
           <div className={styles.sectionHead}>
             <h2 className={styles.h2}>Uma queda, minuto a minuto</h2>
             <p className={styles.sectionLead}>
-              O que acontece no pulso e nos celulares da família, do impacto até alguém chegar.
+              Acompanhe a pulseira e os celulares da família, do impacto até alguém chegar.
             </p>
           </div>
           <ol className={styles.timeline}>
@@ -152,8 +156,8 @@ export default function LandingPage() {
                 <time className={styles.time}>14:32:05</time>
                 <h3>A pulseira detecta a queda</h3>
                 <p>
-                  Um impacto forte seguido de imobilidade dispara o alerta. A pulseira vibra e dá 15 segundos
-                  para cancelar, se foi só um susto.
+                  A pulseira sente um impacto forte seguido de imobilidade e vibra. Se foi um susto, a pessoa
+                  tem 15 segundos para cancelar.
                 </p>
               </div>
               <div className={`${styles.momentArt} ${styles.momentArtCobalt}`}>
@@ -180,10 +184,11 @@ export default function LandingPage() {
             <li className={styles.moment}>
               <div className={styles.momentText}>
                 <time className={styles.time}>14:32:20</time>
-                <h3>O celular de quem cuida toca</h3>
+                <h3>O celular do cuidador toca</h3>
                 <p>
-                  Ninguém cancelou, então o aviso sai. No Android, ele toca como despertador, mesmo no
-                  silencioso e com a tela bloqueada. Se ninguém responder, segue para o próximo da lista.
+                  Sem cancelamento, a pulseira envia o alerta. No Android, o celular toca como despertador, no
+                  silencioso e com a tela bloqueada. Se o cuidador não responder, o ElderWatch chama o próximo da
+                  lista.
                 </p>
               </div>
               <div className={styles.momentArt}>
@@ -199,26 +204,26 @@ export default function LandingPage() {
                 <time className={styles.time}>14:33:05</time>
                 <h3>Alguém responde</h3>
                 <p>
-                  Quem pode ir toca em “Estou a caminho”. O alarme para nos outros celulares, todos veem quem
-                  está indo e ninguém mais é chamado.
+                  O cuidador que pode ir toca em “Estou a caminho”. O ElderWatch desliga o alarme nos outros
+                  celulares e para de chamar a lista.
                 </p>
               </div>
               <div className={styles.momentArt}>
                 <div className={styles.statusCard} aria-hidden="true">
                   <span className={styles.alertApp}>Maria Aparecida · alerta das 14:32</span>
                   <strong>Ana está a caminho</strong>
-                  <span>Ela avisou às 14:33:05, então o Pedro não precisou ser chamado.</span>
-                  <span className={styles.statusDone}>O alarme parou nos outros celulares</span>
+                  <span>Ela avisou às 14:33:05, e o ElderWatch não precisou chamar o Pedro.</span>
+                  <span className={styles.statusDone}>Alarme desligado nos outros celulares</span>
                 </div>
               </div>
             </li>
             <li className={styles.moment}>
               <div className={styles.momentText}>
                 <time className={styles.time}>14:51</time>
-                <h3>Fica no histórico</h3>
+                <h3>Você revê o alerta no histórico</h3>
                 <p>
-                  Cada alerta fica guardado com quem respondeu, em quanto tempo e como terminou. Dá para
-                  baixar o relatório do mês em PDF.
+                  O ElderWatch guarda cada alerta com quem respondeu e em quanto tempo. No fim do mês, você
+                  baixa o relatório em PDF.
                 </p>
               </div>
               <div className={styles.momentArt}>
@@ -260,9 +265,6 @@ export default function LandingPage() {
           </div>
           <div className={styles.productText}>
             <h2 className={styles.h2}>Uma pulseira simples, sem tela</h2>
-            <p className={styles.sectionLead}>
-              Nada para configurar no pulso. Quem usa só precisa lembrar de carregar.
-            </p>
             <ol className={styles.parts}>
               {PARTS.map(({ title, text }, i) => (
                 <li key={title}>
@@ -309,7 +311,7 @@ export default function LandingPage() {
             <img src={noite1600Webp} alt="" loading="lazy" decoding="async" />
           </picture>
           <Mascot className={styles.mascot} />
-          <h2 className={styles.bandTitle}>Cuidar de perto, mesmo de longe.</h2>
+          <h2 className={styles.bandTitle}>Cuide de perto, mesmo estando longe.</h2>
           <Link to="/entrar" className={styles.pillLight}>
             Entrar no painel
           </Link>
