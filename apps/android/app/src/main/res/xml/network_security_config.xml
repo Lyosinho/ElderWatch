@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A troca de Wi-Fi fala HTTP simples com o ponto de acesso da pulseira (192.168.4.1, rede sem
+  internet); o conteúdo já vai cifrado pela segurança 1 do provisionamento. Todo o resto segue só
+  em HTTPS, o padrão do Android.
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">192.168.4.1</domain>
+    </domain-config>
+</network-security-config>

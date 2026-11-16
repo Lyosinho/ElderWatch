@@ -11,8 +11,8 @@ android {
         applicationId = "app.elderwatch.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.1.4"
+        versionCode = 7
+        versionName = "1.1.5"
 
         // Servidor do painel e da API. Outro servidor: ./gradlew assembleDebug -PelderwatchUrl=https://...
         val url = (project.findProperty("elderwatchUrl") as String?) ?: "https://elderwatch.codag.site"

@@ -39,7 +39,9 @@ tela cheia por cima da tela de bloqueio, até alguém responder. Decisão em
      Android recusar a conexão temporária (acontece em Xiaomi com Android 11), o app pede para entrar
      na rede `EW-…` pelos ajustes de Wi-Fi e segue sozinho quando o celular volta para a tela. O app usa a biblioteca oficial da Espressif
      (`esp-idf-provisioning-android`, segurança 1 com o serial como prova de posse): a conversa vai
-     cifrada.
+     cifrada. Ela usa HTTP simples até 192.168.4.1, liberado só para esse endereço em
+     `res/xml/network_security_config.xml`; sem isso o Android bloqueia a conexão e a troca falha
+     mesmo com o celular na rede da pulseira.
   3. A pulseira mostra as redes que enxerga (só 2,4 GHz) e testa a escolhida antes de salvar.
      Senha errada ou rede fora do alcance voltam para a lista, na mesma janela.
   4. A tela roda num processo próprio (`:trocawifi`), porque a biblioteca prende o processo à rede
