@@ -204,6 +204,24 @@ private:
     uint32_t rawGaps_ = 0;
     int64_t rawTs_ = 0;
     std::atomic<bool> rawPending_{false};
+    // últimos ~12,8 s do acelerômetro em mg (bancada): vão junto com o trecho bruto para estudar o
+    // artefato de movimento; protegidos por accelMutex_
+    static constexpr size_t kAccelRing = 640;
+    struct AccelSample {
+        uint32_t t;
+        int16_t x;
+        int16_t y;
+        int16_t z;
+    };
+    AccelSample accelRing_[kAccelRing]{};
+    size_t accelHead_ = 0;
+    size_t accelCount_ = 0;
+    SemaphoreHandle_t accelMutex_ = nullptr;
+    int16_t rawAx_[kRawMax]{};
+    int16_t rawAy_[kRawMax]{};
+    int16_t rawAz_[kRawMax]{};
+    size_t rawAccelN_ = 0;
+    int32_t rawAccelT0_ = 0;  ///< atraso (ms) da 1ª amostra do acelerômetro em relação ao início do trecho
 
     // laço principal
     uint32_t lastBatteryRead_ = 0;

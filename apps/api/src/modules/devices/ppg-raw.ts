@@ -5,7 +5,7 @@
  */
 import type { PpgRawRequest } from '@elderwatch/shared';
 
-const MAX_WINDOWS = 6;
+const MAX_WINDOWS = 30;
 const windows = new Map<string, (PpgRawRequest & { receivedAt: string })[]>();
 
 export function rememberPpgRaw(deviceId: string, body: PpgRawRequest, now: Date): void {

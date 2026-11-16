@@ -52,6 +52,11 @@ export const ppgRawRequestSchema = z.object({
   gaps: z.number().int().nonnegative(),
   ir: z.array(z.number().int().min(0).max(262143)).max(640),
   red: z.array(z.number().int().min(0).max(262143)).max(640),
+  /** Acelerômetro do mesmo intervalo (mg, 50 amostras/s); accelT0 = atraso da 1ª amostra (ms). */
+  accelT0: z.number().int().optional(),
+  ax: z.array(z.number().int().min(-32768).max(32767)).max(640).optional(),
+  ay: z.array(z.number().int().min(-32768).max(32767)).max(640).optional(),
+  az: z.array(z.number().int().min(-32768).max(32767)).max(640).optional(),
 });
 export type PpgRawRequest = z.infer<typeof ppgRawRequestSchema>;
 

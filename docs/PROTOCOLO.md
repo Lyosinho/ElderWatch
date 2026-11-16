@@ -196,10 +196,11 @@ Fluxo na pulseira (UC04):
 
 ## 5. Trecho bruto do sensor óptico — `POST /ppg-raw`
 
-Só a pulseira de bancada (`EW_PPG_CONTINUA`) envia, a cada 3 min e com contato com a pele, um
+Só a pulseira de bancada (`EW_PPG_CONTINUA`) envia, a cada 1 min e com contato com a pele, um
 trecho de ~10 s do infravermelho e do vermelho, para calibrar o estimador de batimentos com o
 sinal real do pulso. Campos: `ts` (início, relógio da pulseira), `fs` (amostras/s), `led`
 (amplitude dos LEDs), `gaps` (transbordamentos da fila do sensor no trecho) e as listas `ir` e
-`red` (até 640 amostras de 18 bits). Resposta `200` com `{"ok": true}` (um `204` sem corpo fazia o
-HTTPClient da ESP32 esperar até o servidor fechar a conexão). O servidor guarda os 6 últimos de cada
+`red` (até 640 amostras de 18 bits) e, do mesmo intervalo, o acelerômetro em mg (`ax`, `ay`,
+`az`, com `accelT0` = atraso da 1ª amostra em ms). Resposta `200` com `{"ok": true}` (um `204` sem corpo fazia o
+HTTPClient da ESP32 esperar até o servidor fechar a conexão). O servidor guarda os 30 últimos de cada
 pulseira só em memória; a administração lê em `GET /api/devices/:id/ppg-raw`.

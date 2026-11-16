@@ -34,12 +34,15 @@ constexpr uint32_t kMotorSettleMs = 300;   // o motor ainda sacode o acelerômet
 // uma leitura e a telemetria sai a cada 10 s, para o painel mostrar o pulso quase ao vivo.
 constexpr bool kPpgContinua = EW_PPG_CONTINUA;
 constexpr uint32_t kTelemetriaContinuaS = 10;
-constexpr uint32_t kRawEveryMs = 180000;  // trecho bruto do sensor óptico para calibração (bancada)
+constexpr uint32_t kRawEveryMs = 60000;  // trecho bruto do sensor óptico para calibração (bancada)
 
-void appendSamples(std::string& out, const uint32_t* v, size_t n) {
-    char num[12];
+int16_t toMg(float g) { return static_cast<int16_t>(std::lround(std::max(-16.0f, std::min(16.0f, g)) * 1000.0f)); }
+
+template <typename T>
+void appendSamples(std::string& out, const T* v, size_t n) {
+    char num[14];
     for (size_t i = 0; i < n; ++i) {
-        const int len = std::snprintf(num, sizeof num, i ? ",%lu" : "%lu", static_cast<unsigned long>(v[i]));
+        const int len = std::snprintf(num, sizeof num, i ? ",%ld" : "%ld", static_cast<long>(v[i]));
         if (len > 0) out.append(num, static_cast<size_t>(len));
     }
 }
@@ -106,6 +109,7 @@ void App::setup() {
     queueMutex_ = xSemaphoreCreateMutex();
     cfgMutex_ = xSemaphoreCreateMutex();
     readingsMutex_ = xSemaphoreCreateMutex();
+    accelMutex_ = xSemaphoreCreateMutex();
     fallQueue_ = xQueueCreate(4, sizeof(FallFeatures));
     netQueue_ = xQueueCreate(16, sizeof(NetMsg));
 
@@ -654,6 +658,12 @@ void App::sensorTask() {
             const uint32_t t = now - static_cast<uint32_t>(n - 1 - i) * Adxl345::kSamplePeriodMs;
             const float x = xyz[3 * i], y = xyz[3 * i + 1], z = xyz[3 * i + 2];
             if (!motorShook) motion_.update(t, x, y, z);
+            if (kPpgContinua) {
+                Lock la(accelMutex_);
+                accelRing_[accelHead_] = AccelSample{t, toMg(x), toMg(y), toMg(z)};
+                accelHead_ = (accelHead_ + 1) % kAccelRing;
+                if (accelCount_ < kAccelRing) accelCount_++;
+            }
             if (detector_.update(t, x, y, z)) {
                 const FallFeatures f = detector_.lastFeatures();
                 xQueueSend(fallQueue_, &f, 0);
@@ -752,6 +762,22 @@ void App::ppgTask() {
             rawGaps_ = ppg_.overflows() - overflowMark;
             const int64_t span = static_cast<int64_t>(static_cast<float>(len) * 1000.0f / PpgSensor::kSampleRateHz);
             rawTs_ = std::max<int64_t>(0, time_.nowMs() - span);
+            // o acelerômetro do mesmo intervalo (a última amostra óptica é de agora, com ~60 ms de folga)
+            const uint32_t end = millis();
+            const uint32_t start = end - static_cast<uint32_t>(span);
+            {
+                Lock la(accelMutex_);
+                rawAccelN_ = 0;
+                for (size_t k = 0; k < accelCount_ && rawAccelN_ < kRawMax; ++k) {
+                    const AccelSample& s = accelRing_[(accelHead_ + kAccelRing - accelCount_ + k) % kAccelRing];
+                    if (static_cast<int32_t>(s.t - start) < 0 || static_cast<int32_t>(s.t - end) > 0) continue;
+                    if (rawAccelN_ == 0) rawAccelT0_ = static_cast<int32_t>(s.t - start);
+                    rawAx_[rawAccelN_] = s.x;
+                    rawAy_[rawAccelN_] = s.y;
+                    rawAz_[rawAccelN_] = s.z;
+                    rawAccelN_++;
+                }
+            }
             rawPending_ = true;
         }
         overflowMark = ppg_.overflows();
@@ -960,12 +986,24 @@ void App::sendPpgRaw() {
         std::snprintf(head, sizeof head, "{\"ts\":%lld,\"fs\":%.1f,\"led\":%u,\"gaps\":%lu,\"ir\":[",
                       static_cast<long long>(rawTs_), static_cast<double>(PpgSensor::kSampleRateHz),
                       static_cast<unsigned>(rawLed_), static_cast<unsigned long>(rawGaps_));
-        body.reserve(rawN_ * 14 + 64);
+        body.reserve(rawN_ * 14 + rawAccelN_ * 21 + 128);
         body += head;
         appendSamples(body, rawIr_, rawN_);
         body += "],\"red\":[";
         appendSamples(body, rawRed_, rawN_);
-        body += "]}";
+        body += "]";
+        if (rawAccelN_ > 0) {
+            char t0[48];
+            std::snprintf(t0, sizeof t0, ",\"accelT0\":%ld,\"ax\":[", static_cast<long>(rawAccelT0_));
+            body += t0;
+            appendSamples(body, rawAx_, rawAccelN_);
+            body += "],\"ay\":[";
+            appendSamples(body, rawAy_, rawAccelN_);
+            body += "],\"az\":[";
+            appendSamples(body, rawAz_, rawAccelN_);
+            body += "]";
+        }
+        body += "}";
     }
     const HttpResult r = api_.postJson(DEVICE_API_PREFIX "/ppg-raw", body);
     if (!r.ok()) LOGW("ppg", "trecho bruto nao enviado (%d)", r.status);
