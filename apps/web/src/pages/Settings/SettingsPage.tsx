@@ -102,8 +102,9 @@ export default function SettingsPage() {
               <ChevronLeft size={18} strokeWidth={1.75} />
               Ajustes
             </Link>
-            <PageHeader title={current.label} />
-            <div className={styles.content}>
+            {/* o card da seção já tem o título; repetir em cima mostrava "Seu perfil" duas vezes */}
+            <h1 className="sr-only">{current.label}</h1>
+            <div className={cx(styles.content, styles.mobileContent)}>
               <current.Component />
             </div>
           </>

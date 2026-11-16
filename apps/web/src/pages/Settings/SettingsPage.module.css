@@ -116,6 +116,10 @@
   color: var(--ew-text-2);
 }
 
+.mobileContent {
+  margin-top: 14px;
+}
+
 .mobileList {
   margin-top: 20px;
   padding: 8px;
