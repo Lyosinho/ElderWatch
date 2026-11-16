@@ -112,7 +112,7 @@ export default function LandingPage() {
                 src={heroLargo1600Webp}
                 srcSet={`${heroLargo1600Webp} 1600w, ${heroLargo2400Webp} 2400w`}
                 sizes="(min-width: 1360px) 1328px, 100vw"
-                alt="Uma casa pequena no alto de um morro verde, sob um céu azul, com uma janela acesa"
+                alt="Uma casa pequena no alto de um morro verde, sob um céu azul"
                 fetchPriority="high"
               />
             </picture>

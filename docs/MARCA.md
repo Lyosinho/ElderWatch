@@ -23,8 +23,9 @@ repositório, em `ElderWatch-QA\design-research`.
 
 Todas as ilustrações são do mesmo lugar: uma casa mineira (paredes brancas, telha colonial, janelas
 azuis), um ipê-amarelo, mar de morros e estrada de terra, sob céu cobalto. O estilo é de aerógrafo dos
-anos 70 com granulado de risografia. A janela só aparece acesa (laranja) nas imagens da noite; de
-dia, o vidro fica escuro ou com a cortina clara.
+anos 70 com granulado de risografia. A janela só aparece acesa (laranja) nas imagens da noite, com
+o vidro inteiro aceso. De dia, o vidro fica escuro, com a grade vermelho-tijolo. A frente tem uma
+janela e a porta, e o barrado da base contorna também a parede do lado.
 
 | Uso | Arquivos em `apps/web/src/assets/casa` | Formato |
 |---|---|---|
