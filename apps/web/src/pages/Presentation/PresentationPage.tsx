@@ -11,18 +11,18 @@ import heroWebp from '../../assets/casa/hero-largo-2400.webp';
 import noiteAvif from '../../assets/casa/noite-1600.avif';
 import noiteWebp from '../../assets/casa/noite-1600.webp';
 import landing from '../Landing/LandingPage.module.css';
-import arquiteturaAvif from './assets/arquitetura-640.avif';
-import arquiteturaWebp from './assets/arquitetura-640.webp';
-import stackAvif from './assets/stack-640.avif';
-import stackWebp from './assets/stack-640.webp';
-import movimentoAvif from './assets/movimento-640.avif';
-import movimentoWebp from './assets/movimento-640.webp';
-import opticoAvif from './assets/optico-640.avif';
-import opticoWebp from './assets/optico-640.webp';
-import segurancaAvif from './assets/seguranca-640.avif';
-import segurancaWebp from './assets/seguranca-640.webp';
-import lgpdAvif from './assets/lgpd-640.avif';
-import lgpdWebp from './assets/lgpd-640.webp';
+import arquiteturaAvif from './assets/arquitetura-1024.avif';
+import arquiteturaWebp from './assets/arquitetura-1024.webp';
+import stackAvif from './assets/stack-1024.avif';
+import stackWebp from './assets/stack-1024.webp';
+import movimentoAvif from './assets/movimento-1024.avif';
+import movimentoWebp from './assets/movimento-1024.webp';
+import opticoAvif from './assets/optico-1024.avif';
+import opticoWebp from './assets/optico-1024.webp';
+import segurancaAvif from './assets/seguranca-1024.avif';
+import segurancaWebp from './assets/seguranca-1024.webp';
+import lgpdAvif from './assets/lgpd-1024.avif';
+import lgpdWebp from './assets/lgpd-1024.webp';
 import {
   ARQ_CLIENTES,
   ARQ_SERVIDOR,
@@ -49,17 +49,52 @@ function telaCheia() {
   pedido.catch(() => undefined);
 }
 
+/** Forma da ilustração de cada seção. */
+enum Forma {
+  Arco = 'arco',
+  Circulo = 'circulo',
+  Pilula = 'pilula',
+  Lente = 'lente',
+  Porta = 'porta',
+  Carta = 'carta',
+}
+
+enum Lado {
+  Esquerda = 'esquerda',
+  Direita = 'direita',
+}
+
+/** Arco, porta, pílula e carta ocupam uma coluna ao lado do conteúdo; círculo e lente ficam no topo. */
+const LATERAL: Record<Forma, Lado | null> = {
+  [Forma.Arco]: Lado.Esquerda,
+  [Forma.Porta]: Lado.Esquerda,
+  [Forma.Pilula]: Lado.Direita,
+  [Forma.Carta]: Lado.Direita,
+  [Forma.Circulo]: null,
+  [Forma.Lente]: null,
+};
+
 interface ArteProps {
   avif: string;
   webp: string;
   alt: string;
+  /** Ponto da imagem que fica à vista no recorte (object-position). */
+  foco?: string;
 }
 
-function Arte({ avif, webp, alt }: ArteProps) {
+function Arte({ avif, webp, alt, foco = '50% 50%', className }: ArteProps & { className?: string }) {
   return (
-    <picture className={s.arte}>
+    <picture className={cx(s.arte, className)}>
       <source type="image/avif" srcSet={avif} />
-      <img src={webp} alt={alt} width={640} height={640} loading="lazy" decoding="async" />
+      <img
+        src={webp}
+        alt={alt}
+        width={1024}
+        height={1024}
+        loading="lazy"
+        decoding="async"
+        style={{ objectPosition: foco }}
+      />
     </picture>
   );
 }
@@ -70,24 +105,35 @@ interface SlideProps {
   titulo: string;
   lead?: string;
   arte: ArteProps;
+  forma: Forma;
   children: ReactNode;
 }
 
-function Slide({ id, chamada, titulo, lead, arte, children }: SlideProps) {
+function Slide({ id, chamada, titulo, lead, arte, forma, children }: SlideProps) {
+  const lado = LATERAL[forma];
+  const figura = <Arte {...arte} className={s[forma]} />;
   return (
-    <section id={id} className={s.slide} aria-labelledby={`${id}-titulo`}>
-      <div className={s.miolo}>
-        <header className={s.cabeca}>
-          <div>
-            <p className={s.chamada}>{chamada}</p>
-            <h2 id={`${id}-titulo`} className={landing.h2}>
-              {titulo}
-            </h2>
-            {lead && <p className={s.lead}>{lead}</p>}
-          </div>
-          <Arte {...arte} />
-        </header>
-        {children}
+    <section
+      id={id}
+      className={cx(s.slide, forma === Forma.Circulo && s.comCirculo)}
+      aria-labelledby={`${id}-titulo`}
+    >
+      {forma === Forma.Circulo && figura}
+      <div className={cx(s.miolo, lado && s.lateral, lado === Lado.Direita && s.lateralDireita)}>
+        {lado && figura}
+        <div className={s.conteudo}>
+          <header className={cx(s.cabeca, forma === Forma.Lente && s.cabecaComLente)}>
+            <div>
+              <p className={s.chamada}>{chamada}</p>
+              <h2 id={`${id}-titulo`} className={landing.h2}>
+                {titulo}
+              </h2>
+              {lead && <p className={s.lead}>{lead}</p>}
+            </div>
+            {forma === Forma.Lente && figura}
+          </header>
+          {children}
+        </div>
       </div>
     </section>
   );
@@ -183,12 +229,14 @@ export default function PresentationPage() {
 
         <Slide
           id="arquitetura"
+          forma={Forma.Arco}
           chamada="Arquitetura"
           titulo="Pulseira, servidor e celulares conversam por HTTPS"
           arte={{
             avif: arquiteturaAvif,
             webp: arquiteturaWebp,
             alt: 'Estrada de terra iluminada ligando a casa no morro a uma cidade distante',
+            foco: '16% 50%',
           }}
         >
           <div className={s.arq}>
@@ -227,10 +275,16 @@ export default function PresentationPage() {
 
         <Slide
           id="stack"
+          forma={Forma.Circulo}
           chamada="Stack"
           titulo="O que usamos em cada parte"
           lead="Fora da pulseira, tudo é TypeScript. O mesmo pacote de esquemas Zod valida o protocolo no servidor e os dados no painel."
-          arte={{ avif: stackAvif, webp: stackWebp, alt: 'Pilha de livros coloridos sobre uma mesa' }}
+          arte={{
+            avif: stackAvif,
+            webp: stackWebp,
+            alt: 'Pilha de livros coloridos sobre uma mesa',
+            foco: '50% 62%',
+          }}
         >
           <div className={s.grade4}>
             {STACK.map((i) => (
@@ -241,10 +295,16 @@ export default function PresentationPage() {
 
         <Slide
           id="movimento"
+          forma={Forma.Pilula}
           chamada="Sensor de movimento"
           titulo="Como a pulseira reconhece uma queda"
           lead="O ADXL345 mede a aceleração nos três eixos, 50 vezes por segundo, até ±16 g. Parado, ele marca 1 g: a gravidade."
-          arte={{ avif: movimentoAvif, webp: movimentoWebp, alt: 'Flor de ipê-amarelo caindo no céu azul' }}
+          arte={{
+            avif: movimentoAvif,
+            webp: movimentoWebp,
+            alt: 'Flor de ipê-amarelo caindo no céu azul',
+            foco: '56% 45%',
+          }}
         >
           <div className={s.duas}>
             <div>
@@ -275,6 +335,7 @@ export default function PresentationPage() {
 
         <Slide
           id="optico"
+          forma={Forma.Lente}
           chamada="Sensor óptico"
           titulo="Batimentos e oxigenação pela luz que volta da pele"
           lead="Dois LEDs, infravermelho e vermelho, iluminam a pele. A cada batimento, o volume de sangue muda e a luz refletida oscila: é a fotopletismografia."
@@ -333,12 +394,14 @@ export default function PresentationPage() {
 
         <Slide
           id="seguranca"
+          forma={Forma.Porta}
           chamada="Segurança e criptografia"
           titulo="Proteções em cada camada"
           arte={{
             avif: segurancaAvif,
             webp: segurancaWebp,
             alt: 'Cadeado de latão numa porta colonial azul',
+            foco: '44% 50%',
           }}
         >
           <div className={s.grade3}>
@@ -360,6 +423,7 @@ export default function PresentationPage() {
 
         <Slide
           id="lgpd"
+          forma={Forma.Carta}
           chamada="LGPD"
           titulo="Dados de saúde com consentimento, prazo e controle"
           lead="Batimentos e oxigenação são dados sensíveis (art. 11). O servidor fica no Brasil, na Oracle Cloud em São Paulo."

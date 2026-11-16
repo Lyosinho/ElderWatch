@@ -63,7 +63,7 @@ export const CONTRA_ALARME_FALSO = [
 export const ETAPAS_PPG = [
   'Tira a linha de base com médias móveis de 1,5 s',
   'Acha o período por autocorrelação, de 40 a 180 bpm',
-  'Junta 3 janelas de 10 s e mede a periodicidade',
+  'A cada 5 s, junta as janelas dos últimos 30 s e mede a periodicidade',
   'Publica o batimento com qualidade ≥ 0,5; a oxigenação, com ≥ 0,8',
 ];
 

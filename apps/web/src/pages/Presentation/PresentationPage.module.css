@@ -32,11 +32,36 @@
 }
 
 .cabeca {
+  margin-bottom: clamp(18px, 3.4vh, 36px);
+}
+
+.cabecaComLente {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: clamp(20px, 4vw, 48px);
-  margin-bottom: clamp(18px, 3.4vh, 36px);
+  align-items: center;
+  gap: clamp(20px, 4vw, 56px);
+}
+
+.conteudo {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+/* ilustração numa coluna ao lado do conteúdo */
+.lateral {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 4.5vw, 72px);
+}
+
+.lateralDireita {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.lateralDireita > .arte {
+  order: 2;
 }
 
 .chamada {
@@ -59,11 +84,8 @@
 
 .arte {
   display: block;
-  width: clamp(120px, 15vw, 210px);
-  aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 24px;
-  box-shadow: 0 20px 44px -22px rgba(6, 42, 122, 0.6);
+  box-shadow: 0 26px 54px -28px rgba(6, 42, 122, 0.65);
 }
 
 .arte img {
@@ -71,6 +93,77 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* arco de janela colonial */
+.arco {
+  width: clamp(200px, 21vw, 330px);
+  height: min(70vh, 620px);
+  border-radius: 999px 999px 28px 28px;
+}
+
+/* porta com moldura */
+.porta {
+  width: clamp(190px, 19vw, 300px);
+  height: min(72vh, 640px);
+  border-radius: 50% 50% 14px 14px / 20% 20% 14px 14px;
+  outline: 10px solid var(--cream);
+  box-shadow:
+    0 0 0 11px var(--line),
+    0 30px 60px -30px rgba(6, 42, 122, 0.6);
+}
+
+/* pílula vertical: a flor cai por ela */
+.pilula {
+  width: clamp(140px, 13vw, 210px);
+  height: min(80vh, 700px);
+  border-radius: 999px;
+}
+
+/* cartão-postal inclinado */
+.carta {
+  width: clamp(200px, 21vw, 320px);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  padding: 12px 12px 46px;
+  border-radius: 6px;
+  background: var(--cream);
+  transform: rotate(-4deg);
+  box-shadow: 0 30px 50px -26px rgba(27, 26, 23, 0.5);
+}
+
+.carta img {
+  border-radius: 2px;
+}
+
+/* círculo grande que sai pelo canto de cima */
+.comCirculo {
+  overflow: hidden;
+}
+
+.comCirculo .cabeca {
+  max-width: 60%;
+}
+
+.circulo {
+  position: absolute;
+  top: -16vh;
+  right: -6vw;
+  z-index: 0;
+  width: min(56vh, 520px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+/* lente do sensor óptico, com anel laranja */
+.lente {
+  width: clamp(150px, 24vh, 270px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 7px var(--paper),
+    0 0 0 10px var(--ew-orange),
+    0 0 70px 14px rgba(224, 96, 46, 0.35);
 }
 
 /* ---------- Cartões e listas ---------- */
@@ -536,10 +629,6 @@
   .sinalTopo {
     font-size: 15px;
   }
-
-  .arte {
-    width: 240px;
-  }
 }
 
 /* ---------- Projetor de pouca altura (ex.: 1366 × 768) ---------- */
@@ -551,11 +640,6 @@
 
   .cabeca {
     margin-bottom: 14px;
-  }
-
-  .arte {
-    width: clamp(104px, 11vw, 150px);
-    border-radius: 20px;
   }
 
   .lead {
@@ -584,13 +668,46 @@
     min-height: 100svh;
   }
 
-  .cabeca {
+  .lateral,
+  .lateralDireita,
+  .cabecaComLente {
     grid-template-columns: 1fr;
   }
 
-  .arte {
-    order: -1;
-    width: 120px;
+  .lateralDireita > .arte {
+    order: 0;
+  }
+
+  .arco,
+  .porta,
+  .pilula {
+    width: 100%;
+    height: 28vh;
+  }
+
+  .porta {
+    border-radius: 40% 40% 14px 14px / 30% 30% 14px 14px;
+  }
+
+  .carta {
+    justify-self: center;
+    width: 62vw;
+  }
+
+  .comCirculo .cabeca {
+    max-width: none;
+  }
+
+  .circulo {
+    position: static;
+    display: block;
+    width: 64vw;
+    margin: 0 auto 20px;
+  }
+
+  .lente {
+    justify-self: start;
+    width: 34vw;
   }
 
   .grade4 {
