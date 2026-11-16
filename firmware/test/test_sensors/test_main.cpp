@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "BatteryGauge.h"
+#include "LedGain.h"
 #include "MotionTracker.h"
 #include "PpgEstimator.h"
 
@@ -199,6 +200,29 @@ void test_tampa_com_chip_montado_ao_contrario() {
     TEST_ASSERT_TRUE(m.lidDown());
 }
 
+void test_led_sobe_com_sinal_baixo_e_desce_antes_de_saturar() {
+    ew::LedGain g;
+    TEST_ASSERT_EQUAL_HEX8(0x24, g.amplitude());
+    TEST_ASSERT_TRUE(g.update(107000, 0.0f));  // pulso a 7,2 mA: sobe
+    TEST_ASSERT_TRUE(g.update(146000, 0.0f));  // ainda abaixo da faixa: sobe de novo
+    TEST_ASSERT_FALSE(g.update(188000, 0.0f)); // na faixa: fica
+    TEST_ASSERT_EQUAL_HEX8(0x3F, g.amplitude());
+    TEST_ASSERT_TRUE(g.update(240000, 0.0f));  // perto do teto: desce
+    TEST_ASSERT_TRUE(g.update(200000, 0.02f)); // saturando: desce mesmo dentro da faixa
+    TEST_ASSERT_EQUAL_HEX8(0x24, g.amplitude());
+    TEST_ASSERT_FALSE(g.update(250000, 0.0f)); // já na mínima
+}
+
+void test_led_nao_sobe_sem_contato_com_a_pele() {
+    ew::LedGain g;
+    TEST_ASSERT_FALSE(g.update(20000, 0.0f));  // ar: mais luz faria o ar parecer pele
+    TEST_ASSERT_EQUAL_HEX8(0x24, g.amplitude());
+    for (int i = 0; i < 10; ++i) g.update(60000, 0.0f);
+    TEST_ASSERT_EQUAL_HEX8(0x4D, g.amplitude());  // na pele, para no máximo
+    g.reset();
+    TEST_ASSERT_EQUAL_HEX8(0x24, g.amplitude());
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_curva_lipo);
@@ -212,6 +236,8 @@ int main() {
     RUN_TEST(test_ppg_no_pulso_sinal_fraco);
     RUN_TEST(test_ppg_ruido_fraco_sem_pulso_nao_gera_leitura);
     RUN_TEST(test_ppg_trecho_curto_demais);
+    RUN_TEST(test_led_sobe_com_sinal_baixo_e_desce_antes_de_saturar);
+    RUN_TEST(test_led_nao_sobe_sem_contato_com_a_pele);
     RUN_TEST(test_imobilidade_medida_pelo_rastreador);
     RUN_TEST(test_tampa_virada_para_o_chao);
     RUN_TEST(test_tampa_com_chip_montado_ao_contrario);

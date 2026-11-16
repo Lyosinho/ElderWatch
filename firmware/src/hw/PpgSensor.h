@@ -21,6 +21,8 @@ public:
 
     /// Liga os LEDs e começa a amostrar vermelho + infravermelho.
     bool start();
+    /// Corrente dos LEDs vermelho e infravermelho (registradores de amplitude do pulso, 0,2 mA por passo).
+    bool setLedAmplitude(uint8_t amplitude);
     /// Desliga (modo shutdown, ~0,7 µA).
     void stop();
     bool running() const { return running_; }

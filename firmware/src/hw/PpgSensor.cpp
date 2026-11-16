@@ -69,6 +69,15 @@ bool PpgSensor::start() {
     return true;
 }
 
+bool PpgSensor::setLedAmplitude(uint8_t amplitude) {
+    if (!running_) return false;
+    I2cGuard guard;
+    if (!guard.ok()) return false;
+    dev_.setPulseAmplitudeRed(amplitude);
+    dev_.setPulseAmplitudeIR(amplitude);
+    return true;
+}
+
 void PpgSensor::stop() {
     if (!ok_) return;
     I2cGuard guard;

@@ -58,8 +58,13 @@ flowchart LR
   (autocorrelação no intervalo entre batimentos: pulso fica acima de 0,6, ruído suavizado abaixo).
   A SpO2 exige periodicidade de 0,8 ou mais, e a CA do vermelho vem da regressão contra o
   infravermelho: o ruído do vermelho não acompanha o pulso e se anula, em vez de puxar a SpO2
-  para baixo. O LED não sobe: no pulso o infravermelho já fica entre 140 e 230 mil, perto do
-  limite do conversor (262 mil).
+  para baixo. A corrente dos LEDs se ajusta sozinha (`LedGain`): começa em 7,2 mA e sobe em
+  passos de ~1,3x até 15,4 mA enquanto o infravermelho fica abaixo de 150 mil, e desce acima de
+  235 mil ou se começar a saturar (teto de 262 mil). No pulso o batimento é da ordem do ruído do
+  próprio sensor (~0,015% da luz), e mais luz diminui o peso desse ruído. Sem contato com a pele
+  a corrente nunca sobe. A telemetria leva o diagnóstico do último trecho (`ppg`: nível,
+  saturação, perfusão, periodicidade, nota, bpm calculado e corrente), que o detalhe da pulseira
+  mostra em `ppgDiag`.
 * **Tarefa de rede** — envia a fila (alertas primeiro, lotes de até 20, espera crescente
   1→30 s), a telemetria (60 s; 20 s durante alerta), aplica a configuração vinda do servidor e
   conduz a atualização remota.

@@ -104,6 +104,7 @@ void buildTelemetry(const TelemetryData& d, std::string& out) {
         p["q"] = roundTo(clampv(static_cast<double>(d.ppgQ), 0.0, 1.0), 2);
         p["sat"] = roundTo(clampv(static_cast<double>(d.ppgSat), 0.0, 1.0), 3);
         p["hr"] = clampv<int>(d.ppgHr, 0, 300);
+        p["led"] = d.ppgLed;
     }
     JsonArray arr = doc["readings"].to<JsonArray>();
     const size_t n = d.readingCount > 30 ? 30 : d.readingCount;

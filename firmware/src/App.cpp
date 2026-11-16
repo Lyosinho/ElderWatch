@@ -12,6 +12,7 @@
 
 #include "Log.h"
 #include "PpgEstimator.h"
+#include "LedGain.h"
 #include "Util.h"
 #include "config.h"
 #include "hw/I2cBus.h"
@@ -700,6 +701,7 @@ void App::ppgTask() {
     int qCount = 0;
     int8_t candidate = -1;
     uint8_t votes = 0;
+    LedGain gain;  // cada ligada do sensor recomeça na corrente padrão (PpgSensor::start)
 
     auto vote = [&](bool contact) {
         const int8_t v = contact ? 1 : 0;
@@ -727,10 +729,13 @@ void App::ppgTask() {
         const size_t len = n > kWindow ? kWindow : n;
         const PpgResult r = PpgEstimator::estimate(ir + (n - len), red + (n - len), len, PpgSensor::kSampleRateHz);
         vote(r.contact);
+        const uint8_t ledUsed = gain.amplitude();
+        // corrente nova: o trecho seguinte recomeça do zero, sem o degrau no meio
+        if (gain.update(r.irDc, r.saturation) && ppg_.setLedAmplitude(gain.amplitude())) count = 0;
         {
             Lock l(readingsMutex_);
             lastPpg_ = PpgDiag{millis(), r.irDc, r.perfusion, r.periodicity, r.quality, r.saturation,
-                               static_cast<int16_t>(r.hr)};
+                               static_cast<int16_t>(r.hr), ledUsed};
             hasPpg_ = true;
         }
         return r;
@@ -754,9 +759,12 @@ void App::ppgTask() {
         const DeviceConfig c = configCopy();
         const bool wantAlert = alertSensing_;
         if (wantAlert && mode != Mode::Alert) {
-            if (!ppg_.running() && !ppg_.start()) {
-                ppgOk_ = false;
-                continue;
+            if (!ppg_.running()) {
+                gain.reset();  // ligar o sensor volta à corrente padrão
+                if (!ppg_.start()) {
+                    ppgOk_ = false;
+                    continue;
+                }
             }
             mode = Mode::Alert;
             count = 0;
@@ -770,6 +778,7 @@ void App::ppgTask() {
         if (mode == Mode::Idle && now - lastRoutine >= routineDelay) {
             firstRoutine = false;
             lastRoutine = now;
+            gain.reset();
             if (ppg_.start()) {
                 mode = Mode::Routine;
                 routineEnd = now + c.readingWindowS * 1000UL;
@@ -981,6 +990,7 @@ bool App::sendTelemetry(uint32_t now) {
             d.ppgQ = lastPpg_.q;
             d.ppgSat = lastPpg_.sat;
             d.ppgHr = lastPpg_.hr;
+            d.ppgLed = lastPpg_.led;
         }
     }
     d.readings = rs;

@@ -37,6 +37,8 @@ export const ppgDiagSchema = z.object({
   q: z.number().min(0).max(1),
   sat: z.number().min(0).max(1),
   hr: z.number().int().min(0).max(300),
+  /** Amplitude dos LEDs no trecho (0,2 mA por passo). */
+  led: z.number().int().min(0).max(255).optional(),
 });
 export type PpgDiag = z.infer<typeof ppgDiagSchema>;
 

@@ -190,6 +190,7 @@ private:
         float q;
         float sat;
         int16_t hr;
+        uint8_t led;
     };
     PpgDiag lastPpg_{};
     bool hasPpg_ = false;

@@ -56,6 +56,7 @@ struct TelemetryData {
     float ppgQ = 0.0f;
     float ppgSat = 0.0f;
     int16_t ppgHr = 0;
+    uint8_t ppgLed = 0;
     const Reading* readings = nullptr;
     size_t readingCount = 0;
 };
