@@ -45,9 +45,11 @@ export async function deviceRoutes(app: FastifyInstance, { ctx }: { ctx: AppCont
   r.post(
     `${DEVICE_API_PREFIX}/ppg-raw`,
     { bodyLimit: 64 * 1024, schema: { body: ppgRawRequestSchema }, config: { rateLimit } },
-    async (req, reply) => {
+    // 200 com corpo, não 204: o HTTPClient da ESP32 lê o corpo de toda resposta e, sem tamanho e com a
+    // conexão mantida, esperava até o servidor fechar (~60 s), estourando o watchdog da tarefa de rede
+    async (req) => {
       rememberPpgRaw(requireDevice(req).id, req.body, ctx.clock.now());
-      return reply.code(204).send();
+      return { ok: true };
     },
   );
 
