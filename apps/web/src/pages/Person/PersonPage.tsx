@@ -178,6 +178,7 @@ function HeartRateCard({ data, now }: { data: ElderDetail; now: number }) {
             href: `/alertas/${f.alertId}`,
           }))}
           endLabel={last ? `${Math.round(last[1])} bpm` : undefined}
+          formatValue={(v) => `${Math.round(v)} bpm`}
           ariaLabel={`Batimentos de ${elder.shortName} nas últimas 24 horas${last ? `; último valor ${Math.round(last[1])} bpm` : ''}`}
         />
       ) : (
@@ -219,6 +220,7 @@ function OxygenCard({ data, now }: { data: ElderDetail; now: number }) {
           xLabelBaseline={51.5}
           band={{ from: band[0], to: band[1], label: 'Normal' }}
           endLabel={last ? `${Math.round(last[1])}%` : undefined}
+          formatValue={(v) => `${Math.round(v)}%`}
           ariaLabel={`Oxigenação de ${elder.shortName} nas últimas 24 horas${last ? `; último valor ${Math.round(last[1])}%` : ''}`}
         />
       ) : (

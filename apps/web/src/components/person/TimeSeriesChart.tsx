@@ -4,9 +4,10 @@
  * escala — o rótulo da faixa normal, os marcadores de queda e o rótulo do último valor, nas
  * posições medidas no slide 7. A largura vem do contêiner (ResizeObserver).
  */
-import { useLayoutEffect, useRef, useState } from 'react';
-import type { SeriesPoint } from '@elderwatch/shared';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { formatRelativeDayTime, type SeriesPoint } from '@elderwatch/shared';
 import { LineChart } from '../LineChart/LineChart';
+import { cx } from '../../lib/cx';
 import styles from './TimeSeriesChart.module.css';
 
 export interface ChartMarker {
@@ -34,6 +35,8 @@ export interface TimeSeriesChartProps {
   band?: { from: number; to: number; label?: string };
   markers?: ChartMarker[];
   endLabel?: string;
+  /** Valor na etiqueta que segue o mouse (ex.: "72 bpm"). */
+  formatValue?: (v: number) => string;
   ariaLabel: string;
   className?: string;
 }
@@ -51,6 +54,24 @@ const MIN_TICK_SPACING = 52; // em telas estreitas, marcas alternadas para os r�
 const MIN_PLOT_FOR_MARKER_LABEL = 480; // abaixo disso o marcador mostra só a linha e o ponto
 const MARKER_LABEL_W = 84; // largura de "Queda, 14:32" a 12,5 px, com folga
 const MARKER_LABEL_GAP = 6; // espaço mínimo entre o rótulo e outra linha ou rótulo
+const HOVER_HALF_W = 48; // meia largura da etiqueta do mouse, para ela não sair do gráfico
+const HOVER_ABOVE_MIN = 56; // abaixo disso do topo, a etiqueta vai para baixo do ponto
+const TOUCH_HOLD_MS = 2500; // no toque não há "mouse saiu": a etiqueta some sozinha
+
+/** Ponto mais próximo do instante `t` (`points` em ordem crescente de tempo). */
+export function nearestPoint(points: SeriesPoint[], t: number): SeriesPoint | null {
+  if (points.length === 0) return null;
+  let lo = 0;
+  let hi = points.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (points[mid]![0] < t) lo = mid + 1;
+    else hi = mid;
+  }
+  const after = points[lo]!;
+  const before = points[lo - 1];
+  return before && t - before[0] <= after[0] - t ? before : after;
+}
 
 export type MarkerLabelSide = 'left' | 'right' | null;
 
@@ -59,7 +80,11 @@ export type MarkerLabelSide = 'left' | 'right' | null;
  * texto bateria noutro marcador ou no rótulo dele, vai para a direita; se nem lá couber, o marcador
  * fica só com a linha e o ponto. `bounds` limita os rótulos (a área de desenho até o último ponto).
  */
-export function markerLabelSides(xs: number[], bounds: [number, number], labelWidth = MARKER_LABEL_W): MarkerLabelSide[] {
+export function markerLabelSides(
+  xs: number[],
+  bounds: [number, number],
+  labelWidth = MARKER_LABEL_W,
+): MarkerLabelSide[] {
   const placed: [number, number][] = [];
   const fits = ([a, b]: [number, number], own: number) =>
     a >= bounds[0] &&
@@ -101,7 +126,7 @@ export function TimeSeriesChart(p: TimeSeriesChartProps) {
   }, []);
 
   return (
-    <div ref={ref} className={p.className} style={{ height: p.height }}>
+    <div ref={ref} className={cx(styles.root, p.className)} style={{ height: p.height }}>
       {width !== null && width > 0 && <ChartBody {...p} width={width} />}
     </div>
   );
@@ -143,74 +168,121 @@ function ChartBody(p: TimeSeriesChartProps & { width: number }) {
     [x0, last ? Math.min(x1, sx(last[0]) - DOT_RADIUS) : x1],
   );
 
+  const [hover, setHover] = useState<SeriesPoint | null>(null);
+  const hideTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(hideTimer.current), []);
+  const pick = (e: PointerEvent<SVGRectElement>) => {
+    const svg = e.currentTarget.ownerSVGElement;
+    if (!svg) return;
+    const px = e.clientX - svg.getBoundingClientRect().left;
+    setHover(nearestPoint(inDomain, xDomain[0] + ((px - x0) / (x1 - x0 || 1)) * (xDomain[1] - xDomain[0])));
+    window.clearTimeout(hideTimer.current);
+    if (e.pointerType !== 'mouse') hideTimer.current = window.setTimeout(() => setHover(null), TOUCH_HOLD_MS);
+  };
+  const leave = (e: PointerEvent<SVGRectElement>) => {
+    if (e.pointerType === 'mouse') setHover(null);
+  };
+  const hx = hover ? sx(hover[0]) : 0;
+  const hy = hover ? sy(hover[1]) : 0;
+  const formatValue = p.formatValue ?? ((v: number) => String(Math.round(v)));
+
   return (
-    <LineChart
-      data={data}
-      xDomain={xDomain}
-      yDomain={yDomain}
-      width={width}
-      height={height}
-      plot={plot}
-      yTicks={p.yTicks}
-      yTickFormat={p.yTickFormat}
-      yLabelX={p.yLabelX}
-      xTicks={xTicks}
-      xTickFormat={p.xTickFormat}
-      xLabelBaseline={p.xLabelBaseline}
-      band={p.band ? { from: p.band.from, to: p.band.to } : undefined}
-      dotRadius={DOT_RADIUS}
-      ariaLabel={p.ariaLabel}
-    >
-      {p.band?.label && (
-        <text x={x0 + BAND_LABEL_DX} y={sy(p.band.to) + BAND_LABEL_DY} className={styles.bandLabel}>
-          {p.band.label}
-        </text>
-      )}
-      {markers.map((m, i) => {
-        const { x } = m;
-        const v = valueAt(m.t);
-        const y = v === null ? null : sy(v);
-        const side = labelSides[i];
-        const content = (
-          <g className={styles.marker}>
-            <line
-              x1={x}
-              x2={x}
-              y1={sy(yDomain[1]) - MARKER_EXTEND}
-              y2={sy(yDomain[0]) + MARKER_EXTEND}
-              stroke="var(--ew-orange)"
-              strokeWidth={1.5}
-            />
-            {y !== null && (
-              <>
-                <circle cx={x} cy={y} r={5} fill="var(--ew-orange)" stroke="#ffffff" strokeWidth={2} />
-                {showMarkerLabels && side && (
-                  <text
-                    x={side === 'left' ? x - MARKER_LABEL_DX : x + MARKER_LABEL_DX}
-                    y={y - MARKER_LABEL_DY}
-                    textAnchor={side === 'left' ? 'end' : 'start'}
-                    className={styles.markerLabel}
-                  >
-                    {m.label}
-                  </text>
-                )}
-              </>
-            )}
+    <>
+      <LineChart
+        data={data}
+        xDomain={xDomain}
+        yDomain={yDomain}
+        width={width}
+        height={height}
+        plot={plot}
+        yTicks={p.yTicks}
+        yTickFormat={p.yTickFormat}
+        yLabelX={p.yLabelX}
+        xTicks={xTicks}
+        xTickFormat={p.xTickFormat}
+        xLabelBaseline={p.xLabelBaseline}
+        band={p.band ? { from: p.band.from, to: p.band.to } : undefined}
+        dotRadius={DOT_RADIUS}
+        ariaLabel={p.ariaLabel}
+      >
+        {p.band?.label && (
+          <text x={x0 + BAND_LABEL_DX} y={sy(p.band.to) + BAND_LABEL_DY} className={styles.bandLabel}>
+            {p.band.label}
+          </text>
+        )}
+        <rect
+          x={x0}
+          y={yTop}
+          width={Math.max(0, x1 - x0)}
+          height={Math.max(0, yBottom - yTop)}
+          fill="transparent"
+          className={styles.hoverArea}
+          onPointerMove={pick}
+          onPointerDown={pick}
+          onPointerLeave={leave}
+        />
+        {hover && (
+          <g className={styles.hoverMark} aria-hidden="true">
+            <line x1={hx} x2={hx} y1={yTop} y2={yBottom} />
+            <circle cx={hx} cy={hy} r={4.5} />
           </g>
-        );
-        return m.href ? (
-          <a key={m.t} href={m.href} aria-label={m.label}>
-            {content}
-          </a>
-        ) : (
-          <g key={m.t}>{content}</g>
-        );
-      })}
-      {last && p.endLabel && (
-        <text x={sx(last[0]) + END_LABEL_DX} y={sy(last[1]) + END_LABEL_DY} className={styles.endLabel}>
-          {p.endLabel}
-        </text>
+        )}
+        {markers.map((m, i) => {
+          const { x } = m;
+          const v = valueAt(m.t);
+          const y = v === null ? null : sy(v);
+          const side = labelSides[i];
+          const content = (
+            <g className={styles.marker}>
+              <line
+                x1={x}
+                x2={x}
+                y1={sy(yDomain[1]) - MARKER_EXTEND}
+                y2={sy(yDomain[0]) + MARKER_EXTEND}
+                stroke="var(--ew-orange)"
+                strokeWidth={1.5}
+              />
+              {y !== null && (
+                <>
+                  <circle cx={x} cy={y} r={5} fill="var(--ew-orange)" stroke="#ffffff" strokeWidth={2} />
+                  {showMarkerLabels && side && (
+                    <text
+                      x={side === 'left' ? x - MARKER_LABEL_DX : x + MARKER_LABEL_DX}
+                      y={y - MARKER_LABEL_DY}
+                      textAnchor={side === 'left' ? 'end' : 'start'}
+                      className={styles.markerLabel}
+                    >
+                      {m.label}
+                    </text>
+                  )}
+                </>
+              )}
+            </g>
+          );
+          return m.href ? (
+            <a key={m.t} href={m.href} aria-label={m.label}>
+              {content}
+            </a>
+          ) : (
+            <g key={m.t}>{content}</g>
+          );
+        })}
+        {last && p.endLabel && (
+          <text x={sx(last[0]) + END_LABEL_DX} y={sy(last[1]) + END_LABEL_DY} className={styles.endLabel}>
+            {p.endLabel}
+          </text>
+        )}
+      </LineChart>
+      {hover && (
+        <div
+          className={cx(styles.tooltip, hy < HOVER_ABOVE_MIN && styles.tooltipBelow)}
+          style={{ left: Math.min(Math.max(hx, x0 + HOVER_HALF_W), x1 - HOVER_HALF_W), top: hy }}
+          aria-hidden="true"
+        >
+          <strong>{formatValue(hover[1])}</strong>
+          <span>{formatRelativeDayTime(hover[0], xDomain[1])}</span>
+        </div>
       )}
-    </LineChart>
+    </>
   );
 }

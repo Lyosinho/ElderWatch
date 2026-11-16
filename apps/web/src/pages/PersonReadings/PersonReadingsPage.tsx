@@ -199,6 +199,7 @@ function ReadingsBody({
             band={{ from: hrBand[0], to: hrBand[1], label: elder.pronoun === 'ela' ? 'Faixa normal dela' : 'Faixa normal dele' }}
             markers={markers}
             endLabel={lastHr ? `${Math.round(lastHr[1])} bpm` : undefined}
+            formatValue={(v) => `${Math.round(v)} bpm`}
             ariaLabel={`Batimentos de ${elder.shortName}, ${period}`}
           />
         ) : (
@@ -223,6 +224,7 @@ function ReadingsBody({
             xLabelBaseline={46.5}
             band={{ from: spBand[0], to: spBand[1], label: 'Normal' }}
             endLabel={lastSp ? `${Math.round(lastSp[1])}%` : undefined}
+            formatValue={(v) => `${Math.round(v)}%`}
             ariaLabel={`Oxigenação de ${elder.shortName}, ${period}`}
           />
         ) : (
