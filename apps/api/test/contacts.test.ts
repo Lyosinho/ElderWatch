@@ -91,9 +91,33 @@ describe('contatos de emergência (RF16, RN05)', () => {
     const ana = await addUser(env.ctx, { name: 'Ana Souza', email: 'ana@teste.app' });
     const pedro = await addUser(env.ctx, { name: 'Pedro Souza', email: 'pedro@teste.app' });
     await addUser(env.ctx, { name: 'Estranho', email: 'x@teste.app' });
-    await addElder(env.ctx, { caregivers: [ana.id, pedro.id] });
+    const chefe = await addUser(env.ctx, { name: 'Chefe', email: 'chefe@teste.app', role: 'admin' });
+    await addElder(env.ctx, { caregivers: [ana.id, pedro.id, chefe.id] });
     const p = panel(env.app, await login(env.app, 'ana@teste.app'));
     const opts = (await p.get('/api/users/options')).json() as Array<{ name: string }>;
     expect(opts.map((o) => o.name)).toEqual(['Ana Souza', 'Pedro Souza']);
+  });
+
+  it('o cuidador vê o contato ligado à conta de um administrador, mas só a administração altera (D26)', async () => {
+    const ana = await addUser(env.ctx, { name: 'Ana Souza', email: 'ana@teste.app' });
+    const equipe = await addUser(env.ctx, { name: 'Equipe', email: 'equipe@teste.app', role: 'admin' });
+    const maria = await addElder(env.ctx, { caregivers: [ana.id] });
+    const c = await addContact(env.ctx, maria.id, { name: 'Equipe', userId: equipe.id, channels: ['panel', 'push'] });
+    const key = encodeURIComponent(`user:${equipe.id}`);
+    const body = { ...base, name: 'Outro nome', userId: equipe.id, channels: ['panel', 'push'], triggerFilter: 'all' };
+    const p = panel(env.app, await login(env.app, 'ana@teste.app'));
+    const list = contactSchema.array().parse((await p.get(`/api/elders/${maria.id}/contacts`)).json());
+    expect(list.map((x) => x.readOnly)).toEqual([true]);
+    const ov = overviewResponseSchema.parse((await p.get('/api/overview')).json());
+    expect(ov.recipients.map((r) => r.readOnly)).toEqual([true]);
+    expect((await p.patch(`/api/contacts/${c.id}`, body)).statusCode).toBe(403);
+    expect((await p.del(`/api/contacts/${c.id}`)).statusCode).toBe(403);
+    expect((await p.patch(`/api/recipients/${key}`, body)).statusCode).toBe(403);
+    expect((await p.del(`/api/recipients/${key}`)).statusCode).toBe(403);
+    expect((await p.post(`/api/elders/${maria.id}/contacts`, body)).statusCode).toBe(403);
+    const admin = panel(env.app, await login(env.app, 'equipe@teste.app'));
+    const asAdmin = contactSchema.array().parse((await admin.get(`/api/elders/${maria.id}/contacts`)).json());
+    expect(asAdmin.map((x) => x.readOnly)).toEqual([false]);
+    expect((await admin.patch(`/api/contacts/${c.id}`, body)).statusCode).toBe(200);
   });
 });

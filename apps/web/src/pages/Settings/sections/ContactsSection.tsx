@@ -3,7 +3,7 @@
  * tempo e para quais alertas. O formulário reaproveita as regras de "Quem recebe os alertas".
  */
 import { useEffect, useState, type FormEvent } from 'react';
-import { Plus } from 'lucide-react';
+import { Lock, Plus } from 'lucide-react';
 import { describeContact, initials, type Contact, type TriggerFilter } from '@elderwatch/shared';
 import { useContacts, useCreateContact, useDeleteContact, usePeople, useUpdateContact, useUserOptions } from '../../../api/hooks';
 import { Avatar } from '../../../components/Avatar/Avatar';
@@ -16,6 +16,7 @@ import { Modal } from '../../../components/Modal/Modal';
 import { Skeleton } from '../../../components/Skeleton/Skeleton';
 import { useToast } from '../../../components/Toast/Toast';
 import {
+  ADMIN_ONLY_CONTACT,
   CHANNEL_LABELS,
   DELAY_OPTIONS,
   emptyRecipientForm,
@@ -98,22 +99,20 @@ export function ContactsSection() {
             .sort((a, b) => a.position - b.position)
             .map((c) => (
               <li key={c.id}>
-                <button type="button" className={s.rowButton} onClick={() => setEditing(c)} aria-label={`Editar ${c.name}`}>
-                  <Avatar initials={initials(c.name)} size={36} />
-                  <span className={s.rowText}>
-                    <span className={s.rowName}>
-                      {c.name}
-                      {c.isMe && <span className={s.me}>, você</span>}
-                    </span>
-                    <span className={s.rowSub}>
-                      {describeContact(c)}
-                      {c.relationship ? ` · ${c.relationship}` : ''}
-                    </span>
-                  </span>
-                  <span className={s.rowEnd}>
-                    <Badge tone={c.active ? 'green' : 'neutral'}>{c.active ? 'Ativo' : 'Pausado'}</Badge>
-                  </span>
-                </button>
+                {c.readOnly ? (
+                  <div className={cx(s.rowButton, s.rowStatic)} title={ADMIN_ONLY_CONTACT}>
+                    <ContactRowContent contact={c} />
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className={s.rowButton}
+                    onClick={() => setEditing(c)}
+                    aria-label={`Editar ${c.name}`}
+                  >
+                    <ContactRowContent contact={c} />
+                  </button>
+                )}
               </li>
             ))}
         </ul>
@@ -128,6 +127,33 @@ export function ContactsSection() {
         />
       )}
     </Card>
+  );
+}
+
+function ContactRowContent({ contact: c }: { contact: Contact }) {
+  return (
+    <>
+      <Avatar initials={initials(c.name)} size={36} />
+      <span className={s.rowText}>
+        <span className={s.rowName}>
+          {c.name}
+          {c.isMe && <span className={s.me}>, você</span>}
+          {c.readOnly && (
+            <>
+              <Lock size={14} strokeWidth={2} className={s.lock} aria-hidden="true" />
+              <span className="sr-only">, administração</span>
+            </>
+          )}
+        </span>
+        <span className={s.rowSub}>
+          {describeContact(c)}
+          {c.relationship ? ` · ${c.relationship}` : ''}
+        </span>
+      </span>
+      <span className={s.rowEnd}>
+        <Badge tone={c.active ? 'green' : 'neutral'}>{c.active ? 'Ativo' : 'Pausado'}</Badge>
+      </span>
+    </>
   );
 }
 

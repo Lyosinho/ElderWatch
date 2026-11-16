@@ -3,7 +3,7 @@
  * acompanhadas, agrupados por contato. "Adicionar" e clique na linha abrem o formulário.
  */
 import { useState } from 'react';
-import { UserPlus } from 'lucide-react';
+import { Lock, UserPlus } from 'lucide-react';
 import { describeContact, initials, type OverviewPerson, type Recipient } from '@elderwatch/shared';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
@@ -12,6 +12,7 @@ import { Card } from '../../components/Card/Card';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { cx } from '../../lib/cx';
 import { RecipientModal } from './RecipientModal';
+import { ADMIN_ONLY_CONTACT } from './recipientForm';
 import styles from './RecipientsCard.module.css';
 
 interface RecipientsCardProps {
@@ -38,19 +39,20 @@ export function RecipientsCard({ recipients, people, className }: RecipientsCard
         <ul className={styles.list}>
           {recipients.map((r) => (
             <li key={r.key}>
-              <button type="button" className={styles.row} onClick={() => setEditing(r)} aria-label={`Editar ${r.name}`}>
-                <Avatar initials={initials(r.name)} size={36} className={styles.avatar} />
-                <span className={styles.text}>
-                  <span className={styles.name}>
-                    {r.name}
-                    {r.isMe && <span className={styles.me}>, você</span>}
-                  </span>
-                  <span className={styles.sub}>{describeContact(r)}</span>
-                </span>
-                <Badge tone={r.active ? 'green' : 'neutral'} className={styles.badge}>
-                  {r.active ? 'Ativo' : 'Pausado'}
-                </Badge>
-              </button>
+              {r.readOnly ? (
+                <div className={cx(styles.row, styles.rowStatic)} title={ADMIN_ONLY_CONTACT}>
+                  <RecipientRowContent recipient={r} />
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.row}
+                  onClick={() => setEditing(r)}
+                  aria-label={`Editar ${r.name}`}
+                >
+                  <RecipientRowContent recipient={r} />
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -64,5 +66,29 @@ export function RecipientsCard({ recipients, people, className }: RecipientsCard
         />
       )}
     </Card>
+  );
+}
+
+function RecipientRowContent({ recipient: r }: { recipient: Recipient }) {
+  return (
+    <>
+      <Avatar initials={initials(r.name)} size={36} className={styles.avatar} />
+      <span className={styles.text}>
+        <span className={styles.name}>
+          {r.name}
+          {r.isMe && <span className={styles.me}>, você</span>}
+          {r.readOnly && (
+            <>
+              <Lock size={14} strokeWidth={2} className={styles.lock} aria-hidden="true" />
+              <span className="sr-only">, administração</span>
+            </>
+          )}
+        </span>
+        <span className={styles.sub}>{describeContact(r)}</span>
+      </span>
+      <Badge tone={r.active ? 'green' : 'neutral'} className={styles.badge}>
+        {r.active ? 'Ativo' : 'Pausado'}
+      </Badge>
+    </>
   );
 }

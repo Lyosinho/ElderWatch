@@ -143,3 +143,5 @@ export function validateRecipient(s: RecipientFormState): ValidationResult<Recip
   return { ok: true, value: r.data };
 }
 
+/** Dica na linha do contato ligado à conta de um administrador, para quem não é (D26). */
+export const ADMIN_ONLY_CONTACT = 'Só a administração altera este contato.';

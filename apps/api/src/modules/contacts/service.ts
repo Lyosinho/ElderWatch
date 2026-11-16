@@ -1,7 +1,7 @@
 /**
  * Contatos de emergência / "Quem recebe os alertas" (RF16, RN05, D05).
  */
-import { and, asc, eq, inArray, max } from 'drizzle-orm';
+import { and, asc, eq, inArray, max, ne } from 'drizzle-orm';
 import {
   normalizePhone,
   type Contact,
@@ -12,11 +12,11 @@ import {
 import type { AppContext } from '../../context.js';
 import type { DbOrTx } from '../../db/client.js';
 import { contacts, devices, elderCaregivers, elders, users, type ContactRow } from '../../db/schema.js';
-import { badRequest, conflict, notFound } from '../../errors.js';
+import { badRequest, conflict, forbidden, notFound } from '../../errors.js';
 import { filterAccessible, getAccessibleElder, isAdmin, listAccessibleElders, type AuthUser } from '../../auth/access.js';
 import { lockElders } from '../../db/locks.js';
 
-export function contactDto(c: ContactRow, me: Pick<AuthUser, 'id'>): Contact {
+export function contactDto(c: ContactRow, me: Pick<AuthUser, 'id'>, readOnly = false): Contact {
   return {
     id: c.id,
     elderId: c.elderId,
@@ -32,6 +32,7 @@ export function contactDto(c: ContactRow, me: Pick<AuthUser, 'id'>): Contact {
     scheduleEnd: c.scheduleEnd,
     active: c.active,
     position: c.position,
+    readOnly,
   };
 }
 
@@ -57,11 +58,17 @@ function toColumns(input: ContactInput) {
   };
 }
 
-/** A conta ligada ao contato precisa existir, estar ativa e acompanhar o idoso (ou ser administradora). */
-async function assertLinkedUser(db: DbOrTx, userId: string | null, elderId: string): Promise<void> {
+/**
+ * A conta ligada ao contato precisa existir, estar ativa e acompanhar o idoso (ou ser administradora).
+ * Só a administração liga um contato à conta de um administrador (D26).
+ */
+async function assertLinkedUser(db: DbOrTx, actor: AuthUser, userId: string | null, elderId: string): Promise<void> {
   if (!userId) return;
   const [u] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
   if (!u || !u.active) throw badRequest('invalid_user', 'A conta escolhida não existe ou está desativada.');
+  if (u.role === 'admin' && !isAdmin(actor)) {
+    throw forbidden('Só a administração liga um contato à conta de um administrador.');
+  }
   if (u.role === 'admin') return;
   const link = await db
     .select()
@@ -69,6 +76,30 @@ async function assertLinkedUser(db: DbOrTx, userId: string | null, elderId: stri
     .where(and(eq(elderCaregivers.elderId, elderId), eq(elderCaregivers.userId, userId)))
     .limit(1);
   if (link.length === 0) throw badRequest('invalid_user', `${u.name} não acompanha esta pessoa no painel.`);
+}
+
+/**
+ * D26: o cuidador vê os contatos ligados à conta de um administrador, mas só a administração os
+ * altera ou remove. Devolve o teste a aplicar em cada contato da lista.
+ */
+async function readOnlyFor(
+  db: DbOrTx,
+  user: AuthUser,
+  rows: Pick<ContactRow, 'userId'>[],
+): Promise<(c: Pick<ContactRow, 'userId'>) => boolean> {
+  const linked = [...new Set(rows.flatMap((c) => (c.userId ? [c.userId] : [])))];
+  if (isAdmin(user) || linked.length === 0) return () => false;
+  const admins = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(inArray(users.id, linked), eq(users.role, 'admin')));
+  const adminIds = new Set(admins.map((u) => u.id));
+  return (c) => !!c.userId && adminIds.has(c.userId);
+}
+
+async function assertCanChange(db: DbOrTx, user: AuthUser, rows: ContactRow[]): Promise<void> {
+  const readOnly = await readOnlyFor(db, user, rows);
+  if (rows.some(readOnly)) throw forbidden('Só a administração altera este contato.');
 }
 
 /**
@@ -111,13 +142,14 @@ export async function listContacts(ctx: AppContext, user: AuthUser, elderId: str
     .from(contacts)
     .where(eq(contacts.elderId, elderId))
     .orderBy(asc(contacts.position), asc(contacts.createdAt));
-  return rows.map((c) => contactDto(c, user));
+  const readOnly = await readOnlyFor(ctx.db, user, rows);
+  return rows.map((c) => contactDto(c, user, readOnly(c)));
 }
 
 export async function createContact(ctx: AppContext, user: AuthUser, elderId: string, input: ContactInput): Promise<Contact> {
   await getAccessibleElder(ctx.db, user, elderId);
   const row = await ctx.db.transaction(async (tx) => {
-    await assertLinkedUser(tx, input.userId, elderId);
+    await assertLinkedUser(tx, user, input.userId, elderId);
     const now = ctx.clock.now();
     const [c] = await tx
       .insert(contacts)
@@ -146,8 +178,9 @@ async function loadContactForUser(ctx: AppContext, db: DbOrTx, user: AuthUser, c
 export async function updateContact(ctx: AppContext, user: AuthUser, contactId: string, input: ContactInput): Promise<Contact> {
   const row = await ctx.db.transaction(async (tx) => {
     const c = await loadContactForUser(ctx, tx, user, contactId);
+    await assertCanChange(tx, user, [c]);
     await lockElders(tx, [c.elderId]); // RN05: conta os contatos ativos sem outra mudança no meio
-    await assertLinkedUser(tx, input.userId, c.elderId);
+    await assertLinkedUser(tx, user, input.userId, c.elderId);
     if (c.active && !input.active) {
       await assertKeepsActiveContact(tx, c.elderId, await countActive(tx, c.elderId, [c.id]));
     }
@@ -165,6 +198,7 @@ export async function updateContact(ctx: AppContext, user: AuthUser, contactId: 
 export async function deleteContact(ctx: AppContext, user: AuthUser, contactId: string): Promise<void> {
   const elderId = await ctx.db.transaction(async (tx) => {
     const c = await loadContactForUser(ctx, tx, user, contactId);
+    await assertCanChange(tx, user, [c]);
     await lockElders(tx, [c.elderId]); // RN05
     if (c.active) await assertKeepsActiveContact(tx, c.elderId, await countActive(tx, c.elderId, [c.id]));
     await tx.delete(contacts).where(eq(contacts.id, c.id));
@@ -177,7 +211,7 @@ export async function deleteContact(ctx: AppContext, user: AuthUser, contactId: 
 // Agrupamento para a visão geral
 // ---------------------------------------------------------------------------
 
-export async function aggregateRecipients(db: DbOrTx, elderIds: string[], me: Pick<AuthUser, 'id'>): Promise<Recipient[]> {
+export async function aggregateRecipients(db: DbOrTx, elderIds: string[], me: AuthUser): Promise<Recipient[]> {
   if (elderIds.length === 0) return [];
   const rows = await db
     .select({ c: contacts, elderCreated: elders.createdAt })
@@ -192,6 +226,7 @@ export async function aggregateRecipients(db: DbOrTx, elderIds: string[], me: Pi
     if (g) g.push(c);
     else groups.set(key, [c]);
   }
+  const readOnly = await readOnlyFor(db, me, rows.map((r) => r.c));
   return [...groups.entries()].map(([key, list]) => {
     const first = list[0]!;
     return {
@@ -209,6 +244,7 @@ export async function aggregateRecipients(db: DbOrTx, elderIds: string[], me: Pi
       active: list.some((c) => c.active),
       contactIds: list.map((c) => c.id),
       elderIds: [...new Set(list.map((c) => c.elderId))],
+      readOnly: readOnly(first),
     };
   });
 }
@@ -228,7 +264,7 @@ export async function createRecipient(ctx: AppContext, user: AuthUser, input: Re
     const out: ContactRow[] = [];
     const now = ctx.clock.now();
     for (const elderId of elderIds) {
-      await assertLinkedUser(tx, input.contact.userId, elderId);
+      await assertLinkedUser(tx, user, input.contact.userId, elderId);
       const [c] = await tx
         .insert(contacts)
         .values({
@@ -254,9 +290,10 @@ export async function updateRecipient(ctx: AppContext, user: AuthUser, key: stri
   const changed = await ctx.db.transaction(async (tx) => {
     const group = await groupContacts(tx, user, key);
     if (group.length === 0) throw notFound('Contato não encontrado.');
+    await assertCanChange(tx, user, group);
     await lockElders(tx, group.map((c) => c.elderId)); // RN05
     for (const c of group) {
-      await assertLinkedUser(tx, input.userId, c.elderId);
+      await assertLinkedUser(tx, user, input.userId, c.elderId);
       if (c.active && !input.active) {
         await assertKeepsActiveContact(tx, c.elderId, await countActive(tx, c.elderId, [c.id]));
       }
@@ -277,6 +314,7 @@ export async function deleteRecipient(ctx: AppContext, user: AuthUser, key: stri
   const elderIds = await ctx.db.transaction(async (tx) => {
     const group = await groupContacts(tx, user, key);
     if (group.length === 0) throw notFound('Contato não encontrado.');
+    await assertCanChange(tx, user, group);
     await lockElders(tx, group.map((c) => c.elderId)); // RN05
     for (const c of group) {
       if (c.active) await assertKeepsActiveContact(tx, c.elderId, await countActive(tx, c.elderId, [c.id]));
@@ -296,7 +334,10 @@ export async function activeContactsOf(db: DbOrTx, elderId: string): Promise<Con
     .orderBy(asc(contacts.position), asc(contacts.createdAt));
 }
 
-/** Usuários do painel que podem ser ligados a contatos (contas que acompanham as mesmas pessoas). */
+/**
+ * Usuários do painel que podem ser ligados a contatos. Para o cuidador, as contas de cuidador que
+ * acompanham as mesmas pessoas (D26).
+ */
 export async function userOptions(db: DbOrTx, user: AuthUser) {
   if (isAdmin(user)) {
     return db
@@ -312,6 +353,6 @@ export async function userOptions(db: DbOrTx, user: AuthUser) {
     .selectDistinct({ id: users.id, name: users.name })
     .from(users)
     .innerJoin(elderCaregivers, eq(elderCaregivers.userId, users.id))
-    .where(and(inArray(elderCaregivers.elderId, ids), eq(users.active, true)))
+    .where(and(inArray(elderCaregivers.elderId, ids), eq(users.active, true), ne(users.role, 'admin')))
     .orderBy(asc(users.name));
 }

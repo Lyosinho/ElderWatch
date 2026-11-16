@@ -357,6 +357,8 @@ export const recipientSchema = z.object({
   active: z.boolean(),
   contactIds: z.array(uuid),
   elderIds: z.array(uuid),
+  /** Ligado à conta de um administrador e visto por um cuidador: só a administração altera (D26). */
+  readOnly: z.boolean().optional(),
 });
 export type Recipient = z.infer<typeof recipientSchema>;
 
@@ -497,6 +499,8 @@ export const contactSchema = z.object({
   scheduleEnd: timeOfDay.nullable(),
   active: z.boolean(),
   position: z.number().int(),
+  /** Ligado à conta de um administrador e visto por um cuidador: só a administração altera (D26). */
+  readOnly: z.boolean().optional(),
 });
 export type Contact = z.infer<typeof contactSchema>;
 

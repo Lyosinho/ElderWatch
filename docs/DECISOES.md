@@ -203,3 +203,10 @@ telas cortou:
 Ficam o SAMU 192 e o essencial da LGPD. As telas dos slides mudaram onde havia essas frases, então
 os testes de pixel aceitam uma diferença maior nesses casos. A volta do sinal deixou de ser um
 registro separado no "Hoje": o aviso de sem sinal encerrado já diz quanto tempo durou.
+
+## D26 — Contatos da administração
+**Origem:** pedido do Lucas (16/11/2026). Com uma conta de cuidador, ele editava o contato ligado à
+conta de um administrador. Agora o cuidador vê esse contato na lista, marcado com um cadeado,
+e só um administrador o altera ou remove. O cuidador também não liga um contato novo a uma conta de
+administração. O contato continua visível porque a família precisa saber que a equipe também
+recebe os alertas.

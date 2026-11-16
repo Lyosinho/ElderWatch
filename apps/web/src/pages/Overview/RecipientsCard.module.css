@@ -52,6 +52,17 @@
   text-underline-offset: 3px;
 }
 
+.rowStatic:hover .name {
+  text-decoration: none;
+}
+
+.lock {
+  display: inline-block;
+  margin-left: 6px;
+  vertical-align: -2px;
+  color: var(--ew-text-2);
+}
+
 .text {
   display: flex;
   flex-direction: column;

@@ -48,6 +48,9 @@ Papéis: **C** = cuidador (só idosos vinculados, RN08); **A** = administrador (
 | PATCH | `/api/recipients/:key` | `contactInputSchema` (aplica a todos os contatos do grupo) | `Recipient` | C, A |
 | DELETE | `/api/recipients/:key` | — | 204 (mesma regra RN05) | C, A |
 
+O cuidador vê os contatos ligados à conta de um administrador, com `readOnly: true`. Se tentar
+alterar, remover ou criar um contato ligado a essa conta, a API responde 403 (D26).
+
 ## Alertas
 
 | Método | Rota | Corpo / consulta | Resposta | Papel |
