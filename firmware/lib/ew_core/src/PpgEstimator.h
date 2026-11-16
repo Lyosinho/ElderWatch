@@ -15,6 +15,7 @@ struct PpgResult {
     int spo2 = 0;           ///< %
     float quality = 0.0f;   ///< 0–1
     float perfusion = 0.0f; ///< índice de perfusão (CA/CC do infravermelho)
+    float periodicity = 0.0f; ///< autocorrelação no intervalo entre batimentos (pulso real > 0,6)
     uint32_t irDc = 0;
 };
 

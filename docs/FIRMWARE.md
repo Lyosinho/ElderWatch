@@ -51,6 +51,15 @@ flowchart LR
   No ambiente de bancada `esp32c3` (a pulseira de demonstração), `EW_PPG_CONTINUA` deixa o sensor
   sempre ligado: cada trecho de 10 s vira uma leitura e a telemetria sai a cada 10 s, para o painel
   mostrar o pulso quase ao vivo. Gasta bem mais bateria; o `esp32c3-lowpower` mantém a rotina.
+  O estimador (`PpgEstimator`) é ajustado para o pulso, onde o batimento é umas 10 vezes mais fraco
+  que no dedo e a oscilação lenta da respiração tem o tamanho dele. Ele tira a linha de base em duas
+  passadas de média móvel de 1 s, suaviza o sinal em duas passadas de ~140 ms, ignora as bordas
+  da janela e aceita perfusão a partir de 0,03%. O que separa pulso de ruído é a periodicidade
+  (autocorrelação no intervalo entre batimentos: pulso fica acima de 0,6, ruído suavizado abaixo).
+  A SpO2 exige periodicidade de 0,8 ou mais, e a CA do vermelho vem da regressão contra o
+  infravermelho: o ruído do vermelho não acompanha o pulso e se anula, em vez de puxar a SpO2
+  para baixo. O LED não sobe: no pulso o infravermelho já fica entre 140 e 230 mil, perto do
+  limite do conversor (262 mil).
 * **Tarefa de rede** — envia a fila (alertas primeiro, lotes de até 20, espera crescente
   1→30 s), a telemetria (60 s; 20 s durante alerta), aplica a configuração vinda do servidor e
   conduz a atualização remota.

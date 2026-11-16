@@ -134,6 +134,32 @@ void test_ppg_so_ruido_nao_gera_leitura() {
     TEST_ASSERT_FALSE(r.spo2Valid);
 }
 
+void test_ppg_no_pulso_sinal_fraco() {
+    // no pulso a perfusão é ~10x menor que no dedo (CA de 90 em 120 mil) e o ruído é o mesmo
+    const float rates[] = {52.0f, 64.0f, 78.0f, 96.0f, 120.0f};
+    for (float bpm : rates) {
+        std::vector<uint32_t> ir, red;
+        makePpg(bpm, 0.6f, ir, red, 50.0f, 12.0f, 120000.0f, 90.0f, 40.0f);
+        const PpgResult r = PpgEstimator::estimate(ir.data(), red.data(), ir.size(), 50.0f);
+        TEST_ASSERT_TRUE_MESSAGE(r.hrValid, "pulso fraco não detectado");
+        TEST_ASSERT_INT_WITHIN(3, static_cast<int>(bpm), r.hr);
+        // com pulso fraco o ruído puxava a SpO2 para baixo; a regressão vermelho × infravermelho corrige
+        if (r.spo2Valid) TEST_ASSERT_INT_WITHIN(3, 97, r.spo2);
+    }
+}
+
+void test_ppg_ruido_fraco_sem_pulso_nao_gera_leitura() {
+    // mesmo nível de ruído e de oscilação lenta do pulso, sem batimento nenhum
+    for (int k = 0; k < 6; ++k) {
+        std::vector<uint32_t> ir, red;
+        makePpg(72.0f, 0.6f, ir, red, 50.0f, 12.0f, 120000.0f, 0.0f, 40.0f + 20.0f * static_cast<float>(k));
+        const PpgResult r = PpgEstimator::estimate(ir.data(), red.data(), ir.size(), 50.0f);
+        TEST_ASSERT_TRUE(r.contact);
+        TEST_ASSERT_FALSE_MESSAGE(r.hrValid, "ruído virou batimento");
+        TEST_ASSERT_FALSE(r.spo2Valid);
+    }
+}
+
 void test_ppg_trecho_curto_demais() {
     std::vector<uint32_t> ir, red;
     makePpg(72.0f, 0.6f, ir, red, 50.0f, 3.0f);
@@ -183,6 +209,8 @@ int main() {
     RUN_TEST(test_ppg_faixa_de_frequencias);
     RUN_TEST(test_ppg_sem_contato_com_a_pele);
     RUN_TEST(test_ppg_so_ruido_nao_gera_leitura);
+    RUN_TEST(test_ppg_no_pulso_sinal_fraco);
+    RUN_TEST(test_ppg_ruido_fraco_sem_pulso_nao_gera_leitura);
     RUN_TEST(test_ppg_trecho_curto_demais);
     RUN_TEST(test_imobilidade_medida_pelo_rastreador);
     RUN_TEST(test_tampa_virada_para_o_chao);
