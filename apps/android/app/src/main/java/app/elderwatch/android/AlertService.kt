@@ -37,6 +37,13 @@ class AlertService : Service() {
     override fun onCreate() {
         super.onCreate()
         Notifications.createChannels(this)
+        Watchdog.schedule(this)
+    }
+
+    // A Xiaomi (e outros) fecha o processo junto quando o app sai das recentes: o serviço agenda a própria volta.
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (Api.hasSession()) Watchdog.soon(this)
+        super.onTaskRemoved(rootIntent)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

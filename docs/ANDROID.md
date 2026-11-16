@@ -83,9 +83,14 @@ Android bloqueia HTTP comum.
 4. No Android 14 ou mais novo, libere o **alarme em tela cheia**.
 5. Tire o app da **economia de bateria**. Sem isso, o Android pode cortar a conexão com a tela
    apagada. Em Samsung e Xiaomi, deixe a bateria do app "sem restrições".
+   Na Xiaomi, ligue também o **início automático** do app: sem ele, o MIUI não deixa o serviço
+   voltar depois de o app sair das recentes, de uma atualização ou de reiniciar o celular. Para
+   nunca ser fechado, tranque o app nas recentes (segure o card e toque no cadeado).
 6. Se usar o "Não perturbe", deixe os alarmes liberados.
 
-A barra de notificações mostra "Acompanhando os alertas" enquanto o app está conectado.
+A barra de notificações mostra "Acompanhando os alertas" enquanto o app está conectado. Se o
+sistema fechar o app (ao sair das recentes, por exemplo), o serviço volta sozinho em alguns
+segundos, e um vigia confere a cada 15 min.
 
 ## Limitações
 
