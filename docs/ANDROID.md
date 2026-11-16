@@ -35,7 +35,9 @@ tela cheia por cima da tela de bloqueio, até alguém responder. Decisão em
      O app procura as redes `EW-` por perto e só mostra as vistas nos últimos 30 s. No Android 13+ pede "Dispositivos Wi-Fi por perto";
      até o 12, a busca de redes exige a localização ligada.
   2. Ao tocar numa pulseira, o Android pergunta se pode conectar nela (rede sem internet, senha
-     fixa `elderwatch`). O app usa a biblioteca oficial da Espressif
+     fixa `elderwatch`). Se o celular já estiver na rede da pulseira, o app usa essa conexão. Se o
+     Android recusar a conexão temporária (acontece em Xiaomi com Android 11), o app pede para entrar
+     na rede `EW-…` pelos ajustes de Wi-Fi e segue sozinho quando o celular volta para a tela. O app usa a biblioteca oficial da Espressif
      (`esp-idf-provisioning-android`, segurança 1 com o serial como prova de posse): a conversa vai
      cifrada.
   3. A pulseira mostra as redes que enxerga (só 2,4 GHz) e testa a escolhida antes de salvar.

@@ -9,6 +9,8 @@ import android.content.IntentFilter
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.location.LocationManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
@@ -16,6 +18,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
+import android.provider.Settings
 import android.text.InputType
 import android.util.TypedValue
 import android.view.View
@@ -38,9 +41,10 @@ import com.espressif.provisioning.listeners.WiFiScanListener
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import java.net.Inet4Address
 
 /**
- * Troca o Wi-Fi de uma pulseira por perto, sem cabo. Dois toques no botão da pulseira abrem por 2 min a
+ * Troca o Wi-Fi de uma pulseira por perto, sem cabo. Dois toques no botão da pulseira abrem por 5 min a
  * rede "EW-…"; esta tela encontra essas redes, conecta o celular na escolhida e usa o provisionamento da
  * Espressif (sessão cifrada) para listar as redes que a pulseira enxerga e mandar a nova. A pulseira só
  * confirma depois de conectar nela.
@@ -63,6 +67,8 @@ class TrocarWifiActivity : ComponentActivity() {
     private var networks: List<WiFiAccessPoint> = emptyList()
     private var searching = false
     private var finished = false
+    private var waitingManual = false
+    private var usedCurrentNetwork = false
 
     private val askPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         if (granted.values.all { it }) startSearch() else showMessage(getString(R.string.wifi_permission_denied), searchAgain = false)
@@ -96,6 +102,12 @@ class TrocarWifiActivity : ComponentActivity() {
         action.setText(R.string.wifi_cancel)
         EventBus.getDefault().register(this)
         if (hasPermissions()) startSearch() else askPermissions.launch(neededPermissions())
+    }
+
+    // voltou dos ajustes de Wi-Fi já na rede da pulseira: segue sozinho
+    override fun onResume() {
+        super.onResume()
+        if (waitingManual && onBraceletNetwork()) connect(serial)
     }
 
     override fun onDestroy() {
@@ -164,13 +176,17 @@ class TrocarWifiActivity : ComponentActivity() {
     private fun connect(ssid: String) {
         stopSearch()
         serial = ssid
+        waitingManual = false
+        usedCurrentNetwork = onBraceletNetwork()
         list.removeAllViews()
-        status.text = getString(R.string.wifi_connecting, ssid)
+        progress.visibility = View.VISIBLE
+        status.text = getString(if (usedCurrentNetwork) R.string.wifi_using_current else R.string.wifi_connecting, ssid)
         device = ESPProvisionManager.getInstance(applicationContext)
             .createESPDevice(ESPConstants.TransportType.TRANSPORT_SOFTAP, ESPConstants.SecurityType.SECURITY_1)
             .apply {
                 setProofOfPossession(ssid)  // a pulseira usa o próprio serial como prova de posse
-                connectWiFiDevice(ssid, BRACELET_AP_PASSWORD)
+                // já na rede da pulseira (entrou pelos ajustes): usa essa conexão, sem pedir outra ao Android
+                if (usedCurrentNetwork) connectWiFiDevice() else connectWiFiDevice(ssid, BRACELET_AP_PASSWORD)
             }
     }
 
@@ -179,7 +195,39 @@ class TrocarWifiActivity : ComponentActivity() {
         if (finished) return
         when (event.eventType) {
             ESPConstants.EVENT_DEVICE_CONNECTED -> scanNetworks()
-            ESPConstants.EVENT_DEVICE_CONNECTION_FAILED -> showMessage(getString(R.string.wifi_connect_failed, serial))
+            ESPConstants.EVENT_DEVICE_CONNECTION_FAILED -> onConnectionFailed()
+        }
+    }
+
+    // Em alguns aparelhos (Xiaomi com Android 11) o Android recusa a conexão temporária que o app pede;
+    // entrando na rede da pulseira pelos ajustes de Wi-Fi, o app segue pela conexão atual.
+    private fun onConnectionFailed() {
+        if (usedCurrentNetwork) {
+            showMessage(getString(R.string.wifi_connect_failed, serial))
+            return
+        }
+        waitingManual = true
+        status.text = getString(R.string.wifi_manual, serial, BRACELET_AP_PASSWORD)
+        progress.visibility = View.GONE
+        list.removeAllViews()
+        addItem(getString(R.string.wifi_open_settings), getString(R.string.wifi_open_settings_detail, serial)) { openWifiSettings() }
+        addItem(getString(R.string.wifi_joined), getString(R.string.wifi_joined_detail)) { connect(serial) }
+        addItem(getString(R.string.wifi_search_again), getString(R.string.wifi_search_again_detail)) { startSearch() }
+    }
+
+    private fun openWifiSettings() {
+        val panel = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+        startActivity(Intent(if (panel) Settings.Panel.ACTION_WIFI else Settings.ACTION_WIFI_SETTINGS))
+    }
+
+    /** O celular está numa rede de pulseira: o ponto de acesso dela entrega endereços 192.168.4.x. */
+    private fun onBraceletNetwork(): Boolean {
+        val cm = getSystemService(ConnectivityManager::class.java)
+        @Suppress("DEPRECATION")
+        return cm.allNetworks.any { n ->
+            val isWifi = cm.getNetworkCapabilities(n)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+            val addresses = cm.getLinkProperties(n)?.linkAddresses.orEmpty()
+            isWifi && addresses.any { it.address is Inet4Address && it.address.hostAddress.orEmpty().startsWith(BRACELET_SUBNET) }
         }
     }
 
@@ -330,5 +378,7 @@ class TrocarWifiActivity : ComponentActivity() {
         const val FRESH_SCAN_US = 30_000_000L
         /** wifi_auth_mode_t do ESP-IDF: 0 = rede aberta. */
         const val OPEN_SECURITY = 0
+        /** Rede padrão do ponto de acesso do ESP-IDF (a pulseira é 192.168.4.1). */
+        const val BRACELET_SUBNET = "192.168.4."
     }
 }

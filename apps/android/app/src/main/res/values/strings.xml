@@ -36,6 +36,12 @@
     <string name="wifi_bracelet_item">Pulseira por perto · sinal %1$s</string>
     <string name="wifi_connecting">Conectando o celular na %1$s. Se o Android perguntar, toque em Conectar.</string>
     <string name="wifi_connect_failed">Não deu para conectar na %1$s. Ela ainda está com a janela aberta? Dê dois toques no botão de novo.</string>
+    <string name="wifi_using_current">O celular já está na rede da %1$s. Conectando nela…</string>
+    <string name="wifi_manual">O Android não deixou o app entrar sozinho na rede da pulseira. Entre nela pelo Wi-Fi do celular: rede %1$s, senha %2$s. Depois é só voltar para esta tela.</string>
+    <string name="wifi_open_settings">Abrir o Wi-Fi do celular</string>
+    <string name="wifi_open_settings_detail">Escolha a rede %1$s</string>
+    <string name="wifi_joined">Já entrei na rede da pulseira</string>
+    <string name="wifi_joined_detail">Continuar a troca</string>
     <string name="wifi_reading_networks">Conectado na %1$s. Vendo as redes que ela enxerga…</string>
     <string name="wifi_scan_failed">A %1$s não conseguiu procurar as redes. Tente de novo.</string>
     <string name="wifi_pick_network">Escolha a rede para a %1$s. Só aparecem as de 2,4 GHz, que são as que a pulseira pega.</string>
