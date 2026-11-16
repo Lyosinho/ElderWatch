@@ -99,6 +99,19 @@
   outline-offset: 3px;
 }
 
+/* telas estreitas: no máximo uma semana por vez, com setas para os dias vizinhos */
+.weekNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.weekLabel {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ew-text-2);
+  font-variant-numeric: tabular-nums;
+}
 /* dia com os dois tipos: bolinha cheia e anel lado a lado, cada um com a sua contagem */
 .cellPair {
   gap: 3px;

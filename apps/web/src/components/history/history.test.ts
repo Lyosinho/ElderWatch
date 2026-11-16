@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AlertSummary } from '@elderwatch/shared';
 import { endedText, outcomeLine, responderText, responseBarPct } from './alertText';
-import { cellGroups } from './DayGrid';
+import { cellGroups, dayWindow } from './DayGrid';
 import { dayGridTitle, historySummary } from './summary';
 
 const ana = { id: '7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11', name: 'Ana Souza', initials: 'AS' };
@@ -126,5 +126,24 @@ describe('dia a dia', () => {
 
   it('dia só com cancelados mostra só o anel', () => {
     expect(cellGroups([alert({ id: 'x2', status: 'cancelled' })]).map((g) => g.reached)).toEqual([false]);
+  });
+});
+
+describe('dia a dia no celular (no máximo 7 dias)', () => {
+  it('termina hoje e não navega para o futuro', () => {
+    expect(dayWindow(30, 14, 14, 7)).toEqual({ start: 8, end: 14, canPrev: true, canNext: false });
+    expect(dayWindow(30, 14, 21, 7)).toEqual({ start: 8, end: 14, canPrev: true, canNext: false });
+    expect(dayWindow(30, 14, 7, 7)).toEqual({ start: 1, end: 7, canPrev: true, canNext: true });
+    expect(dayWindow(30, 14, 0, 7)).toEqual({ start: 0, end: 6, canPrev: false, canNext: true });
+  });
+
+  it('mês passado termina no último dia; sem limite, o mês inteiro', () => {
+    expect(dayWindow(30, 29, 29, 7)).toEqual({ start: 23, end: 29, canPrev: true, canNext: false });
+    expect(dayWindow(30, 29, 29, 30)).toEqual({ start: 0, end: 29, canPrev: false, canNext: false });
+    expect(dayWindow(7, 6, 6, 7)).toEqual({ start: 0, end: 6, canPrev: false, canNext: false });
+  });
+
+  it('no começo do mês mostra a primeira semana, mesmo com dias no futuro', () => {
+    expect(dayWindow(30, 2, 2, 7)).toEqual({ start: 0, end: 6, canPrev: false, canNext: false });
   });
 });

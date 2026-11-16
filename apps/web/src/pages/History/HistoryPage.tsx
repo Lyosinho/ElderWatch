@@ -223,6 +223,7 @@ function HistoryBody({
   onSelect: (id: string) => void;
 }) {
   const people = data.people;
+  const compact = useMediaQuery(COMPACT_QUERY);
   const [page, setPage] = useState(0);
   const current = Math.min(page, Math.max(0, Math.ceil(data.rows.length / TABLE_PAGE) - 1));
   const shown = data.rows.slice(current * TABLE_PAGE, (current + 1) * TABLE_PAGE);
@@ -250,6 +251,7 @@ function HistoryBody({
             now={now}
             onSelect={select}
             selectedId={highlight}
+            maxDays={compact ? 7 : undefined}
           />
         )}
       </Card>
@@ -259,7 +261,13 @@ function HistoryBody({
         ) : (
           <>
             <HistoryTable rows={shown} highlightId={highlight} />
-            <Pagination page={current} pageSize={TABLE_PAGE} total={data.rows.length} onPage={goTo} noun="alertas" />
+            <Pagination
+              page={current}
+              pageSize={TABLE_PAGE}
+              total={data.rows.length}
+              onPage={goTo}
+              noun="alertas"
+            />
           </>
         )}
       </Card>
