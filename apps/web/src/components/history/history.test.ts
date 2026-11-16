@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AlertSummary } from '@elderwatch/shared';
 import { endedText, outcomeLine, responderText, responseBarPct } from './alertText';
+import { cellGroups } from './DayGrid';
 import { dayGridTitle, historySummary } from './summary';
 
 const ana = { id: '7a1c3e52-3f4b-4c6e-9a1d-2b5f8e9c0a11', name: 'Ana Souza', initials: 'AS' };
@@ -107,5 +108,23 @@ describe('resumo do histórico', () => {
   it('dá título ao gráfico dia a dia', () => {
     expect(dayGridTitle('2026-09')).toBe('Setembro, dia a dia');
     expect(dayGridTitle('last7')).toBe('Últimos 7 dias, dia a dia');
+  });
+});
+
+describe('dia a dia', () => {
+  it('dia com alertas que chegaram e cancelados mostra as duas bolinhas, cada uma com os seus', () => {
+    const groups = cellGroups([
+      alert({ id: 'x1', status: 'closed' }),
+      alert({ id: 'x2', status: 'cancelled' }),
+      alert({ id: 'x3', status: 'cancelled' }),
+    ]);
+    expect(groups.map((g) => [g.reached, g.alerts.map((a) => a.id)])).toEqual([
+      [true, ['x1']],
+      [false, ['x2', 'x3']],
+    ]);
+  });
+
+  it('dia só com cancelados mostra só o anel', () => {
+    expect(cellGroups([alert({ id: 'x2', status: 'cancelled' })]).map((g) => g.reached)).toEqual([false]);
   });
 });

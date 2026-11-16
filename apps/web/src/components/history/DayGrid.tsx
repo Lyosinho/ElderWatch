@@ -55,6 +55,14 @@ function describe(a: AlertSummary, tz: string): string {
   return `${what}, ${formatDayMonth(a.triggeredAt, tz)}: ${how.charAt(0).toLowerCase()}${how.slice(1)}`;
 }
 
+/** As bolinhas de um dia: cheia para os alertas que chegaram a alguém, anel para os cancelados na pulseira. */
+export function cellGroups(list: AlertSummary[]): { reached: boolean; alerts: AlertSummary[] }[] {
+  return [
+    { reached: true, alerts: list.filter(reachedSomeone) },
+    { reached: false, alerts: list.filter((a) => !reachedSomeone(a)) },
+  ].filter((g) => g.alerts.length > 0);
+}
+
 export function DayGrid({ period, people, rows, now, tz = DEFAULTS.timezone, onSelect, selectedId }: DayGridProps) {
   const columns = periodColumns(period, now, tz);
   const today = dayKey(now, tz);
@@ -115,20 +123,28 @@ export function DayGrid({ period, people, rows, now, tz = DEFAULTS.timezone, onS
           {columns.map((c) => {
             const list = byCell.get(`${p.id}|${c.key}`);
             if (!list || list.length === 0) return <span role="gridcell" key={c.key} className={styles.cell} />;
-            const reached = list.some(reachedSomeone);
-            const target = list.find(reachedSomeone) ?? list[0]!;
-            const label = `${p.name}: ${list.map((a) => describe(a, tz)).join('; ')}`;
+            const groups = cellGroups(list);
             return (
-              <span role="gridcell" key={c.key} className={styles.cell}>
-                <button
-                  type="button"
-                  className={cx(styles.dot, reached ? styles.dotFilled : styles.dotRing, list.some((a) => a.id === selectedId) && styles.dotSelected)}
-                  aria-label={label}
-                  title={label}
-                  onClick={() => onSelect?.(target.id)}
-                >
-                  {list.length > 1 && <span className={styles.count}>{list.length}</span>}
-                </button>
+              <span role="gridcell" key={c.key} className={cx(styles.cell, groups.length > 1 && styles.cellPair)}>
+                {groups.map((g) => {
+                  const label = `${p.name}: ${g.alerts.map((a) => describe(a, tz)).join('; ')}`;
+                  return (
+                    <button
+                      key={g.reached ? 'reached' : 'cancelled'}
+                      type="button"
+                      className={cx(
+                        styles.dot,
+                        g.reached ? styles.dotFilled : styles.dotRing,
+                        g.alerts.some((a) => a.id === selectedId) && styles.dotSelected,
+                      )}
+                      aria-label={label}
+                      title={label}
+                      onClick={() => onSelect?.(g.alerts[0]!.id)}
+                    >
+                      {g.alerts.length > 1 && <span className={styles.count}>{g.alerts.length}</span>}
+                    </button>
+                  );
+                })}
               </span>
             );
           })}

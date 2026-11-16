@@ -3,7 +3,7 @@
  * pessoa, tipo), gráfico dia a dia e tabela. Os filtros ficam na URL
  * (`?periodo=2026-09&pessoa=<id>&tipo=fall`) e vão para a API e para o relatório em PDF.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { keepPreviousData } from '@tanstack/react-query';
 import { Calendar, Download, FileSpreadsheet, ListFilter, Users } from 'lucide-react';
@@ -14,6 +14,7 @@ import { ActionMenu } from '../../components/admin/ActionMenu';
 import { Button } from '../../components/Button/Button';
 import { Card, CardHeader } from '../../components/Card/Card';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
+import { Pagination } from '../../components/Pagination/Pagination';
 import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { DayGrid, DayGridLegend } from '../../components/history/DayGrid';
 import { FilterMenu, type FilterOption } from '../../components/history/FilterMenu';
@@ -25,7 +26,8 @@ import { useSession } from '../../layout/session';
 import styles from './HistoryPage.module.css';
 
 /** Linhas da tabela por vez; o mês inteiro já vem do servidor porque o "dia a dia" precisa dele. */
-const TABLE_PAGE = 50;
+const TABLE_PAGE = 20;
+const TABLE_ID = 'ew-history-table';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LAST7 = 'last7';
@@ -221,11 +223,19 @@ function HistoryBody({
   onSelect: (id: string) => void;
 }) {
   const people = data.people;
-  const [visible, setVisible] = useState(TABLE_PAGE);
-  const showMore = useCallback(() => setVisible((v) => v + TABLE_PAGE), []);
-  // a linha escolhida no "dia a dia" precisa estar na tabela para receber o foco
-  const highlightIndex = highlight ? data.rows.findIndex((r) => r.id === highlight) : -1;
-  const shown = data.rows.slice(0, Math.max(visible, highlightIndex + 1));
+  const [page, setPage] = useState(0);
+  const current = Math.min(page, Math.max(0, Math.ceil(data.rows.length / TABLE_PAGE) - 1));
+  const shown = data.rows.slice(current * TABLE_PAGE, (current + 1) * TABLE_PAGE);
+  // a linha escolhida no "dia a dia" precisa estar na página mostrada para receber o foco
+  const select = (id: string) => {
+    const index = data.rows.findIndex((r) => r.id === id);
+    if (index >= 0) setPage(Math.floor(index / TABLE_PAGE));
+    onSelect(id);
+  };
+  const goTo = (next: number) => {
+    setPage(next);
+    document.getElementById(TABLE_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   return (
     <>
       <Card className={styles.gridCard} aria-labelledby="ew-daygrid-title">
@@ -238,46 +248,22 @@ function HistoryBody({
             people={people}
             rows={data.rows}
             now={now}
-            onSelect={onSelect}
+            onSelect={select}
             selectedId={highlight}
           />
         )}
       </Card>
-      <Card className={styles.tableCard} aria-label="Alertas do período">
+      <Card id={TABLE_ID} className={styles.tableCard} aria-label="Alertas do período">
         {data.rows.length === 0 ? (
           <EmptyState title="Nenhum alerta neste período" />
         ) : (
           <>
             <HistoryTable rows={shown} highlightId={highlight} />
-            {shown.length < data.rows.length && <LoadMore onMore={showMore} />}
+            <Pagination page={current} pageSize={TABLE_PAGE} total={data.rows.length} onPage={goTo} noun="alertas" />
           </>
         )}
       </Card>
     </>
-  );
-}
-
-/** Rolagem infinita: carrega mais linhas ao chegar perto do fim; o botão serve para teclado e leitor de tela. */
-function LoadMore({ onMore }: { onMore: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) onMore();
-      },
-      { rootMargin: '240px' },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [onMore]);
-  return (
-    <div ref={ref} className={styles.loadMore}>
-      <Button variant="ghost" size="sm" onClick={onMore}>
-        Mostrar mais alertas
-      </Button>
-    </div>
   );
 }
 

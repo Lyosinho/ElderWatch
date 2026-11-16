@@ -99,6 +99,18 @@
   outline-offset: 3px;
 }
 
+/* dia com os dois tipos: bolinha cheia e anel lado a lado, cada um com a sua contagem */
+.cellPair {
+  gap: 3px;
+}
+.cellPair .dot {
+  width: 11px;
+  height: 11px;
+}
+.cellPair .dot:first-child .count {
+  right: auto;
+  left: -9px;
+}
 .dotFilled {
   background: var(--ew-orange);
 }

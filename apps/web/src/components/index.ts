@@ -7,6 +7,7 @@ export { Checkbox, FieldError, RadioCards, SelectField, Switch, TextArea, TextFi
 export { LineChart, type LineChartMarker, type LineChartProps } from './LineChart/LineChart';
 export { Logo, LogoMark } from './Logo/Logo';
 export { Modal } from './Modal/Modal';
+export { Pagination } from './Pagination/Pagination';
 export { ProgressBar } from './ProgressBar/ProgressBar';
 export { Skeleton } from './Skeleton/Skeleton';
 export { Sparkline } from './Sparkline/Sparkline';
