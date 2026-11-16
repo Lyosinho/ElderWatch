@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.DownloadManager
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -15,6 +16,7 @@ import android.net.Network
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -22,6 +24,7 @@ import android.provider.Settings
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
+import android.webkit.URLUtil
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -29,6 +32,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -143,6 +147,9 @@ class MainActivity : ComponentActivity() {
         // o painel mostra "Trocar Wi-Fi por perto" só quando esta ponte existe (dentro do app);
         // o WebView só navega no próprio servidor, então só o painel a enxerga
         web.addJavascriptInterface(PainelNativo(this), "ElderWatchAndroid")
+        web.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
+            download(Uri.parse(url), userAgent, contentDisposition, mimeType)
+        }
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (request.url.host == Config.host) return false
@@ -191,6 +198,28 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Ligar para o SAMU ou para o idoso abre o discador; outros sites abrem no navegador. */
+    // O WebView não baixa arquivos sozinho: o relatório em PDF e a planilha do histórico vão para o
+    // gerenciador de downloads do Android, com o cookie da sessão (as rotas exigem login).
+    private fun download(uri: Uri, userAgent: String, contentDisposition: String?, mimeType: String?) {
+        if (uri.host != Config.host) {
+            openOutside(uri)
+            return
+        }
+        val name = URLUtil.guessFileName(uri.toString(), contentDisposition, mimeType)
+        val request = DownloadManager.Request(uri)
+            .addRequestHeader("User-Agent", userAgent)
+            .setMimeType(mimeType)
+            .setTitle(name)
+            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+        CookieManager.getInstance().getCookie(uri.toString())?.let { request.addRequestHeader("Cookie", it) }
+        // até o Android 9 a pasta pública pede permissão de armazenamento; ali fica no padrão do sistema
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+        }
+        getSystemService(DownloadManager::class.java).enqueue(request)
+        Toast.makeText(this, getString(R.string.download_started, name), Toast.LENGTH_SHORT).show()
+    }
+
     private fun openOutside(uri: Uri) {
         val action = if (uri.scheme == "tel") Intent.ACTION_DIAL else Intent.ACTION_VIEW
         try {
