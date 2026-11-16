@@ -65,6 +65,13 @@ describe('slide 5 — visão geral às 14:33:02', () => {
     expect(stillMetric(d, ctx, 'takeover')).toEqual({ parts: [{ value: '57', unit: 's' }], sub: 'Desde a queda', highlight: false });
   });
 
+  it('leitura de antes da queda não aparece como "agora" (pulseira fora do pulso)', () => {
+    const at = new Date(Date.parse(d.triggeredAt) - 12 * 60_000).toISOString();
+    const old = { ...d, measurements: { ...d.measurements, latestHr: { bpm: 60, at }, latestSpo2: { pct: 99, at } } };
+    expect(hrMetric(old)).toEqual({ parts: [{ value: '—', unit: 'bpm' }], sub: 'Antes da queda, 75', highlight: false });
+    expect(spo2Metric(old)).toEqual({ parts: [{ value: '—', unit: '%' }], sub: 'Sem leitura desde a queda', highlight: false });
+  });
+
   it('linha do tempo horizontal', () => {
     expect(horizontalEntries(d, ctx).map((e) => [e.dot, e.title])).toEqual([
       ['orange', 'Queda, impacto de 3,8 g'],

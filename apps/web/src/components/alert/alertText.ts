@@ -239,9 +239,17 @@ export function stillMetric(d: AlertDetail, ctx: AlertTextContext, variant: 'tak
   return { parts: [{ value: '—' }], sub: 'Sem dados', highlight: false };
 }
 
+/** Leitura de antes do acionamento não é "agora": a pulseira pode nem estar no pulso. */
+const PRE_TRIGGER_GRACE_MS = 60_000;
+
+function sinceTrigger<R extends { at: string }>(d: AlertDetail, reading: R | null): R | null {
+  if (!reading) return null;
+  return t(reading.at) >= t(d.triggeredAt) - PRE_TRIGGER_GRACE_MS ? reading : null;
+}
+
 /** Batimentos: valor atual e "Antes da queda, 75" (laranja quando fora da faixa normal). */
 export function hrMetric(d: AlertDetail): MetricText {
-  const latest = d.measurements.latestHr;
+  const latest = sinceTrigger(d, d.measurements.latestHr);
   const before = d.measurements.hrBefore;
   const event = d.trigger === 'fall' ? 'da queda' : 'do pedido';
   const out = latest !== null && (latest.bpm > d.elder.hrNormalMax || latest.bpm < d.elder.hrNormalMin);
@@ -254,9 +262,13 @@ export function hrMetric(d: AlertDetail): MetricText {
 
 /** Oxigenação: "Normal para ela" ou "Abaixo do normal para ela". */
 export function spo2Metric(d: AlertDetail): MetricText {
-  const latest = d.measurements.latestSpo2;
+  const latest = sinceTrigger(d, d.measurements.latestSpo2);
   const p = d.elder.pronoun;
-  if (!latest) return { parts: [{ value: '—', unit: '%' }], sub: 'Sem leitura', highlight: false };
+  if (!latest) {
+    const event = d.trigger === 'fall' ? 'a queda' : 'o pedido';
+    const sub = d.measurements.latestSpo2 ? `Sem leitura desde ${event}` : 'Sem leitura';
+    return { parts: [{ value: '—', unit: '%' }], sub, highlight: false };
+  }
   const low = latest.pct < d.elder.spo2NormalMin;
   return { parts: [{ value: String(latest.pct), unit: '%' }], sub: low ? `Abaixo do normal para ${p}` : `Normal para ${p}`, highlight: low };
 }
