@@ -138,6 +138,8 @@ class MainActivity : ComponentActivity() {
             mediaPlaybackRequiresUserGesture = false
             userAgentString = "$userAgentString ${Config.userAgentSuffix}"
         }
+        // no fim da rolagem o Android 12+ estica o WebView inteiro, e a barra de abas fixa ia junto
+        web.overScrollMode = View.OVER_SCROLL_NEVER
         // o painel mostra "Trocar Wi-Fi por perto" só quando esta ponte existe (dentro do app);
         // o WebView só navega no próprio servidor, então só o painel a enxerga
         web.addJavascriptInterface(PainelNativo(this), "ElderWatchAndroid")
