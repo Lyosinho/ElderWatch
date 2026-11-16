@@ -24,6 +24,7 @@ namespace {
 constexpr uint32_t kTelemetryRetryMs = 10000;
 constexpr uint32_t kBackoffSteps[] = {1000, 2000, 4000, 8000, 15000, 30000};
 constexpr float kMotionThresholdG = 0.1f;  // movimento = variação pico a pico > 0,2 g em 0,5 s
+constexpr uint32_t kMotorSettleMs = 300;   // o motor ainda sacode o acelerômetro logo depois de parar
 
 #ifndef EW_PPG_CONTINUA
 #define EW_PPG_CONTINUA 0
@@ -207,7 +208,11 @@ void App::loop() {
     alertFlow_ = alerts_.flowActive();
     if (alerts_.state() != AlertStateMachine::State::Idle) lastAlertBusyMs_ = now;
     if (provisioning_) handleProvisioning(now);
-    motor_.set(haptics_.update(now));
+    const auto motorLevel = haptics_.update(now);
+    if (haptics_.busy()) lastMotorBusyMs_ = now;
+    // a vibração do próprio motor não é movimento da pessoa: a tarefa de sensores descarta o lote
+    if (haptics_.busy() || now - lastMotorBusyMs_ < kMotorSettleMs) motorShook_ = true;
+    motor_.set(motorLevel);
 
     if (now - lastBatteryRead_ >= BATTERY_READ_EVERY_MS) {
         lastBatteryRead_ = now;
@@ -634,10 +639,11 @@ void App::sensorTask() {
             LOGE("accel", "erro de leitura do ADXL345; tentando reconfigurar");
             continue;
         }
+        const bool motorShook = motorShook_.exchange(false);
         for (int i = 0; i < n; ++i) {
             const uint32_t t = now - static_cast<uint32_t>(n - 1 - i) * Adxl345::kSamplePeriodMs;
             const float x = xyz[3 * i], y = xyz[3 * i + 1], z = xyz[3 * i + 2];
-            motion_.update(t, x, y, z);
+            if (!motorShook) motion_.update(t, x, y, z);
             if (detector_.update(t, x, y, z)) {
                 const FallFeatures f = detector_.lastFeatures();
                 xQueueSend(fallQueue_, &f, 0);

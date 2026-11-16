@@ -310,6 +310,8 @@ queda seguida de levantar (a pessoa está bem) e queda livre sem impacto.
   duplicado.
 * Ao receber a confirmação do servidor, a pulseira passa ao **acompanhamento**: telemetria e
   leituras a cada 20 s com o tempo "sem se mexer", até quem cuida encerrar o alerta.
+  A vibração da própria pulseira não conta como movimento: enquanto o motor vibra, e até 0,3 s
+  depois, o rastreador de imobilidade descarta o acelerômetro (a detecção de quedas continua).
 * Se o servidor **não registrar** o alerta (`ignored` — pulseira ainda não ativada ou sem
   vínculo —, `invalid`, lote recusado com 400) ou se não houver como gravá-lo na fila, a pulseira
   vibra "não enviado" (3 curtas) e volta a aceitar novos alertas. Ative a pulseira no painel antes

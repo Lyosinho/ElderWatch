@@ -160,6 +160,8 @@ private:
     std::atomic<uint32_t> lastMovementMs_{0};
     std::atomic<bool> motionKnown_{false};
     std::atomic<bool> lidDown_{false};  ///< tampa virada para o chão: toques ignorados
+    std::atomic<bool> motorShook_{false};  ///< o motor vibrou desde o último lote do acelerômetro
+    uint32_t lastMotorBusyMs_ = 0;           ///< só no laço principal
     std::atomic<int16_t> lastHr_{-1};
     std::atomic<int16_t> lastSpo2_{-1};
     std::atomic<uint8_t> batteryPct_{0};
