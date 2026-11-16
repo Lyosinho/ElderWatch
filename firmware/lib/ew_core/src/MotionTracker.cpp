@@ -8,10 +8,15 @@ namespace ew {
 
 void MotionTracker::update(uint32_t t, float ax, float ay, float az) {
     const float m = std::sqrt(ax * ax + ay * ay + az * az);
+    const float lid = lidSign_ * az;
     if (!initialized_) {
         initialized_ = true;
         lastMovement_ = t;
+        lidG_ = lid;
     }
+    lidG_ += kLidAlpha * (lid - lidG_);
+    if (lidG_ <= kLidDownG) lidDown_ = true;
+    if (lidG_ >= kLidUpG) lidDown_ = false;
     window_[head_] = m;
     head_ = (head_ + 1) % kWindow;
     if (count_ < kWindow) count_++;

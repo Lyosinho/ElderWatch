@@ -110,6 +110,7 @@ void App::setup() {
     touch_.setHoldMs(cfg_.sosHoldMs);
     detector_.setConfig(cfg_.fall);
     motion_.setThresholdG(kMotionThresholdG);
+    motion_.setLidSign(ACCEL_LID_SIGN);
 
     led_.begin();
     motor_.begin();
@@ -248,7 +249,9 @@ void App::loop() {
 
 void App::handleTouch(uint32_t now) {
     const bool level = digitalRead(PIN_TOUCH) == HIGH;
-    touch_.update(now, level);
+    // Com a tampa virada para o chão, o que encosta no botão é o chão, não um dedo: não abre SOS nem
+    // cancela a janela (quem cai com o pulso no chão não pode cancelar o próprio alerta).
+    touch_.update(now, level && !lidDown_);
 #if EW_LOW_POWER
     if (!level && !touchIrqArmed_) {  // soltou: rearma a interrupção de nível
         touchIrqArmed_ = true;
@@ -647,6 +650,10 @@ void App::sensorTask() {
         if (n > 0) {
             lastMovementMs_ = motion_.lastMovementMs();
             motionKnown_ = true;
+            const bool lidDown = motion_.lidDown();
+            if (lidDown_.exchange(lidDown) != lidDown) {
+                LOGI("botao", "%s", lidDown ? "tampa virada para o chao: toques ignorados" : "tampa liberada: toques valem de novo");
+            }
         }
         if (detector_.rejected() != lastRejected) {
             lastRejected = detector_.rejected();

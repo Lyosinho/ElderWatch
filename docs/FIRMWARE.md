@@ -300,6 +300,11 @@ queda seguida de levantar (a pessoa está bem) e queda livre sem impacto.
   Vale o início do toque — quem tocou aos 14,9 s não dispara o alerta por soltar depois dos 15 s.
   O toque que acionou o SOS não cancela. Na janela de uma queda, tocar e **continuar segurando**
   por 1 s cancela a queda e abre um pedido de SOS (para quem caiu e quer pedir ajuda pelo botão).
+* Com a **tampa virada para o chão** (até uns 50° de inclinação, pela média da gravidade no
+  acelerômetro), o botão é ignorado: não abre SOS nem cancela a janela. O sensor capacitivo não
+  distingue o chão de um dedo, e uma queda com o pulso no chão abria um SOS e depois o cancelava,
+  sem alerta nenhum. O lado da tampa vem de `ACCEL_LID_SIGN` em `config.h`: `1.0f` com o chip do
+  ADXL345 virado para a tampa, `-1.0f` se ele foi montado virado para a pele.
 * Sem toque, ao fim da janela o alerta entra na fila e é enviado na hora (RF05); se a rede falhar
   ele permanece na fila persistente e é reenviado (RF07). Um segundo gatilho não cria alerta
   duplicado.

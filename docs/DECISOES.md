@@ -64,6 +64,8 @@ relógio final — estimativas e medição em [`FIRMWARE.md`](./FIRMWARE.md).
 **Origem:** UC02, RF02–RF04, risco de acionamento acidental de um sensor capacitivo no pulso.
 Acionar exige segurar o toque por 1 s (configurável; 0 desativa a exigência). Durante a janela
 de 15 s, qualquer toque cancela. Isso reduz falsos alarmes sem dificultar o pedido de ajuda.
+Com a tampa virada para o chão, o botão é ignorado (não aciona nem cancela): nessa posição, o que
+encosta nele é o chão, e quem caía com o pulso no chão cancelava o próprio alerta.
 
 ## D09 — Padrões de vibração
 | Situação | Padrão |

@@ -150,6 +150,29 @@ void test_imobilidade_medida_pelo_rastreador() {
     TEST_ASSERT_UINT32_WITHIN(600, t - lastMove, m.stillForMs(t));
 }
 
+void test_tampa_virada_para_o_chao() {
+    ew::MotionTracker m;
+    uint32_t t = 0;
+    for (int i = 0; i < 100; ++i, t += 20) m.update(t, 0, 0, 1.0f);  // tampa para cima
+    TEST_ASSERT_FALSE(m.lidDown());
+    for (int i = 0; i < 50; ++i, t += 20) m.update(t, 0, 0, -1.0f);  // caiu com a tampa no chão: 1 s
+    TEST_ASSERT_TRUE(m.lidDown());
+    for (int i = 0; i < 100; ++i, t += 20) m.update(t, 0.87f, 0, -0.5f);  // 60° da vertical: segue virada
+    TEST_ASSERT_TRUE(m.lidDown());
+    for (int i = 0; i < 100; ++i, t += 20) m.update(t, 1.0f, 0, 0);  // de lado: o botão volta a valer
+    TEST_ASSERT_FALSE(m.lidDown());
+    for (int i = 0; i < 100; ++i, t += 20) m.update(t, 0.87f, 0, -0.5f);  // vindo de lado, 60° não basta
+    TEST_ASSERT_FALSE(m.lidDown());
+}
+
+void test_tampa_com_chip_montado_ao_contrario() {
+    ew::MotionTracker m;
+    m.setLidSign(-1.0f);
+    uint32_t t = 0;
+    for (int i = 0; i < 100; ++i, t += 20) m.update(t, 0, 0, 1.0f);
+    TEST_ASSERT_TRUE(m.lidDown());
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_curva_lipo);
@@ -162,5 +185,7 @@ int main() {
     RUN_TEST(test_ppg_so_ruido_nao_gera_leitura);
     RUN_TEST(test_ppg_trecho_curto_demais);
     RUN_TEST(test_imobilidade_medida_pelo_rastreador);
+    RUN_TEST(test_tampa_virada_para_o_chao);
+    RUN_TEST(test_tampa_com_chip_montado_ao_contrario);
     return UNITY_END();
 }

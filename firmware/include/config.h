@@ -49,6 +49,11 @@
 
 #define I2C_FREQ_HZ 400000
 #define ADXL345_ADDR 0x53     // SDO/ALT ligado ao GND (padrão do módulo GY-291)
+// Chip do ADXL345 (lado da marcação) virado para a tampa: +Z aponta para o botão de toque.
+// Montado ao contrário (chip para a pele), use -1.0f.
+#ifndef ACCEL_LID_SIGN
+#define ACCEL_LID_SIGN 1.0f
+#endif
 #define MAX30102_ADDR 0x57
 
 // Divisor resistivo da bateria: V_bat = V_adc * BATTERY_DIVIDER
