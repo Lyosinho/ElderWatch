@@ -49,8 +49,8 @@ flowchart LR
   `alertReadingS` = 20 s. Entre medições o MAX30102 fica desligado; a cada minuto faz uma
   verificação rápida (~300 ms) de contato com a pele (D17).
   No ambiente de bancada `esp32c3` (a pulseira de demonstração), `EW_PPG_CONTINUA` deixa o sensor
-  sempre ligado: cada trecho de 10 s vira uma leitura e a telemetria sai a cada 10 s, para o painel
-  mostrar o pulso quase ao vivo. Gasta bem mais bateria; o `esp32c3-lowpower` mantém a rotina.
+  sempre ligado: a cada 5 s ele analisa os últimos 10 s, cada análise vira uma leitura e a telemetria
+  sai a cada 5 s, para o painel mostrar o pulso quase ao vivo. Gasta bem mais bateria; o `esp32c3-lowpower` mantém a rotina.
   O estimador (`PpgEstimator` + `PpgTracker`) é ajustado para o pulso, onde o batimento fica em
   ~0,02–0,04% da luz (dezenas de vezes menor que no dedo) e a oscilação lenta da respiração é
   muito maior que ele. Calibrado com trechos brutos reais do pulso (`POST /ppg-raw`):
@@ -62,9 +62,10 @@ flowchart LR
     não da contagem de picos: no pulso o ruído cria picos entre os batimentos e a contagem dava
     73 bpm num pulso real de 52. Se a metade do atraso escolhido também tem pico forte, o período
     é a metade (pulso fraco às vezes favorece o dobro);
-  * o `PpgTracker` faz a média da autocorrelação dos últimos 3 trechos de 10 s: num trecho só, a
-    periodicidade do pulso fraco fica do tamanho da que o ruído alcança por acaso; o ruído não se
-    repete entre trechos e se anula. A primeira leitura sai com os 3 trechos (30 s de contato);
+  * o `PpgTracker` faz a média da autocorrelação dos últimos 5 trechos de 10 s, um a cada 5 s (~30 s):
+    num trecho só, a periodicidade do pulso fraco fica do tamanho da que o ruído alcança por acaso; o
+    ruído não se repete entre trechos e se anula. A primeira leitura sai com os 5 trechos (~30 s de
+    contato);
   * vale como batimento com periodicidade ≥ 0,6 e repetição no dobro do período ≥ 0,25. Em
     sinais sintéticos: ruído puro, 0 falsos em 2.388 trechos; pulso fraco a 52 bpm, todos certos.
   A SpO2 exige periodicidade de 0,8 ou mais e usa a razão R média dos 3 trechos; a CA do vermelho

@@ -164,16 +164,17 @@ void test_ppg_ruido_fraco_sem_pulso_nao_gera_leitura() {
 }
 
 void test_ppg_rastreador_junta_trechos_do_pulso_fraco() {
-    // pulso ~3x mais fraco que o caso anterior (CA de 30), 52 bpm como em repouso: os 3 primeiros
+    // pulso ~3x mais fraco que o caso anterior (CA de 30), 52 bpm como em repouso: os primeiros
     // trechos esquentam a média, depois todos saem com o batimento certo
     ew::PpgTracker tracker;
     int valid = 0;
-    for (int k = 0; k < 12; ++k) {
+    constexpr int kAquece = static_cast<int>(ew::PpgTracker::kWindows) - 1;
+    for (int k = 0; k < 12 + kAquece; ++k) {
         std::vector<uint32_t> ir, red;
         makePpg(52.0f, 0.6f, ir, red, 50.0f, 10.0f, 120000.0f, 30.0f, 40.0f);
         const PpgResult r = tracker.update(ir.data(), red.data(), ir.size(), 50.0f);
-        if (k < 2) {
-            TEST_ASSERT_FALSE_MESSAGE(r.hrValid, "leitura antes de juntar 3 trechos");
+        if (k < kAquece) {
+            TEST_ASSERT_FALSE_MESSAGE(r.hrValid, "leitura antes de juntar os trechos da média");
             continue;
         }
         if (!r.hrValid) continue;

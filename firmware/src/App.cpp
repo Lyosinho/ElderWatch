@@ -33,8 +33,9 @@ constexpr uint32_t kMotorSettleMs = 300;   // o motor ainda sacode o acelerômet
 // Pulseira de demonstração (ambiente esp32c3): o sensor de pulso não desliga, cada trecho de 10 s vira
 // uma leitura e a telemetria sai a cada 10 s, para o painel mostrar o pulso quase ao vivo.
 constexpr bool kPpgContinua = EW_PPG_CONTINUA;
-constexpr uint32_t kTelemetriaContinuaS = 10;
-constexpr uint32_t kRawEveryMs = 60000;  // trecho bruto do sensor óptico para calibração (bancada)
+constexpr uint32_t kTelemetriaContinuaS = 5;  // pulseira de demonstração: o painel recebe cada leitura
+constexpr uint32_t kRawEveryMs = 180000;  // trecho bruto do sensor óptico para calibração (bancada)
+constexpr uint32_t kPpgHopMs = 5000;  // um trecho de 10 s a cada 5 s: leitura nova a cada 5 s
 
 int16_t toMg(float g) { return static_cast<int16_t>(std::lround(std::max(-16.0f, std::min(16.0f, g)) * 1000.0f)); }
 
@@ -870,7 +871,7 @@ void App::ppgTask() {
         count += static_cast<size_t>(n);
 
         if (mode == Mode::Routine) {
-            if (now - chunkStart >= 10000 && count >= 400) {
+            if (now - chunkStart >= kPpgHopMs && count >= 400) {
                 const PpgResult r = estimate(count);
                 if (kPpgContinua && (r.hrValid || r.spo2Valid)) pushReading(readingOf(now, r, false));
                 if (r.hrValid && nHr < 16) hrVals[nHr++] = r.hr;

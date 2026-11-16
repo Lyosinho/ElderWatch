@@ -273,7 +273,7 @@ PpgResult PpgTracker::update(const uint32_t* ir, const uint32_t* red, size_t n, 
     }
     w.ratio = ratioCount ? ratioSum / static_cast<float>(ratioCount) : 0.0f;
     PpgResult r = PpgEstimator::decide(w, avg_);
-    // com 1 ou 2 trechos, o ruído ainda vira batimento em ~1% das vezes: só vale com os 3
+    // antes de juntar os kWindows trechos (~30 s), o ruído ainda vira batimento em ~1% das vezes
     if (count_ < kWindows) {
         r.hrValid = false;
         r.spo2Valid = false;

@@ -60,7 +60,8 @@ public:
 /// repete de um trecho para o outro e se anula na média, o pulso se repete e fica.
 class PpgTracker {
 public:
-    static constexpr size_t kWindows = 3;
+    /// trechos de 10 s, um a cada 5 s: a média cobre os últimos ~30 s
+    static constexpr size_t kWindows = 5;
 
     PpgResult update(const uint32_t* ir, const uint32_t* red, size_t n, float fs);
     void reset() {
