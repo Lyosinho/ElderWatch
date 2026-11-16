@@ -711,6 +711,7 @@ void App::ppgTask() {
     int8_t candidate = -1;
     uint8_t votes = 0;
     LedGain gain;  // cada ligada do sensor recomeça na corrente padrão (PpgSensor::start)
+    static PpgTracker tracker;  // ~5 KB: fora da pilha da tarefa
     uint32_t lastRaw = millis() - kRawEveryMs + 60000;  // primeiro trecho bruto ~1 min depois de ligar
     uint32_t overflowMark = 0;
 
@@ -738,7 +739,7 @@ void App::ppgTask() {
     };
     auto estimate = [&](size_t n) -> PpgResult {
         const size_t len = n > kWindow ? kWindow : n;
-        const PpgResult r = PpgEstimator::estimate(ir + (n - len), red + (n - len), len, PpgSensor::kSampleRateHz);
+        const PpgResult r = tracker.update(ir + (n - len), red + (n - len), len, PpgSensor::kSampleRateHz);
         vote(r.contact);
         const uint8_t ledUsed = gain.amplitude();
         if (kPpgContinua && r.contact && millis() - lastRaw >= kRawEveryMs) {
@@ -785,6 +786,7 @@ void App::ppgTask() {
         if (wantAlert && mode != Mode::Alert) {
             if (!ppg_.running()) {
                 gain.reset();  // ligar o sensor volta à corrente padrão
+                tracker.reset();
                 if (!ppg_.start()) {
                     ppgOk_ = false;
                     continue;
@@ -803,6 +805,7 @@ void App::ppgTask() {
             firstRoutine = false;
             lastRoutine = now;
             gain.reset();
+            tracker.reset();
             if (ppg_.start()) {
                 mode = Mode::Routine;
                 routineEnd = now + c.readingWindowS * 1000UL;

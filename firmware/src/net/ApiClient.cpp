@@ -86,7 +86,9 @@ HttpResult ApiClient::postJson(const char* path, const std::string& body) {
     addHeaders(http_);
     http_.addHeader("Content-Type", "application/json");
     r.status = http_.POST(reinterpret_cast<uint8_t*>(const_cast<char*>(body.data())), body.size());
-    if (r.status > 0) {
+    // 204 não tem corpo: com a conexão mantida, getString() esperaria o servidor fechar (~60 s) e
+    // estouraria o watchdog da tarefa de rede
+    if (r.status > 0 && r.status != 204) {
         const String s = http_.getString();
         r.body.assign(s.c_str(), s.length());
     }

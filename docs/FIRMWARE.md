@@ -51,14 +51,25 @@ flowchart LR
   No ambiente de bancada `esp32c3` (a pulseira de demonstração), `EW_PPG_CONTINUA` deixa o sensor
   sempre ligado: cada trecho de 10 s vira uma leitura e a telemetria sai a cada 10 s, para o painel
   mostrar o pulso quase ao vivo. Gasta bem mais bateria; o `esp32c3-lowpower` mantém a rotina.
-  O estimador (`PpgEstimator`) é ajustado para o pulso, onde o batimento é umas 10 vezes mais fraco
-  que no dedo e a oscilação lenta da respiração tem o tamanho dele. Ele tira a linha de base em duas
-  passadas de média móvel de 1 s, suaviza o sinal em duas passadas de ~140 ms, ignora as bordas
-  da janela e aceita perfusão a partir de 0,03%. O que separa pulso de ruído é a periodicidade
-  (autocorrelação no intervalo entre batimentos: pulso fica acima de 0,6, ruído suavizado abaixo).
-  A SpO2 exige periodicidade de 0,8 ou mais, e a CA do vermelho vem da regressão contra o
-  infravermelho: o ruído do vermelho não acompanha o pulso e se anula, em vez de puxar a SpO2
-  para baixo. A corrente dos LEDs se ajusta sozinha (`LedGain`): começa em 7,2 mA e sobe em
+  O estimador (`PpgEstimator` + `PpgTracker`) é ajustado para o pulso, onde o batimento fica em
+  ~0,02–0,04% da luz (dezenas de vezes menor que no dedo) e a oscilação lenta da respiração é
+  muito maior que ele. Calibrado com trechos brutos reais do pulso (`POST /ppg-raw`):
+  * linha de base tirada em três passadas de média móvel de 1,5 s, com as pontas estendidas por
+    reflexão ímpar (como o `filtfilt` do scipy): resposta plana de 40 a 180 bpm e sobra da
+    respiração desprezível; com a janela encolhendo nas bordas, a sobra invadia o trecho;
+  * suavização em duas passadas de ~140 ms;
+  * o período vem da **autocorrelação** (o atraso entre 40 e 180 bpm em que o sinal mais se repete),
+    não da contagem de picos: no pulso o ruído cria picos entre os batimentos e a contagem dava
+    73 bpm num pulso real de 52. Se a metade do atraso escolhido também tem pico forte, o período
+    é a metade (pulso fraco às vezes favorece o dobro);
+  * o `PpgTracker` faz a média da autocorrelação dos últimos 3 trechos de 10 s: num trecho só, a
+    periodicidade do pulso fraco fica do tamanho da que o ruído alcança por acaso; o ruído não se
+    repete entre trechos e se anula. A primeira leitura sai com os 3 trechos (30 s de contato);
+  * vale como batimento com periodicidade ≥ 0,6 e repetição no dobro do período ≥ 0,25. Em
+    sinais sintéticos: ruído puro, 0 falsos em 2.388 trechos; pulso fraco a 52 bpm, todos certos.
+  A SpO2 exige periodicidade de 0,8 ou mais e usa a razão R média dos 3 trechos; a CA do vermelho
+  vem da regressão contra o infravermelho: o ruído do vermelho não acompanha o pulso e se anula,
+  em vez de puxar a SpO2 para baixo. A corrente dos LEDs se ajusta sozinha (`LedGain`): começa em 7,2 mA e sobe em
   passos de ~1,3x até 15,4 mA enquanto o infravermelho fica abaixo de 150 mil, e desce acima de
   235 mil ou se começar a saturar (teto de 262 mil). No pulso o batimento é da ordem do ruído do
   próprio sensor (~0,015% da luz), e mais luz diminui o peso desse ruído. Sem contato com a pele

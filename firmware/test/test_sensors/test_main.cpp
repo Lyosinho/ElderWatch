@@ -150,15 +150,39 @@ void test_ppg_no_pulso_sinal_fraco() {
 }
 
 void test_ppg_ruido_fraco_sem_pulso_nao_gera_leitura() {
-    // mesmo nível de ruído e de oscilação lenta do pulso, sem batimento nenhum
-    for (int k = 0; k < 6; ++k) {
+    // mesmo nível de ruído e de oscilação lenta do pulso, sem batimento nenhum, em trechos seguidos
+    // pelo rastreador (é o que o app usa): nenhum vira leitura
+    ew::PpgTracker tracker;
+    for (int k = 0; k < 60; ++k) {
         std::vector<uint32_t> ir, red;
-        makePpg(72.0f, 0.6f, ir, red, 50.0f, 12.0f, 120000.0f, 0.0f, 40.0f + 20.0f * static_cast<float>(k));
-        const PpgResult r = PpgEstimator::estimate(ir.data(), red.data(), ir.size(), 50.0f);
+        makePpg(72.0f, 0.6f, ir, red, 50.0f, 10.0f, 120000.0f, 0.0f, 40.0f + 20.0f * static_cast<float>(k % 6));
+        const PpgResult r = tracker.update(ir.data(), red.data(), ir.size(), 50.0f);
         TEST_ASSERT_TRUE(r.contact);
         TEST_ASSERT_FALSE_MESSAGE(r.hrValid, "ruído virou batimento");
         TEST_ASSERT_FALSE(r.spo2Valid);
     }
+}
+
+void test_ppg_rastreador_junta_trechos_do_pulso_fraco() {
+    // pulso ~3x mais fraco que o caso anterior (CA de 30), 52 bpm como em repouso: os 3 primeiros
+    // trechos esquentam a média, depois todos saem com o batimento certo
+    ew::PpgTracker tracker;
+    int valid = 0;
+    for (int k = 0; k < 12; ++k) {
+        std::vector<uint32_t> ir, red;
+        makePpg(52.0f, 0.6f, ir, red, 50.0f, 10.0f, 120000.0f, 30.0f, 40.0f);
+        const PpgResult r = tracker.update(ir.data(), red.data(), ir.size(), 50.0f);
+        if (k < 2) {
+            TEST_ASSERT_FALSE_MESSAGE(r.hrValid, "leitura antes de juntar 3 trechos");
+            continue;
+        }
+        if (!r.hrValid) continue;
+        valid++;
+        TEST_ASSERT_INT_WITHIN(3, 52, r.hr);
+    }
+    TEST_ASSERT_TRUE(valid >= 9);
+    std::vector<uint32_t> air(500, 8000), airRed(500, 6000);
+    TEST_ASSERT_FALSE(tracker.update(air.data(), airRed.data(), air.size(), 50.0f).contact);  // tirou: recomeça
 }
 
 void test_ppg_trecho_curto_demais() {
@@ -235,6 +259,7 @@ int main() {
     RUN_TEST(test_ppg_so_ruido_nao_gera_leitura);
     RUN_TEST(test_ppg_no_pulso_sinal_fraco);
     RUN_TEST(test_ppg_ruido_fraco_sem_pulso_nao_gera_leitura);
+    RUN_TEST(test_ppg_rastreador_junta_trechos_do_pulso_fraco);
     RUN_TEST(test_ppg_trecho_curto_demais);
     RUN_TEST(test_led_sobe_com_sinal_baixo_e_desce_antes_de_saturar);
     RUN_TEST(test_led_nao_sobe_sem_contato_com_a_pele);
