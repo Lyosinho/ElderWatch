@@ -96,6 +96,15 @@ void buildTelemetry(const TelemetryData& d, std::string& out) {
     doc["queue"] = d.queue;
     if (d.hasHeap) doc["heap"] = d.heap;
     doc["cfg"] = d.cfgVersion;
+    if (d.hasPpg) {
+        JsonObject p = doc["ppg"].to<JsonObject>();
+        p["dc"] = d.ppgDc;
+        p["perf"] = roundTo(clampv(static_cast<double>(d.ppgPerf), 0.0, 1.0), 6);
+        p["corr"] = roundTo(clampv(static_cast<double>(d.ppgCorr), -1.0, 1.0), 3);
+        p["q"] = roundTo(clampv(static_cast<double>(d.ppgQ), 0.0, 1.0), 2);
+        p["sat"] = roundTo(clampv(static_cast<double>(d.ppgSat), 0.0, 1.0), 3);
+        p["hr"] = clampv<int>(d.ppgHr, 0, 300);
+    }
     JsonArray arr = doc["readings"].to<JsonArray>();
     const size_t n = d.readingCount > 30 ? 30 : d.readingCount;
     for (size_t i = 0; i < n; ++i) {

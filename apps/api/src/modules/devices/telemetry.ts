@@ -3,7 +3,7 @@
  * leituras, avisos, acompanhamento de alerta aberto e oferta de atualização.
  */
 import { eq } from 'drizzle-orm';
-import { DEFAULTS, type TelemetryRequest, type TelemetryResponse } from '@elderwatch/shared';
+import { DEFAULTS, type PpgDiag, type TelemetryRequest, type TelemetryResponse } from '@elderwatch/shared';
 import type { AppContext } from '../../context.js';
 import { deviceHeartbeats, devices, elders, readings, type DeviceRow } from '../../db/schema.js';
 import { applyMotion, openAlertForDevice, publishAlert, type PostCommit } from '../alerts/engine.js';
@@ -18,6 +18,12 @@ const MAX_PAST_MS = 7 * 24 * 3600_000;
 
 /** Limita a frequência dos eventos "person" (a telemetria chega a cada 20–60 s por pulseira). */
 const lastPersonEvent = new Map<string, number>();
+
+/** Último diagnóstico do sensor óptico de cada pulseira (só em memória: serve para calibrar). */
+const lastPpg = new Map<string, PpgDiag & { at: string }>();
+export function lastPpgDiag(deviceId: string): (PpgDiag & { at: string }) | null {
+  return lastPpg.get(deviceId) ?? null;
+}
 function publishPersonThrottled(ctx: AppContext, elderId: string, force = false): void {
   const now = Date.now();
   const last = lastPersonEvent.get(elderId) ?? 0;
@@ -28,6 +34,7 @@ function publishPersonThrottled(ctx: AppContext, elderId: string, force = false)
 
 export async function processTelemetry(ctx: AppContext, device: DeviceRow, body: TelemetryRequest): Promise<TelemetryResponse> {
   const now = ctx.clock.now();
+  if (body.ppg) lastPpg.set(device.id, { ...body.ppg, at: now.toISOString() });
   const deviceNow = body.ts >= MIN_VALID_TS && Math.abs(body.ts - now.getTime()) < MAX_PAST_MS ? new Date(body.ts) : now;
   const after: PostCommit = [];
   let feedChanged = false;

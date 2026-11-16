@@ -16,6 +16,7 @@ struct PpgResult {
     float quality = 0.0f;   ///< 0–1
     float perfusion = 0.0f; ///< índice de perfusão (CA/CC do infravermelho)
     float periodicity = 0.0f; ///< autocorrelação no intervalo entre batimentos (pulso real > 0,6)
+    float saturation = 0.0f;  ///< fração das amostras do infravermelho no teto do conversor
     uint32_t irDc = 0;
 };
 
@@ -24,6 +25,8 @@ public:
     static constexpr size_t kMaxSamples = 640;
     /// Nível CC do infravermelho que indica contato com a pele (calibrar no protótipo).
     static constexpr uint32_t kContactIrThreshold = 50000;
+    /// Perto do teto do conversor de 18 bits (262143): o pulso some achatado.
+    static constexpr uint32_t kSaturatedLevel = 260000;
 
     /// `fs` = amostras por segundo. Não é reentrante (usa buffers estáticos).
     static PpgResult estimate(const uint32_t* ir, const uint32_t* red, size_t n, float fs);

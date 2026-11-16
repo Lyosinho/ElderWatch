@@ -29,6 +29,17 @@ export const readingSchema = z.object({
 });
 export type DeviceReading = z.infer<typeof readingSchema>;
 
+/** Nível do infravermelho, fração saturada, perfusão, periodicidade, nota e batimento calculado (mesmo descartado). */
+export const ppgDiagSchema = z.object({
+  dc: z.number().int().nonnegative(),
+  perf: z.number().min(0).max(1),
+  corr: z.number().min(-1).max(1),
+  q: z.number().min(0).max(1),
+  sat: z.number().min(0).max(1),
+  hr: z.number().int().min(0).max(300),
+});
+export type PpgDiag = z.infer<typeof ppgDiagSchema>;
+
 export const telemetryRequestSchema = z.object({
   fw: semver,
   boot: z.number().int().nonnegative(),
@@ -54,6 +65,8 @@ export const telemetryRequestSchema = z.object({
   heap: z.number().int().nonnegative().optional(),
   cfg: z.number().int().nonnegative(),
   readings: z.array(readingSchema).max(30).default([]),
+  /** Diagnóstico do sensor óptico no último trecho analisado; inválido é descartado sem recusar a telemetria. */
+  ppg: ppgDiagSchema.optional().catch(undefined),
 });
 export type TelemetryRequest = z.infer<typeof telemetryRequestSchema>;
 

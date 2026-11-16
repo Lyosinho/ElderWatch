@@ -33,6 +33,7 @@ import { deviceState, elderRef } from '../serializers.js';
 import { audit } from '../privacy/audit.js';
 import { activeJobFor, jobsForDevice, otaJobDtos } from '../firmware/service.js';
 import { effectiveConfig, mergeOverrides } from './config.js';
+import { lastPpgDiag } from './telemetry.js';
 import { lockElders } from '../../db/locks.js';
 
 export function makeDeviceToken(serial: string, secret = randomToken(32)): { token: string; hash: string; hint: string } {
@@ -120,6 +121,7 @@ export async function getDeviceDetail(ctx: AppContext, user: AuthUser, id: strin
   return {
     ...summary!,
     config: effectiveConfig(d),
+    ppgDiag: lastPpgDiag(d.id),
     otaJobs: await otaJobDtos(ctx.db, await jobsForDevice(ctx.db, d.id)),
     batteryHistory: beats.filter((b) => b.pct !== null).map((b) => [b.t.getTime(), b.pct!] as [number, number]),
     boots: boots.map((b) => ({ at: b.at.toISOString(), reason: String(b.data.reset ?? 'other'), fw: String(b.data.fw ?? '') })),

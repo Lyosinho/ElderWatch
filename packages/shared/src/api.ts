@@ -27,7 +27,7 @@ import {
   ROLES,
   TRIGGER_FILTERS,
 } from './domain.js';
-import { deviceConfigSchema, DEVICE_SERIAL_RE, SEMVER_RE } from './device-protocol.js';
+import { deviceConfigSchema, DEVICE_SERIAL_RE, ppgDiagSchema, SEMVER_RE } from './device-protocol.js';
 
 export const isoDate = z.iso.datetime({ offset: true });
 export const uuid = z.uuid();
@@ -565,6 +565,8 @@ export type DeviceSummary = z.infer<typeof deviceSummarySchema>;
 
 export const deviceDetailSchema = deviceSummarySchema.extend({
   config: deviceConfigSchema,
+  /** Último diagnóstico do sensor óptico (memória do servidor, para calibrar no pulso). */
+  ppgDiag: ppgDiagSchema.extend({ at: isoDate }).nullable().optional(),
   otaJobs: z.array(otaJobSchema),
   batteryHistory: series,
   boots: z.array(z.object({ at: isoDate, reason: z.string(), fw: z.string() })),

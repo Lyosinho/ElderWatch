@@ -48,6 +48,14 @@ struct TelemetryData {
     bool hasHeap = false;
     uint32_t heap = 0;
     uint32_t cfgVersion = 0;
+    // diagnóstico do sensor óptico no último trecho analisado (calibração no pulso)
+    bool hasPpg = false;
+    uint32_t ppgDc = 0;
+    float ppgPerf = 0.0f;
+    float ppgCorr = 0.0f;
+    float ppgQ = 0.0f;
+    float ppgSat = 0.0f;
+    int16_t ppgHr = 0;
     const Reading* readings = nullptr;
     size_t readingCount = 0;
 };

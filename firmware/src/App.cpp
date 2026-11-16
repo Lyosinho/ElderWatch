@@ -727,6 +727,12 @@ void App::ppgTask() {
         const size_t len = n > kWindow ? kWindow : n;
         const PpgResult r = PpgEstimator::estimate(ir + (n - len), red + (n - len), len, PpgSensor::kSampleRateHz);
         vote(r.contact);
+        {
+            Lock l(readingsMutex_);
+            lastPpg_ = PpgDiag{millis(), r.irDc, r.perfusion, r.periodicity, r.quality, r.saturation,
+                               static_cast<int16_t>(r.hr)};
+            hasPpg_ = true;
+        }
         return r;
     };
     auto readingOf = [](uint32_t t, const PpgResult& r, bool alert) {
@@ -964,6 +970,19 @@ bool App::sendTelemetry(uint32_t now) {
     d.hasHeap = true;
     d.heap = ESP.getFreeHeap();
     d.cfgVersion = configCopy().version;
+    {
+        Lock l(readingsMutex_);
+        // só o diagnóstico recente: sensor desligado não deve parecer medição de agora
+        if (hasPpg_ && millis() - lastPpg_.atMs < 60000) {
+            d.hasPpg = true;
+            d.ppgDc = lastPpg_.dc;
+            d.ppgPerf = lastPpg_.perf;
+            d.ppgCorr = lastPpg_.corr;
+            d.ppgQ = lastPpg_.q;
+            d.ppgSat = lastPpg_.sat;
+            d.ppgHr = lastPpg_.hr;
+        }
+    }
     d.readings = rs;
     d.readingCount = n;
     std::string body;

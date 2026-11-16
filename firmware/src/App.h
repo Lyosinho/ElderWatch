@@ -181,6 +181,18 @@ private:
     static constexpr size_t kMaxReadings = 64;
     PendingReading readings_[kMaxReadings];
     size_t readingCount_ = 0;
+    // último trecho analisado pelo estimador (válido ou não), protegido por readingsMutex_
+    struct PpgDiag {
+        uint32_t atMs;
+        uint32_t dc;
+        float perf;
+        float corr;
+        float q;
+        float sat;
+        int16_t hr;
+    };
+    PpgDiag lastPpg_{};
+    bool hasPpg_ = false;
 
     // laço principal
     uint32_t lastBatteryRead_ = 0;

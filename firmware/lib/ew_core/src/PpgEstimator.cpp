@@ -61,6 +61,10 @@ PpgResult PpgEstimator::estimate(const uint32_t* ir, const uint32_t* red, size_t
     if (n > kMaxSamples) n = kMaxSamples;
     if (fs < 10.0f || n < static_cast<size_t>(fs * 4.0f)) return res;
 
+    size_t saturated = 0;
+    for (size_t i = 0; i < n; ++i) saturated += ir[i] >= kSaturatedLevel ? 1u : 0u;
+    res.saturation = static_cast<float>(saturated) / static_cast<float>(n);
+
     const size_t win = static_cast<size_t>(fs * 1.0f) | 1u;
     const double irMean = removeBaseline(ir, n, win, gIrAc);
     const double redMean = removeBaseline(red, n, win, gRedAc);
