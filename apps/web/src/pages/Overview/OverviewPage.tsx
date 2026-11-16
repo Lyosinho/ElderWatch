@@ -52,7 +52,13 @@ export default function OverviewPage() {
         <>
           <AgoraCard data={data} className={styles.agora} />
           <div className={styles.bottomRow}>
-            <TodayCard items={data.today} total={data.todayTotal} onShowAll={() => setTodayLimit(TODAY_MAX)} className={styles.today} />
+            <TodayCard
+              items={data.today}
+              total={data.todayTotal}
+              expanded={todayLimit === TODAY_MAX}
+              onExpandedChange={(open) => setTodayLimit(open ? TODAY_MAX : TODAY_PAGE_SIZE)}
+              className={styles.today}
+            />
             <RecipientsCard recipients={data.recipients} people={data.people} className={styles.recipients} />
           </div>
         </>

@@ -49,6 +49,34 @@ const END_LABEL_DY = 5.2; // do centro do ponto final à linha de base
 const DOT_RADIUS = 3.1; // raio escuro do ponto final (o anel branco tem 2 px)
 const MIN_TICK_SPACING = 52; // em telas estreitas, marcas alternadas para os rótulos não se tocarem
 const MIN_PLOT_FOR_MARKER_LABEL = 480; // abaixo disso o marcador mostra só a linha e o ponto
+const MARKER_LABEL_W = 84; // largura de "Queda, 14:32" a 12,5 px, com folga
+const MARKER_LABEL_GAP = 6; // espaço mínimo entre o rótulo e outra linha ou rótulo
+
+export type MarkerLabelSide = 'left' | 'right' | null;
+
+/**
+ * Lado do rótulo de cada marcador (`xs` em ordem crescente). O do slide 7 fica à esquerda; se ali o
+ * texto bateria noutro marcador ou no rótulo dele, vai para a direita; se nem lá couber, o marcador
+ * fica só com a linha e o ponto. `bounds` limita os rótulos (a área de desenho até o último ponto).
+ */
+export function markerLabelSides(xs: number[], bounds: [number, number], labelWidth = MARKER_LABEL_W): MarkerLabelSide[] {
+  const placed: [number, number][] = [];
+  const fits = ([a, b]: [number, number], own: number) =>
+    a >= bounds[0] &&
+    b <= bounds[1] &&
+    xs.every((x) => x === own || x < a - MARKER_LABEL_GAP || x > b + MARKER_LABEL_GAP) &&
+    placed.every(([pa, pb]) => b + MARKER_LABEL_GAP < pa || a > pb + MARKER_LABEL_GAP);
+  return xs.map((x) => {
+    const spans: [MarkerLabelSide, [number, number]][] = [
+      ['left', [x - MARKER_LABEL_DX - labelWidth, x - MARKER_LABEL_DX]],
+      ['right', [x + MARKER_LABEL_DX, x + MARKER_LABEL_DX + labelWidth]],
+    ];
+    const choice = spans.find(([, span]) => fits(span, x));
+    if (!choice) return null;
+    placed.push(choice[1]);
+    return choice[0];
+  });
+}
 
 /** Mantém uma marca a cada 2, 3… até o espaçamento mínimo (preserva o alinhamento das horas). */
 export function thinTicks(ticks: number[], plotWidth: number, minSpacing = MIN_TICK_SPACING): number[] {
@@ -105,6 +133,16 @@ function ChartBody(p: TimeSeriesChartProps & { width: number }) {
     return before?.[1] ?? null;
   };
 
+  const markers = (p.markers ?? [])
+    .map((m) => ({ ...m, x: sx(m.t) }))
+    .filter((m) => m.x >= x0 - 0.5 && m.x <= x1 + 0.5)
+    .sort((a, b) => a.x - b.x);
+  // os rótulos não passam do último ponto: à direita dele fica o rótulo do valor ("72 bpm")
+  const labelSides = markerLabelSides(
+    markers.map((m) => m.x),
+    [x0, last ? Math.min(x1, sx(last[0]) - DOT_RADIUS) : x1],
+  );
+
   return (
     <LineChart
       data={data}
@@ -128,11 +166,11 @@ function ChartBody(p: TimeSeriesChartProps & { width: number }) {
           {p.band.label}
         </text>
       )}
-      {p.markers?.map((m) => {
-        const x = sx(m.t);
+      {markers.map((m, i) => {
+        const { x } = m;
         const v = valueAt(m.t);
-        if (x < x0 - 0.5 || x > x1 + 0.5) return null;
         const y = v === null ? null : sy(v);
+        const side = labelSides[i];
         const content = (
           <g className={styles.marker}>
             <line
@@ -146,8 +184,13 @@ function ChartBody(p: TimeSeriesChartProps & { width: number }) {
             {y !== null && (
               <>
                 <circle cx={x} cy={y} r={5} fill="var(--ew-orange)" stroke="#ffffff" strokeWidth={2} />
-                {showMarkerLabels && (
-                  <text x={x - MARKER_LABEL_DX} y={y - MARKER_LABEL_DY} textAnchor="end" className={styles.markerLabel}>
+                {showMarkerLabels && side && (
+                  <text
+                    x={side === 'left' ? x - MARKER_LABEL_DX : x + MARKER_LABEL_DX}
+                    y={y - MARKER_LABEL_DY}
+                    textAnchor={side === 'left' ? 'end' : 'start'}
+                    className={styles.markerLabel}
+                  >
                     {m.label}
                   </text>
                 )}

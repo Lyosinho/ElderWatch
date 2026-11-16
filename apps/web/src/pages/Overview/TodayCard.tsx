@@ -13,11 +13,13 @@ interface TodayCardProps {
   /** Os registros mais recentes; `total` conta o dia inteiro. */
   items: FeedItem[];
   total: number;
-  onShowAll: () => void;
+  /** Mostrando o dia inteiro (depois de "Ver os N registros de hoje"). */
+  expanded: boolean;
+  onExpandedChange: (expanded: boolean) => void;
   className?: string;
 }
 
-export function TodayCard({ items, total, onShowAll, className }: TodayCardProps) {
+export function TodayCard({ items, total, expanded, onExpandedChange, className }: TodayCardProps) {
   const now = useNow(15_000);
   return (
     <Card className={cx(styles.card, className)} aria-labelledby="ew-today-title">
@@ -43,9 +45,15 @@ export function TodayCard({ items, total, onShowAll, className }: TodayCardProps
           })}
         </ol>
       )}
-      {total > items.length && (
-        <Button variant="ghost" size="sm" onClick={onShowAll} className={styles.more}>
-          Ver os {total} registros de hoje
+      {(expanded || total > items.length) && (
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-expanded={expanded}
+          onClick={() => onExpandedChange(!expanded)}
+          className={styles.more}
+        >
+          {expanded ? 'Mostrar menos' : `Ver os ${total} registros de hoje`}
         </Button>
       )}
     </Card>
