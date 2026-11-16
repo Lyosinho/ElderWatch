@@ -1,5 +1,12 @@
 # Roteiro da demonstração em aula
 
+## Slides técnicos no navegador
+
+A página `/apresentacao` (pública, sem login) tem os slides técnicos: arquitetura, stack, sensor de
+movimento, sensor óptico, segurança e criptografia, e LGPD. As setas, o espaço e Home/End trocam de
+slide; F liga a tela cheia. Os gráficos do sensor óptico usam um sinal real da pulseira, e as
+ilustrações de cada seção foram geradas localmente no estilo da arte da casa.
+
 Tudo roda no notebook, sem internet depois da instalação. A pulseira real é opcional: o
 simulador ([`SIMULADOR.md`](./SIMULADOR.md)) faz o papel das pulseiras da Maria, do José e da
 Helena.
