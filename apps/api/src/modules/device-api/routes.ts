@@ -9,12 +9,14 @@ import {
   DEVICE_TOKEN_RE,
   eventsRequestSchema,
   eventsResponseSchema,
+  ppgRawRequestSchema,
   telemetryRequestSchema,
   telemetryResponseSchema,
 } from '@elderwatch/shared';
 import type { AppContext } from '../../context.js';
 import { requireDevice } from '../../http/auth-plugin.js';
 import { HttpError } from '../../errors.js';
+import { rememberPpgRaw } from '../devices/ppg-raw.js';
 import { processTelemetry } from '../devices/telemetry.js';
 import { firmwareForDownload } from '../firmware/service.js';
 import { processDeviceEvents } from './events.js';
@@ -38,6 +40,15 @@ export async function deviceRoutes(app: FastifyInstance, { ctx }: { ctx: AppCont
       config: { rateLimit },
     },
     async (req) => processTelemetry(ctx, requireDevice(req), req.body),
+  );
+
+  r.post(
+    `${DEVICE_API_PREFIX}/ppg-raw`,
+    { bodyLimit: 64 * 1024, schema: { body: ppgRawRequestSchema }, config: { rateLimit } },
+    async (req, reply) => {
+      rememberPpgRaw(requireDevice(req).id, req.body, ctx.clock.now());
+      return reply.code(204).send();
+    },
   );
 
   r.post(

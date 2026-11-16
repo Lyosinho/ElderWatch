@@ -46,6 +46,8 @@ import {
 import { sql } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
 import { requireUser } from '../http/auth-plugin.js';
+import { requireAdmin } from '../auth/access.js';
+import { ppgRawFor } from './devices/ppg-raw.js';
 import { login } from '../auth/service.js';
 import { SESSION_ABSOLUTE_MS, SESSION_COOKIE, deleteSession } from '../auth/sessions.js';
 import { badRequest } from '../errors.js';
@@ -313,6 +315,11 @@ export async function panelRoutes(app: FastifyInstance, { ctx }: { ctx: AppConte
   r.get('/api/devices/:id', { schema: { params: idParams, response: { 200: deviceDetailSchema } } }, async (req) =>
     getDeviceDetail(ctx, requireUser(req), req.params.id),
   );
+  // trechos brutos do sensor óptico da pulseira de bancada (calibração), só para a administração
+  r.get('/api/devices/:id/ppg-raw', { schema: { params: idParams } }, async (req) => {
+    requireAdmin(requireUser(req));
+    return { windows: ppgRawFor(req.params.id) };
+  });
   r.post('/api/devices', { schema: { body: deviceCreateSchema, response: { 201: deviceTokenResponseSchema } } }, async (req, reply) =>
     reply.code(201).send(await createDevice(ctx, requireUser(req), req.body, ipOf(req))),
   );

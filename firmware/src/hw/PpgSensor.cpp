@@ -93,7 +93,10 @@ int PpgSensor::read(uint32_t* ir, uint32_t* red, int max) {
     uint8_t ptrs[3];
     if (!readRegs(REG_FIFO_WR_PTR, ptrs, 3)) return -1;  // 0x04 WR_PTR, 0x05 OVF_COUNTER, 0x06 RD_PTR
     int available = (ptrs[0] - ptrs[2]) & 0x1F;
-    if (ptrs[1] != 0) available = 32;  // FIFO transbordou: há 32 amostras (as mais antigas se perderam)
+    if (ptrs[1] != 0) {  // FIFO transbordou: há 32 amostras (as mais antigas se perderam)
+        available = 32;
+        overflows_++;
+    }
     if (available > max) available = max;
     int done = 0;
     uint8_t buf[kChunk * 6];

@@ -34,6 +34,15 @@ constexpr uint32_t kMotorSettleMs = 300;   // o motor ainda sacode o acelerômet
 // uma leitura e a telemetria sai a cada 10 s, para o painel mostrar o pulso quase ao vivo.
 constexpr bool kPpgContinua = EW_PPG_CONTINUA;
 constexpr uint32_t kTelemetriaContinuaS = 10;
+constexpr uint32_t kRawEveryMs = 180000;  // trecho bruto do sensor óptico para calibração (bancada)
+
+void appendSamples(std::string& out, const uint32_t* v, size_t n) {
+    char num[12];
+    for (size_t i = 0; i < n; ++i) {
+        const int len = std::snprintf(num, sizeof num, i ? ",%lu" : "%lu", static_cast<unsigned long>(v[i]));
+        if (len > 0) out.append(num, static_cast<size_t>(len));
+    }
+}
 
 const char* resetReasonName(esp_reset_reason_t r) {
     switch (r) {
@@ -702,6 +711,8 @@ void App::ppgTask() {
     int8_t candidate = -1;
     uint8_t votes = 0;
     LedGain gain;  // cada ligada do sensor recomeça na corrente padrão (PpgSensor::start)
+    uint32_t lastRaw = millis() - kRawEveryMs + 60000;  // primeiro trecho bruto ~1 min depois de ligar
+    uint32_t overflowMark = 0;
 
     auto vote = [&](bool contact) {
         const int8_t v = contact ? 1 : 0;
@@ -730,6 +741,19 @@ void App::ppgTask() {
         const PpgResult r = PpgEstimator::estimate(ir + (n - len), red + (n - len), len, PpgSensor::kSampleRateHz);
         vote(r.contact);
         const uint8_t ledUsed = gain.amplitude();
+        if (kPpgContinua && r.contact && millis() - lastRaw >= kRawEveryMs) {
+            lastRaw = millis();
+            Lock l(readingsMutex_);
+            std::memcpy(rawIr_, ir + (n - len), len * sizeof(uint32_t));
+            std::memcpy(rawRed_, red + (n - len), len * sizeof(uint32_t));
+            rawN_ = len;
+            rawLed_ = ledUsed;
+            rawGaps_ = ppg_.overflows() - overflowMark;
+            const int64_t span = static_cast<int64_t>(static_cast<float>(len) * 1000.0f / PpgSensor::kSampleRateHz);
+            rawTs_ = std::max<int64_t>(0, time_.nowMs() - span);
+            rawPending_ = true;
+        }
+        overflowMark = ppg_.overflows();
         // corrente nova: o trecho seguinte recomeça do zero, sem o degrau no meio
         if (gain.update(r.irDc, r.saturation) && ppg_.setLedAmplitude(gain.amplitude())) count = 0;
         {
@@ -918,7 +942,30 @@ void App::netTask() {
         const bool due = forceTelemetry_ || now - lastTelemetry_ >= interval ||
                          (backlog >= READINGS_PER_TELEMETRY && now - lastTelemetry_ >= 5000);
         if (due && waited(now, telemetryFailAt_, telemetryWaitMs_)) sendTelemetry(now);
+        if (kPpgContinua && rawPending_) sendPpgRaw();
     }
+}
+
+// Trecho bruto do sensor óptico (pulseira de bancada), para calibrar o estimador com o sinal real.
+void App::sendPpgRaw() {
+    std::string body;
+    {
+        Lock l(readingsMutex_);
+        if (!rawPending_) return;
+        rawPending_ = false;
+        char head[160];
+        std::snprintf(head, sizeof head, "{\"ts\":%lld,\"fs\":%.1f,\"led\":%u,\"gaps\":%lu,\"ir\":[",
+                      static_cast<long long>(rawTs_), static_cast<double>(PpgSensor::kSampleRateHz),
+                      static_cast<unsigned>(rawLed_), static_cast<unsigned long>(rawGaps_));
+        body.reserve(rawN_ * 14 + 64);
+        body += head;
+        appendSamples(body, rawIr_, rawN_);
+        body += "],\"red\":[";
+        appendSamples(body, rawRed_, rawN_);
+        body += "]}";
+    }
+    const HttpResult r = api_.postJson(DEVICE_API_PREFIX "/ppg-raw", body);
+    if (!r.ok()) LOGW("ppg", "trecho bruto nao enviado (%d)", r.status);
 }
 
 void App::logHttpError(int status, uint32_t now) {

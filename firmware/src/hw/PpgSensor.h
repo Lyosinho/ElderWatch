@@ -26,6 +26,8 @@ public:
     /// Desliga (modo shutdown, ~0,7 µA).
     void stop();
     bool running() const { return running_; }
+    /// Quantas vezes a fila do sensor transbordou (amostras perdidas) desde que ligou o firmware.
+    uint32_t overflows() const { return overflows_; }
     /// Lê as amostras disponíveis no FIFO (até `max`). Retorna -1 em erro de comunicação.
     int read(uint32_t* ir, uint32_t* red, int max);
     /// Verificação rápida de contato com a pele: liga, mede ~300 ms e desliga. Retorna o nível
@@ -39,6 +41,7 @@ private:
     TwoWire* wire_ = nullptr;
     bool ok_ = false;
     bool running_ = false;
+    uint32_t overflows_ = 0;
 };
 
 }  // namespace ew

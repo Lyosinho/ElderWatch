@@ -193,3 +193,12 @@ Fluxo na pulseira (UC04):
 | 403 | `{"error":"device_disabled"}` | idem 401 |
 | 429 | `{"error":"rate_limited"}` | espera 30 s |
 | 5xx | — | espera crescente |
+
+## 5. Trecho bruto do sensor óptico — `POST /ppg-raw`
+
+Só a pulseira de bancada (`EW_PPG_CONTINUA`) envia, a cada 3 min e com contato com a pele, um
+trecho de ~10 s do infravermelho e do vermelho, para calibrar o estimador de batimentos com o
+sinal real do pulso. Campos: `ts` (início, relógio da pulseira), `fs` (amostras/s), `led`
+(amplitude dos LEDs), `gaps` (transbordamentos da fila do sensor no trecho) e as listas `ir` e
+`red` (até 640 amostras de 18 bits). Resposta `204`. O servidor guarda os 6 últimos de cada
+pulseira só em memória; a administração lê em `GET /api/devices/:id/ppg-raw`.

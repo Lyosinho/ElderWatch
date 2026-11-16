@@ -106,6 +106,7 @@ private:
     // rede
     bool sendEvents(uint32_t now);
     bool sendTelemetry(uint32_t now);
+    void sendPpgRaw();
     void handleOtaOffer(const proto::OtaOffer& offer);
     void logHttpError(int status, uint32_t now);
     void applyServerConfig(const DeviceConfig& c);
@@ -194,6 +195,15 @@ private:
     };
     PpgDiag lastPpg_{};
     bool hasPpg_ = false;
+    // trecho bruto para calibrar o estimador (só na pulseira de bancada), protegido por readingsMutex_
+    static constexpr size_t kRawMax = 640;
+    uint32_t rawIr_[kRawMax]{};
+    uint32_t rawRed_[kRawMax]{};
+    size_t rawN_ = 0;
+    uint8_t rawLed_ = 0;
+    uint32_t rawGaps_ = 0;
+    int64_t rawTs_ = 0;
+    std::atomic<bool> rawPending_{false};
 
     // laço principal
     uint32_t lastBatteryRead_ = 0;

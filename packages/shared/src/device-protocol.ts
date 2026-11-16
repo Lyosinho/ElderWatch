@@ -42,6 +42,19 @@ export const ppgDiagSchema = z.object({
 });
 export type PpgDiag = z.infer<typeof ppgDiagSchema>;
 
+/** Trecho bruto do sensor óptico (pulseira de bancada), para calibrar o estimador com sinal real. */
+export const ppgRawRequestSchema = z.object({
+  /** Início do trecho, pelo relógio da pulseira (0 sem hora sincronizada). */
+  ts: epochMs,
+  fs: z.number().positive().max(1000),
+  led: z.number().int().min(0).max(255),
+  /** Transbordamentos da fila do sensor no trecho (amostras perdidas). */
+  gaps: z.number().int().nonnegative(),
+  ir: z.array(z.number().int().min(0).max(262143)).max(640),
+  red: z.array(z.number().int().min(0).max(262143)).max(640),
+});
+export type PpgRawRequest = z.infer<typeof ppgRawRequestSchema>;
+
 export const telemetryRequestSchema = z.object({
   fw: semver,
   boot: z.number().int().nonnegative(),
