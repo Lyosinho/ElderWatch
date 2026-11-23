@@ -55,8 +55,6 @@ public:
     bool setToken(const String& token);
     void testVibrate();
     void testFall();
-    /// Modo manequim: quedas valem mesmo sem pele no sensor (testes com manequim, PI 3.2/3.5 "b").
-    void setMannequinMode(bool on);
     void factoryReset();
 
 private:
@@ -173,7 +171,6 @@ private:
     std::atomic<bool> forceTelemetry_{true};
     std::atomic<uint32_t> telemetryOkCount_{0};
     std::atomic<bool> simulatedFall_{false};
-    std::atomic<bool> mannequinMode_{false};  ///< não descarta quedas "fora do pulso" (testes com manequim)
     std::atomic<bool> urgentEvent_{false};    ///< alerta novo na fila: ignora a espera entre tentativas
     std::atomic<bool> touchIrqArmed_{false};  ///< baixo consumo: interrupção de nível do botão armada
     std::atomic<bool> provisioning_{false};   ///< janela de troca de Wi-Fi aberta: a tarefa de rede espera

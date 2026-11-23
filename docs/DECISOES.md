@@ -210,3 +210,11 @@ conta de um administrador. Agora o cuidador vê esse contato na lista, marcado c
 e só um administrador o altera ou remove. O cuidador também não liga um contato novo a uma conta de
 administração. O contato continua visível porque a família precisa saber que a equipe também
 recebe os alertas.
+
+## D27 — Queda vale mesmo fora do pulso
+**Origem:** pedido do Lucas (23/11/2026). Até a 1.1.12, uma queda com a pulseira "fora do pulso"
+(sem pele sob o sensor óptico) era descartada, para a pulseira caindo da mesa não virar alarme, e
+os testes com manequim exigiam `manequim on` no console. O contato é medido pela luz infravermelha
+e erra nos dois sentidos (a pulseira de bruços na mesa reflete quase como o pulso). Perder uma
+queda de verdade custa mais que um alarme falso, que a pessoa cancela nos 15 s. Desde a 1.1.13 a
+queda vale sempre; o log marca as que vieram sem contato com a pele, e o modo manequim saiu.

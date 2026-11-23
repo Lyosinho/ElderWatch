@@ -289,8 +289,9 @@ O algoritmo é uma máquina de estados pura (`lib/ew_core/src/FallDetector.*`), 
    alerta leva `impactG`, `freeFallMs`, `stillS` (imobilidade até o envio), `orientationDeg` e
    o limite usado (`thresholdG`).
 
-Quedas detectadas com a pulseira **fora do pulso** (sobre a mesa, no carregador) são ignoradas;
-o SOS continua funcionando. Nos testes com manequim, `manequim on` desliga essa proteção. Todos os limiares vêm do servidor (`cfg.fall`) e podem ser
+Quedas valem mesmo com a pulseira **fora do pulso** (desde a 1.1.13, D27): o contato pela luz
+infravermelha erra, e perder uma queda de verdade custa mais que um alarme que a pessoa cancela
+nos 15 s. O log marca essas quedas com "(sem contato com a pele)". Todos os limiares vêm do servidor (`cfg.fall`) e podem ser
 calibrados pelo painel sem regravar o firmware.
 
 Os testes `test/test_fall_detector` cobrem: queda com e sem queda livre, queda suave em
@@ -305,10 +306,8 @@ queda seguida de levantar (a pessoa está bem) e queda livre sem impacto.
    descartado, com impacto, queda livre e orientação.
 3. **30 quedas simuladas** em superfície acolchoada (colchão ou tatame), com manequim ou
    integrante da equipe: para frente, para trás, de lado, a partir de sentado e escorregando.
-   Ninguém toca na pulseira depois da queda. Meta: ≥ 27 detecções. **Com manequim**, digite
-   `manequim on` no console antes: sem pele sob o sensor a pulseira se considera "fora do pulso"
-   e descartaria todas as quedas (proteção contra a pulseira caindo da mesa). Ao terminar,
-   `manequim off` (o `status` e o log de boot avisam enquanto estiver ligado).
+   Ninguém toca na pulseira depois da queda. Meta: ≥ 27 detecções. Com manequim não é preciso
+   nenhum comando: desde a 1.1.13 a pulseira conta a queda mesmo sem pele sob o sensor.
 4. **8 h de uso normal**: sentar e levantar, andar, escadas, deitar, bater palmas, apoiar o braço
    na mesa, lavar louça. Conte os alertas que **não** foram cancelados. Meta: ≤ 3.
 5. Ajuste pelo painel e repita: quedas perdidas → reduza `impactG` (ex.: 2,2 g) ou
@@ -410,7 +409,6 @@ status
 | `fila` | eventos aguardando envio |
 | `i2c` | procura dispositivos no barramento (espera 0x53 e 0x57) |
 | `test vibrate` / `test fall` | testa o motor / simula uma queda (abre a janela de 15 s) |
-| `manequim <on\|off>` | testes com manequim: quedas valem mesmo sem pele no sensor (desligue depois) |
 | `log <erro\|aviso\|info\|debug>` | nível do log |
 | `reboot` / `factory-reset` | reinicia / apaga rede, servidor, token e fila |
 

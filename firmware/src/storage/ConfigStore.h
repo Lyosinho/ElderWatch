@@ -40,9 +40,6 @@ public:
 
     uint32_t bootCount() const { return bootCount_; }
 
-    /// Modo manequim (testes de queda do PI): processa quedas mesmo sem contato com a pele.
-    bool mannequinMode();
-    void setMannequinMode(bool on);
 
     bool loadPendingOta(PendingOta& out);
     void savePendingOta(const PendingOta& p);

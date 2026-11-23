@@ -85,7 +85,7 @@ Todas estão em [`docs/DECISOES.md`](docs/DECISOES.md). As principais:
 3. **Autonomia (critério "f")**: com a bateria 501530, a versão padrão deve durar ~8–11 h. Usem a
    variante **`esp32c3-lowpower`** no relógio final (estimativa de 25–60 h) e confirmem na bancada:
    o toque e uma queda precisam acordar a pulseira, e o consumo real precisa ser medido.
-4. **Teste "b" com manequim**: digite `manequim on` no console serial antes e `manequim off` depois.
+4. **Teste "b" com manequim**: desde o firmware 1.1.13 a queda vale mesmo sem pele sob o sensor (D27).
 5. **Notificação no celular**: exige HTTPS e as chaves VAPID (`pnpm --filter @elderwatch/api vapid`).
    SMS real exige uma conta Twilio; sem ela, os SMS só aparecem no log. Ver [`docs/DEPLOY.md`](docs/DEPLOY.md).
 6. **Docker**: os arquivos estão prontos, mas não foram executados aqui (o Docker desta máquina

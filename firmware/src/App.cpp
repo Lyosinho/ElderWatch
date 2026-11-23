@@ -116,11 +116,6 @@ void App::setup() {
 
     store_.begin();
     LOGI("app", "inicializacao numero %lu", static_cast<unsigned long>(store_.bootCount()));
-    mannequinMode_ = store_.mannequinMode();
-    if (mannequinMode_) {
-        LOGW("queda", "MODO MANEQUIM LIGADO: quedas sem contato com a pele NAO sao descartadas "
-                      "(desligue com \"manequim off\" depois dos testes)");
-    }
     if (!store_.loadDeviceConfig(cfg_)) cfg_ = DeviceConfig{};
     alerts_.setCancelWindowS(cfg_.cancelWindowS);
     touch_.setHoldMs(cfg_.sosHoldMs);
@@ -374,13 +369,11 @@ void App::handleFalls(uint32_t now) {
     FallFeatures f;
     while (xQueueReceive(fallQueue_, &f, 0) == pdTRUE) {
         const bool simulated = simulatedFall_.exchange(false);
-        if (onWrist_ == 0 && !simulated && !mannequinMode_) {
-            // pulseira em cima da mesa ou no carregador: um tombo dela não é queda da pessoa
-            LOGW("queda", "padrao de queda com a pulseira fora do pulso: ignorado (testes com manequim: \"manequim on\")");
-            continue;
-        }
-        LOGW("queda", "%sQUEDA detectada: impacto %.2f g, queda livre %lu ms, orientacao %.0f graus",
-             simulated ? "[SIMULADA] " : "", f.impactG, static_cast<unsigned long>(f.freeFallMs), f.orientationDeg);
+        // vale mesmo "fora do pulso": o contato pelo infravermelho erra, e perder uma queda de verdade
+        // custa mais que um alarme que a pessoa cancela nos 15 s (D27)
+        LOGW("queda", "%sQUEDA detectada%s: impacto %.2f g, queda livre %lu ms, orientacao %.0f graus",
+             simulated ? "[SIMULADA] " : "", onWrist_ == 0 ? " (sem contato com a pele)" : "", f.impactG,
+             static_cast<unsigned long>(f.freeFallMs), f.orientationDeg);
         alerts_.onFall(now, f);
     }
 }
@@ -1280,9 +1273,8 @@ void App::printStatus() {
                   time_.ntpSynced() ? "ok" : "pendente", static_cast<unsigned long>((now - lastServerOkMs_) / 1000));
     Serial.printf("bateria: %u mV, %u%%, carregando %s%s\n", battery_.mv(), battery_.percent(),
                   battery_.charging() < 0 ? "?" : (battery_.charging() ? "sim" : "nao"), battery_.critical() ? " (CRITICA)" : "");
-    Serial.printf("no pulso: %s | ultima leitura: %d bpm, SpO2 %d%%%s\n",
-                  onWrist_ < 0 ? "?" : (onWrist_ ? "sim" : "nao"), static_cast<int>(lastHr_), static_cast<int>(lastSpo2_),
-                  mannequinMode_ ? " | MODO MANEQUIM LIGADO" : "");
+    Serial.printf("no pulso: %s | ultima leitura: %d bpm, SpO2 %d%%\n",
+                  onWrist_ < 0 ? "?" : (onWrist_ ? "sim" : "nao"), static_cast<int>(lastHr_), static_cast<int>(lastSpo2_));
     Serial.printf("sensores: ADXL345 %s, MAX30102 %s\n", accelOk_ ? "ok" : "FALHA", ppgOk_ ? "ok" : "FALHA");
     {
         Lock l(queueMutex_);
@@ -1396,14 +1388,6 @@ void App::testFall() {
     const FallFeatures f{4.0f, 250, 4.0f, 80.0f, configCopy().fall.impactG};
     simulatedFall_ = true;
     xQueueSend(fallQueue_, &f, 0);
-}
-
-void App::setMannequinMode(bool on) {
-    store_.setMannequinMode(on);
-    mannequinMode_ = on;
-    Serial.printf("modo manequim %s: %s\n", on ? "LIGADO" : "desligado",
-                  on ? "quedas valem mesmo sem pele no sensor (so para testes)"
-                     : "quedas fora do pulso voltam a ser ignoradas");
 }
 
 void App::factoryReset() {

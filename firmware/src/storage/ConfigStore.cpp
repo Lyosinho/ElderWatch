@@ -138,18 +138,6 @@ void ConfigStore::saveDeviceConfig(const DeviceConfig& c) {
     unlock();
 }
 
-bool ConfigStore::mannequinMode() {
-    lock();
-    const bool on = prefs_.getBool("manequim", false);
-    unlock();
-    return on;
-}
-
-void ConfigStore::setMannequinMode(bool on) {
-    lock();
-    prefs_.putBool("manequim", on);
-    unlock();
-}
 
 bool ConfigStore::loadPendingOta(PendingOta& out) {
     lock();

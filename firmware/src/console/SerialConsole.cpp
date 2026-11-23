@@ -22,7 +22,6 @@ const char kHelp[] =
     "  i2c                        procura sensores no barramento I2C\n"
     "  test vibrate               testa o motor de vibracao\n"
     "  test fall                  simula uma queda (abre a janela de 15 s)\n"
-    "  manequim <on|off>          testes com manequim: quedas valem sem pele no sensor\n"
     "  log <erro|aviso|info|debug> nivel de detalhe do log\n"
     "  reboot                     reinicia\n"
     "  factory-reset              apaga rede, servidor, token e fila\n";
@@ -94,8 +93,6 @@ void SerialConsole::execute(char* line) {
         app_->testVibrate();
     } else if (!strcmp(cmd, "test") && argc == 2 && !strcmp(argv[1], "fall")) {
         app_->testFall();
-    } else if (!strcmp(cmd, "manequim") && argc == 2 && (!strcmp(argv[1], "on") || !strcmp(argv[1], "off"))) {
-        app_->setMannequinMode(!strcmp(argv[1], "on"));
     } else if (!strcmp(cmd, "log") && argc == 2) {
         const char* l = argv[1];
         log::setLevel(!strcmp(l, "erro") ? log::Error : !strcmp(l, "aviso") ? log::Warn : !strcmp(l, "debug") ? log::Debug : log::Info);

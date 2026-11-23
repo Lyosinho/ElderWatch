@@ -114,6 +114,14 @@ jobs:
       - run: pio test -e native
       - run: pio run -e esp32c3 -e esp32c3-falha-autoteste -e esp32c3-lowpower
       - run: python tools/check_bin.py .pio/build/esp32c3/firmware.bin && python tools/check_bin.py .pio/build/esp32c3-lowpower/firmware.bin
+      # binários prontos para a OTA (Pulseiras → Versões de firmware no painel)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            firmware/.pio/build/esp32c3/firmware.bin
+            firmware/.pio/build/esp32c3-lowpower/firmware.bin
+          if-no-files-found: error
 
   docker:
     name: Imagem Docker
