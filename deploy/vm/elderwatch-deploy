@@ -1,0 +1,124 @@
+#!/bin/bash
+# Publica uma versão do ElderWatch nesta VM. Quem chama é o GitHub Actions, pela chave de deploy
+# (elderwatch-deploy-ssh); à mão também funciona:
+#   elderwatch-deploy <commit> <pacote.tgz>
+# O pacote traz apps/web/dist, apps/api/dist, as migrações (apps/api/drizzle), os assets da API e
+# os manifestos do pnpm. As dependências só são reinstaladas quando o pnpm-lock.yaml muda.
+# Depois de reiniciar, a API precisa responder com a versão nova em até 45 s; senão a anterior volta.
+# SIMULAR_FALHA=1 finge que a versão nova não subiu, para testar a volta sem quebrar nada.
+set -euo pipefail
+
+REV="${1:?informe o commit}"
+PKG="${2:?informe o pacote .tgz}"
+[[ $REV =~ ^[0-9a-f]{7,40}$ ]] || { echo "commit inválido: $REV" >&2; exit 2; }
+
+APP=/opt/elderwatch/app
+ENVF=/etc/elderwatch/elderwatch.env
+API=http://127.0.0.1:3000
+DIRS=(apps/web/dist apps/api/dist apps/api/drizzle apps/api/assets)
+export PATH="/opt/elderwatch/node/bin:$PATH"
+export COREPACK_ENABLE_DOWNLOAD_PROMPT=0 npm_config_update_notifier=false
+
+log() { printf '[deploy %s] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
+
+# um deploy por vez
+exec 9>/var/tmp/elderwatch-deploy.lock
+flock -w 900 9 || { echo "outro deploy não terminou em 15 min" >&2; exit 1; }
+
+WORK=$(mktemp -d /var/tmp/elderwatch-release.XXXXXX)
+trap 'rm -rf "$WORK"' EXIT
+tar xzf "$PKG" -C "$WORK" --no-same-owner
+for f in apps/web/dist/index.html apps/api/dist/server.js apps/api/drizzle/meta/_journal.json apps/api/assets pnpm-lock.yaml; do
+  [[ -e $WORK/$f ]] || { echo "pacote incompleto: falta $f" >&2; exit 1; }
+done
+mapfile -t MANIFESTS < <(cd "$WORK" && find . -maxdepth 3 -not -path '*/dist/*' \
+  \( -name package.json -o -name pnpm-lock.yaml -o -name pnpm-workspace.yaml -o -name .npmrc \) -printf '%P\n' | sort)
+
+PREV_REV=$(sudo -n grep -E '^APP_REVISION=' "$ENVF" | cut -d= -f2 || true)
+log "versão $REV; no ar: ${PREV_REV:-desconhecida}"
+
+set_revision() {
+  sudo -n sed -i '/^APP_REVISION=/d' "$ENVF"
+  if [[ -n $1 ]]; then echo "APP_REVISION=$1" | sudo -n tee -a "$ENVF" >/dev/null; fi
+}
+
+install_deps() {
+  (cd "$APP" && corepack pnpm install --frozen-lockfile --prod --filter "@elderwatch/api..." --reporter=append-only)
+}
+
+# o /api/health responde e a página servida já é a do build que está no disco
+healthy() {
+  local asset i
+  asset=$(grep -o 'assets/index-[A-Za-z0-9_-]*\.js' "$APP/apps/web/dist/index.html" | head -1)
+  for i in $(seq 1 30); do
+    sleep 1.5
+    curl -fsS --max-time 3 "$API/api/health" 2>/dev/null | grep -q '"ok":true' || continue
+    curl -fsS --max-time 3 "$API/" 2>/dev/null | grep -q "$asset" && return 0
+  done
+  return 1
+}
+
+restart() {
+  sudo -n systemctl restart elderwatch
+}
+
+# hash sem os \r: a cópia da VM pode ter vindo de um checkout do Windows
+lock_hash() { tr -d '\r' < "$1" | sha256sum | cut -d' ' -f1; }
+
+# 1) dependências, só quando o lockfile muda (as anteriores ficam em .manifestos.old)
+DEPS_CHANGED=0
+if [[ $(lock_hash "$APP/pnpm-lock.yaml") != "$(lock_hash "$WORK/pnpm-lock.yaml")" ]]; then
+  DEPS_CHANGED=1
+  log "pnpm-lock.yaml mudou: instalando as dependências da API"
+  rm -rf "$APP/.manifestos.old"
+  for m in "${MANIFESTS[@]}"; do
+    if [[ -e $APP/$m ]]; then install -D -m 644 "$APP/$m" "$APP/.manifestos.old/$m"; fi
+    install -D -m 644 "$WORK/$m" "$APP/$m"
+  done
+  if ! install_deps; then
+    log "a instalação falhou; nada foi trocado e os manifestos anteriores voltaram"
+    cp -a "$APP/.manifestos.old/." "$APP/"
+    install_deps || log "ATENÇÃO: a reinstalação das dependências anteriores também falhou"
+    exit 1
+  fi
+fi
+
+# 2) painel: os assets da versão anterior ficam 7 dias (abas abertas antes do deploy ainda pedem
+#    os nomes antigos; sem eles, a tela quebra)
+cp -n -p "$APP/apps/web/dist/assets/"* "$WORK/apps/web/dist/assets/" 2>/dev/null || true
+find "$WORK/apps/web/dist/assets" -type f -mtime +7 -delete
+
+# 3) troca as pastas; as atuais ficam em *.old para a volta
+for d in "${DIRS[@]}"; do
+  rm -rf "$APP/$d.old"
+  if [[ -e $APP/$d ]]; then mv "$APP/$d" "$APP/$d.old"; fi
+  mv "$WORK/$d" "$APP/$d"
+done
+set_revision "$REV"
+restart
+
+if [[ ${SIMULAR_FALHA:-} == 1 ]]; then
+  log "teste: fingindo que a versão nova não subiu"
+elif healthy; then
+  log "no ar: $REV"
+  exit 0
+fi
+
+# 4) a versão nova não respondeu: volta a anterior
+log "a versão $REV não respondeu em 45 s; voltando para ${PREV_REV:-a anterior}"
+sudo -n journalctl -u elderwatch --since "-2 min" --no-pager -o cat | tail -n 20 || true
+for d in "${DIRS[@]}"; do
+  if [[ -e $APP/$d.old ]]; then rm -rf "$APP/$d" && mv "$APP/$d.old" "$APP/$d"; fi
+done
+if (( DEPS_CHANGED )); then
+  cp -a "$APP/.manifestos.old/." "$APP/"
+  install_deps || log "ATENÇÃO: a reinstalação das dependências anteriores falhou"
+fi
+set_revision "$PREV_REV"
+restart
+if healthy; then
+  log "versão anterior de volta no ar: ${PREV_REV:-desconhecida}"
+else
+  log "ATENÇÃO: a versão anterior também não respondeu"
+fi
+exit 1

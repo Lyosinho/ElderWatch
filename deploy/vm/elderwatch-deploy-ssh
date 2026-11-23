@@ -1,0 +1,25 @@
+#!/bin/bash
+# Comando forçado da chave de deploy do GitHub Actions. Em ~ubuntu/.ssh/authorized_keys:
+#   restrict,command="/usr/local/bin/elderwatch-deploy-ssh" ssh-ed25519 AAAA… github-actions-deploy
+# A chave só manda o pacote pela entrada padrão e pede "deploy <commit>": não abre terminal nem
+# roda outro comando. O deploy roda numa unidade do systemd e termina mesmo se a conexão cair.
+set -euo pipefail
+
+read -r cmd rev extra <<< "${SSH_ORIGINAL_COMMAND:-}"
+if [[ ${cmd:-} != deploy || -n ${extra:-} || ! ${rev:-} =~ ^[0-9a-f]{7,40}$ ]]; then
+  echo "esta chave só aceita: deploy <commit>" >&2
+  exit 2
+fi
+
+PKG=$(mktemp /var/tmp/elderwatch-pacote.XXXXXX)
+trap 'rm -f "$PKG"' EXIT
+head -c 209715200 > "$PKG" # até 200 MB
+
+unit="elderwatch-deploy-$rev-$(date +%s)"
+status=0
+sudo -n systemd-run --quiet --unit="$unit" --uid=ubuntu --gid=ubuntu --wait --collect \
+  --property=RuntimeMaxSec=900 --property=SyslogIdentifier=elderwatch-deploy --setenv=HOME=/home/ubuntu \
+  /usr/local/bin/elderwatch-deploy "$rev" "$PKG" || status=$?
+# só a saída do deploy (sem as linhas do sudo e do systemd)
+sudo -n journalctl -u "$unit" -t elderwatch-deploy -o cat --no-pager || true
+exit "$status"

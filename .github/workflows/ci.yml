@@ -1,7 +1,8 @@
 # Integração contínua do ElderWatch: TypeScript (tipos, lint e testes do contrato, API, simulador e
 # painel), testes ponta a ponta, de sistema e de fidelidade visual, fumaça do build de produção,
 # firmware (compilação dos três ambientes + testes nativos), imagem Docker e várias instâncias da API
-# num PostgreSQL de verdade (tempo real repassado por NOTIFY e troca de líder).
+# num PostgreSQL de verdade (tempo real repassado por NOTIFY e troca de líder). Na main, com tudo
+# verde, publica em produção (docs/DEPLOY.md, "Deploy automático").
 name: CI
 
 on:
@@ -9,9 +10,10 @@ on:
     branches: [main]
   pull_request:
 
+# na main as execuções esperam a anterior em vez de cancelar: um deploy nunca é interrompido
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   typescript:
@@ -134,3 +136,62 @@ jobs:
           context: .
           push: false
           tags: elderwatch:ci
+
+  deploy:
+    name: Publicar em produção
+    # só na main e com os outros cinco jobs verdes; sem o segredo DEPLOY_SSH_KEY, só avisa
+    needs: [typescript, cluster, e2e, firmware, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-producao
+      cancel-in-progress: false
+    env:
+      TEM_CHAVE: ${{ secrets.DEPLOY_SSH_KEY != '' }}
+      VM: ubuntu@137.131.216.162
+      VM_HOST_KEY: 137.131.216.162 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIwAtkdFBMV22jN6VXqqkanp8X8dOhKS/6wk25QHt+4A
+    steps:
+      - if: env.TEM_CHAVE != 'true'
+        run: echo "::notice::Sem o segredo DEPLOY_SSH_KEY, nada foi publicado."
+      - uses: actions/checkout@v4
+        if: env.TEM_CHAVE == 'true'
+      - uses: pnpm/action-setup@v4
+        if: env.TEM_CHAVE == 'true'
+        with:
+          version: 8.15.9
+      - uses: actions/setup-node@v4
+        if: env.TEM_CHAVE == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: env.TEM_CHAVE == 'true'
+        run: pnpm install --frozen-lockfile
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - if: env.TEM_CHAVE == 'true'
+        run: pnpm build
+      # builds, migrações, assets da API e os manifestos do workspace (pnpm-workspace.yaml)
+      - name: Pacote da versão
+        if: env.TEM_CHAVE == 'true'
+        run: >-
+          tar czf release.tgz apps/web/dist apps/api/dist apps/api/drizzle apps/api/assets
+          package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc
+          apps/*/package.json packages/*/package.json tools/*/package.json
+      # a chave só roda o deploy na VM (deploy/vm/elderwatch-deploy-ssh); se a versão nova não
+      # responder, a anterior volta sozinha e este passo falha
+      - name: Publicar na VM
+        if: env.TEM_CHAVE == 'true'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          echo "$VM_HOST_KEY" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o ServerAliveInterval=30 "$VM" "deploy ${GITHUB_SHA::7}" < release.tgz
+      - name: Conferir pela Cloudflare
+        if: env.TEM_CHAVE == 'true'
+        run: |
+          curl -fsS https://elderwatch.codag.site/api/health
+          echo "Publicado \`${GITHUB_SHA::7}\` em https://elderwatch.codag.site" >> "$GITHUB_STEP_SUMMARY"

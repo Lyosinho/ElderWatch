@@ -80,6 +80,46 @@ Num servidor com Nginx na mesma máquina, como o `elderwatch.codag.site`:
   versão antiga até recarregar, e ela pede arquivos com o nome antigo; sem eles, a tela quebra.
   Arquivo de `assets/` que não existe dá 404, e o painel recarrega sozinho.
 
+### Deploy automático (GitHub Actions)
+
+Desde 23/11/2026, cada push na `main` com os cinco jobs do CI verdes é publicado sozinho pelo job
+"Publicar em produção":
+
+1. O job faz o build e monta um pacote com `apps/web/dist`, `apps/api/dist`, as migrações
+   (`apps/api/drizzle`), os assets da API e os manifestos do pnpm.
+2. O pacote vai por SSH com a chave do segredo `DEPLOY_SSH_KEY` do repositório. Na VM, essa chave
+   está no `authorized_keys` do `ubuntu` com `restrict,command="/usr/local/bin/elderwatch-deploy-ssh"`:
+   ela só aceita `deploy <commit>` com o pacote na entrada padrão e não abre terminal.
+3. `elderwatch-deploy-ssh` roda o `elderwatch-deploy` numa unidade do systemd, que termina mesmo
+   se a conexão cair, e um deploy por vez. O script reinstala as dependências da API só quando o
+   `pnpm-lock.yaml` muda, mantém os assets do painel da versão anterior por 7 dias, troca as pastas
+   (as atuais ficam em `*.old`) e reinicia o serviço.
+4. Em até 45 s, o `/api/health` precisa responder e a API precisa servir o `index.html` novo.
+   Senão a versão anterior volta sozinha (pastas, dependências e `APP_REVISION`) e o job falha.
+
+Na `main`, uma execução do CI espera a anterior terminar em vez de cancelá-la, para nenhum deploy
+ser interrompido. Sem o segredo, o job só avisa que nada foi publicado.
+
+Os scripts ficam em `deploy/vm/`. Depois de mudar algum deles, instale de novo na VM:
+
+```bash
+scp deploy/vm/elderwatch-deploy deploy/vm/elderwatch-deploy-ssh ubuntu@<vm>:/tmp/
+ssh ubuntu@<vm> 'sudo install -m 755 /tmp/elderwatch-deploy /tmp/elderwatch-deploy-ssh /usr/local/bin/'
+```
+
+Deploy à mão pelo mesmo caminho (com a chave de administração da VM):
+
+```bash
+pnpm build
+tar czf release.tgz apps/web/dist apps/api/dist apps/api/drizzle apps/api/assets package.json \
+  pnpm-lock.yaml pnpm-workspace.yaml .npmrc apps/*/package.json packages/*/package.json tools/*/package.json
+ssh ubuntu@<vm> "SSH_ORIGINAL_COMMAND='deploy $(git rev-parse --short HEAD)' elderwatch-deploy-ssh" < release.tgz
+```
+
+Para testar a volta automática, rode o `elderwatch-deploy` na VM com `SIMULAR_FALHA=1`: ele
+publica, finge que a versão nova não respondeu e devolve a anterior. Para revogar a chave, apague a
+linha `github-actions-deploy` do `authorized_keys` e o segredo no GitHub.
+
 ### Cloudflare na frente do site
 
 Desde 23/11/2026, `elderwatch.codag.site` passa pelo proxy da Cloudflare (plano grátis): proteção
