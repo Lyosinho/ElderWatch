@@ -201,6 +201,8 @@ dias, calculados no banco), além das requisições HTTP dos últimos 15 minutos
 * Senhas com scrypt e sal aleatório; mínimo de 8 caracteres.
 * Limite de tentativas no login e nas rotas da pulseira.
 * Cabeçalhos de segurança (Helmet) e CSP restrita ao próprio domínio.
+* Em produção, a Cloudflare fica na frente do site: DDoS, WAF, limite de login na borda e origem
+  fechada para quem não vem dela (docs/DEPLOY.md, "Cloudflare na frente do site").
 * Validação Zod em todas as entradas; respostas sem dados de idosos não vinculados.
 * Auditoria de login, acesso administrativo a dados de saúde, exportação e exclusão.
 

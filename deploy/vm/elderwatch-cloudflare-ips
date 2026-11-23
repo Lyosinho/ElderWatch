@@ -1,0 +1,33 @@
+#!/bin/sh
+# Faixas de IP da Cloudflare para o nginx (/usr/local/bin/elderwatch-cloudflare-ips; rodar de novo
+# se a Cloudflare mudar as faixas, o que é raro). Gera:
+#  - /etc/nginx/snippets/cloudflare-realip.conf: o IP real do visitante vem do CF-Connecting-IP, só
+#    quando a conexão chega de uma faixa da Cloudflare (ninguém forja o cabeçalho por fora);
+#  - /etc/nginx/conf.d/cloudflare-origem.conf: $via_cloudflare = 1 para conexões vindas da Cloudflare
+#    (e da própria máquina), usado para fechar a origem do ElderWatch.
+set -eu
+json=$(curl -fsS --retry 3 https://api.cloudflare.com/client/v4/ips)
+ranges=$(printf '%s' "$json" | python3 -c 'import json,sys; r=json.load(sys.stdin)["result"]; print("\n".join(r["ipv4_cidrs"] + r["ipv6_cidrs"]))')
+[ -n "$ranges" ]
+
+realip=/etc/nginx/snippets/cloudflare-realip.conf
+origem=/etc/nginx/conf.d/cloudflare-origem.conf
+{
+  echo "# gerado por elderwatch-cloudflare-ips em $(date -u +%FT%TZ)"
+  printf '%s\n' "$ranges" | sed 's/^/set_real_ip_from /; s/$/;/'
+  echo 'real_ip_header CF-Connecting-IP;'
+} > "$realip.tmp"
+{
+  echo "# gerado por elderwatch-cloudflare-ips em $(date -u +%FT%TZ)"
+  echo 'geo $realip_remote_addr $via_cloudflare {'
+  echo '    default 0;'
+  echo '    127.0.0.0/8 1;'
+  echo '    ::1 1;'
+  printf '%s\n' "$ranges" | sed 's/^/    /; s/$/ 1;/'
+  echo '}'
+} > "$origem.tmp"
+mv "$realip.tmp" "$realip"
+mv "$origem.tmp" "$origem"
+nginx -t
+systemctl reload nginx
+echo "faixas da Cloudflare: $(printf '%s\n' "$ranges" | wc -l)"

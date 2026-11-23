@@ -80,6 +80,35 @@ Num servidor com Nginx na mesma máquina, como o `elderwatch.codag.site`:
   versão antiga até recarregar, e ela pede arquivos com o nome antigo; sem eles, a tela quebra.
   Arquivo de `assets/` que não existe dá 404, e o painel recarrega sozinho.
 
+### Cloudflare na frente do site
+
+Desde 23/11/2026, `elderwatch.codag.site` passa pelo proxy da Cloudflare (plano grátis): proteção
+contra DDoS, regras gerenciadas do WAF e as regras abaixo, todas restritas a esse hostname:
+
+| Regra | O que faz |
+|-------|-----------|
+| Configuração | SSL estrito até a origem (o certificado do Let's Encrypt é conferido), sem injetar o Web Analytics nem ofuscar e-mails no HTML |
+| Configuração | `/api/*` sem a verificação de navegador: a pulseira e o app Android não são navegadores |
+| Limite de taxa | mais de 5 logins (`POST /api/auth/login`) em 10 s do mesmo IP: bloqueio de 10 s (HTTP 429) |
+| WAF próprio | bloqueia varreduras comuns (`.php`, `/wp-`, `/.env`, `/.git`, `phpmyadmin`) |
+
+O certificado que a Cloudflare entrega é do Let's Encrypt (Universal SSL da zona), e a cadeia
+termina na ISRG Root X1, que está no pacote de CAs do firmware. A cadeia do Google, usada no domínio
+raiz e no `elderwatch-status`, termina na GlobalSign Root CA, que a Mozilla tirou do pacote: com
+ela a pulseira não conseguiria conferir o servidor. Não troque a autoridade do Universal SSL.
+
+Na VM (`deploy/vm/`):
+
+* `elderwatch-cloudflare-ips` gera, a partir das faixas oficiais da Cloudflare, o snippet que lê o
+  IP real do visitante (`CF-Connecting-IP`, só de conexões vindas da Cloudflare) e o mapa
+  `$via_cloudflare`. Assim o limite de login por IP e a auditoria continuam vendo quem acessou.
+* `nginx-elderwatch.conf` fecha a origem: conexão que não vem da Cloudflare recebe 403. Os sites
+  `calc` e `dieta`, na mesma VM, não mudam.
+* A renovação do certificado usa webroot (`/var/www/letsencrypt`), que funciona com e sem o proxy.
+
+Para desligar o proxy, tire antes os dois blocos `if ($via_cloudflare = 0)` do nginx e recarregue;
+senão o site responde 403 para todo mundo.
+
 ### Monitor externo (Cloudflare Worker)
 
 `deploy/monitor/` é um Worker do plano grátis da Cloudflare que chama `/api/health` a cada minuto,
