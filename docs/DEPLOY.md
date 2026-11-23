@@ -80,6 +80,25 @@ Num servidor com Nginx na mesma máquina, como o `elderwatch.codag.site`:
   versão antiga até recarregar, e ela pede arquivos com o nome antigo; sem eles, a tela quebra.
   Arquivo de `assets/` que não existe dá 404, e o painel recarrega sozinho.
 
+### Monitor externo (Cloudflare Worker)
+
+`deploy/monitor/` é um Worker do plano grátis da Cloudflare que chama `/api/health` a cada minuto,
+de fora da VM, e guarda o resultado num banco D1 por 90 dias. Uma falha isolada é confirmada com
+uma segunda tentativa antes de contar como queda. A página https://elderwatch-status.codag.site
+mostra a disponibilidade em 24 h, 7 e 30 dias, o tempo de resposta visto de fora (p50, p95 e p99),
+um dia por barra e as quedas e retornos; `/api/status` devolve o mesmo em JSON.
+
+```bash
+cd deploy/monitor
+npx wrangler login                                                   # uma vez
+npx wrangler d1 execute elderwatch-status --remote --file schema.sql # tabelas (uma vez)
+npx wrangler deploy
+npx wrangler secret put DISCORD_WEBHOOK_URL                          # opcional: avisos de queda e retorno
+```
+
+O cron só é aceito depois que a conta tem um subdomínio `workers.dev`, criado na primeira vez que
+alguém abre Workers & Pages no painel da Cloudflare.
+
 ## 3. Servidor com Docker Compose (PostgreSQL + HTTPS)
 
 ```bash

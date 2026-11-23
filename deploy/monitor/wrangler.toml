@@ -1,0 +1,22 @@
+# Monitor externo do ElderWatch (docs/DEPLOY.md, "Monitor externo"). Publicar com: npx wrangler deploy
+name = "elderwatch-status"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+routes = [{ pattern = "elderwatch-status.codag.site", custom_domain = true }]
+
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "elderwatch-status"
+database_id = "3ea33041-864d-4e86-a628-1379517473c4"
+
+[vars]
+TARGET_URL = "https://elderwatch.codag.site/api/health"
+SITE_URL = "https://elderwatch.codag.site"
+STATUS_URL = "https://elderwatch-status.codag.site"
+
+[observability]
+enabled = true
