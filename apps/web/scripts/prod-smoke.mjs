@@ -117,7 +117,7 @@ try {
 
     await page.goto('/entrar');
     await page.getByLabel('E-mail').fill(who);
-    await page.getByLabel('Senha').fill('elderwatch');
+    await page.getByLabel('Senha', { exact: true }).fill('elderwatch');
     await page.getByRole('button', { name: 'Entrar' }).click();
     await page.waitForURL(`${BASE}/`);
 

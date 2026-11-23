@@ -25,6 +25,8 @@ COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY apps/api apps/api
 COPY apps/web apps/web
+# a checagem de tipos do painel inclui o e2e-system, que importa o simulador
+COPY apps/simulator apps/simulator
 RUN pnpm --filter @elderwatch/web build \
  && pnpm --filter @elderwatch/api build \
  && pnpm --filter @elderwatch/api deploy --prod /out/api
