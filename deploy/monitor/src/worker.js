@@ -28,7 +28,9 @@ export default {
       headers: {
         'content-type': 'text/html; charset=utf-8',
         'cache-control': 'no-store',
-        'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
+        // a zona injeta o Web Analytics da Cloudflare (sem cookies) nas páginas HTML
+        'content-security-policy':
+          "default-src 'none'; style-src 'unsafe-inline'; script-src https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; frame-ancestors 'none'",
         'x-content-type-options': 'nosniff',
         'referrer-policy': 'no-referrer',
       },
@@ -107,7 +109,8 @@ async function summarize(env, now) {
     db.prepare('select count(*) as n, coalesce(sum(ok), 0) as up from checks where at >= ?1').bind(now - 7 * DAY_MS),
     db.prepare('select count(*) as n, coalesce(sum(ok), 0) as up from checks where at >= ?1').bind(now - 30 * DAY_MS),
     db.prepare('select ms from checks where at >= ?1 and ok = 1 order by ms').bind(now - DAY_MS),
-    db.prepare('select (at - ?2) / ?3 as day, count(*) as n, coalesce(sum(ok), 0) as up from checks where at >= ?1 group by day order by day').bind(
+    // o D1 passa números do JavaScript como REAL: sem o cast, a divisão não dá o dia inteiro
+    db.prepare('select cast((at - ?2) / ?3 as integer) as day, count(*) as n, coalesce(sum(ok), 0) as up from checks where at >= ?1 group by day order by day').bind(
       now - 30 * DAY_MS,
       BRT_OFFSET_MS,
       DAY_MS,
@@ -165,7 +168,8 @@ function dayText(d) {
   return `${dayLabel(d.day)}: ${percent(d.up / d.n)} no ar (${d.n.toLocaleString('pt-BR')} checagens)`;
 }
 
-function incidentText(i) {
+function incidentText(i, since) {
+  if (i.at === since) return i.up ? 'começou a medir, no ar' : 'começou a medir, fora do ar';
   if (i.up) return 'voltou';
   return i.status ? `caiu (HTTP ${i.status})` : 'caiu (sem resposta)';
 }
@@ -189,7 +193,7 @@ function renderPage(s, env) {
     .join('');
   const incidents = s.incidents.length
     ? s.incidents
-        .map((i) => `<li><span class="dot ${i.up ? 'good' : 'bad'}" aria-hidden="true"></span>${dateTime(i.at)} · ${incidentText(i)}</li>`)
+        .map((i) => `<li><span class="dot ${i.up ? 'good' : 'bad'}" aria-hidden="true"></span>${dateTime(i.at)} · ${incidentText(i, s.since)}</li>`)
         .join('')
     : '<li>Nenhuma mudança registrada.</li>';
   return `<!doctype html>
