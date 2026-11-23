@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { eventsResponseSchema, LatencyMetric, SystemJob, systemHealthSchema } from '@elderwatch/shared';
 import { HttpGroup, SystemMetrics, httpGroupOf } from '../src/system/metrics.js';
@@ -59,6 +62,25 @@ describe('saúde do sistema (GET /api/admin/system)', () => {
     const h = await health();
     expect(h.queue.due).toBeGreaterThan(0);
     expect(h.queue.oldestDueS).toBe(30);
+  });
+});
+
+describe('backup na saúde do sistema', () => {
+  it('lê o estado gravado pelos scripts da VM e ignora arquivo ausente ou inválido', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ew-backup-'));
+    env.ctx.config.BACKUP_STATUS_DIR = dir;
+    expect((await health()).backup).toEqual({ lastAt: null, sizeMb: null, offsite: null, restoreTestAt: null, restoreOk: null });
+
+    fs.writeFileSync(path.join(dir, 'backup-status.json'), JSON.stringify({ lastAt: '2026-11-23T03:30:09Z', sizeBytes: 8_970_623, uploaded: true }));
+    fs.writeFileSync(path.join(dir, 'restore-status.json'), '{ quebrado');
+    expect((await health()).backup).toEqual({
+      lastAt: '2026-11-23T03:30:09Z',
+      sizeMb: 8.6,
+      offsite: true,
+      restoreTestAt: null,
+      restoreOk: null,
+    });
+    fs.rmSync(dir, { recursive: true, force: true });
   });
 });
 

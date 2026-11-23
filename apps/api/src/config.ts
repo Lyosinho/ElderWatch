@@ -60,6 +60,8 @@ const envSchema = z.object({
   INSTANCE_NAME: optionalString,
   /** Commit em produção, gravado pelo deploy. */
   APP_REVISION: optionalString,
+  /** Pasta onde os scripts da VM gravam backup-status.json e restore-status.json. */
+  BACKUP_STATUS_DIR: optionalString,
   /** Bateria mínima (%) para oferecer uma atualização à pulseira (RNF09); 0 desliga a regra. */
   OTA_MIN_BATTERY_PCT: z.coerce.number().int().min(0).max(100).default(DEFAULTS.otaMinBatteryPct),
 });

@@ -2,7 +2,9 @@
  * Saúde do sistema (administrador): instância, banco, fila de avisos, tempos (p50/p95/p99),
  * pulseiras e tarefas periódicas. Os percentis do caminho do alerta saem direto do banco.
  */
+import fs from 'node:fs/promises';
 import os from 'node:os';
+import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { z } from 'zod';
 import { and, count, eq, gt, gte, inArray, isNotNull, lte, ne, sql, type SQLWrapper } from 'drizzle-orm';
@@ -16,6 +18,9 @@ export const API_VERSION = '1.0.0';
 const DAY_MS = 86_400_000;
 const LATENCY_WINDOW_DAYS = 30;
 const MB = 1_048_576;
+
+const backupStatusFile = z.object({ lastAt: z.iso.datetime(), sizeBytes: z.number(), uploaded: z.boolean() });
+const restoreStatusFile = z.object({ at: z.iso.datetime(), ok: z.boolean() });
 
 const dbInfoResult = z.object({
   rows: z.array(z.object({ version: z.string(), size: z.coerce.number() })).min(1),
@@ -144,13 +149,39 @@ async function deviceState(ctx: AppContext, now: Date): Promise<SystemHealth['de
   return { active: row?.active ?? 0, online: row?.online ?? 0, duplicatesIgnored: ctx.metrics.duplicatesIgnored };
 }
 
+async function readStatus<T>(dir: string, file: string, schema: z.ZodType<T>): Promise<T | null> {
+  const text = await fs.readFile(path.join(dir, file), 'utf8').catch(() => null);
+  if (text === null) return null;
+  try {
+    const parsed = schema.safeParse(JSON.parse(text));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+async function backupState(ctx: AppContext): Promise<SystemHealth['backup']> {
+  const dir = ctx.config.BACKUP_STATUS_DIR;
+  const [backup, restore] = dir
+    ? await Promise.all([readStatus(dir, 'backup-status.json', backupStatusFile), readStatus(dir, 'restore-status.json', restoreStatusFile)])
+    : [null, null];
+  return {
+    lastAt: backup?.lastAt ?? null,
+    sizeMb: backup ? Math.round((backup.sizeBytes / MB) * 10) / 10 : null,
+    offsite: backup?.uploaded ?? null,
+    restoreTestAt: restore?.at ?? null,
+    restoreOk: restore?.ok ?? null,
+  };
+}
+
 export async function getSystemHealth(ctx: AppContext): Promise<SystemHealth> {
   const now = ctx.clock.now();
-  const [database, queue, path, deviceSummary] = await Promise.all([
+  const [database, queue, alertPath, deviceSummary, backup] = await Promise.all([
     databaseState(ctx),
     queueState(ctx, now),
     alertLatencies(ctx, now),
     deviceState(ctx, now),
+    backupState(ctx),
   ]);
   const metrics = ctx.metrics;
   const { errors: deviceErrors, ...apiDevice } = metrics.httpStats(HttpGroup.Device);
@@ -170,14 +201,15 @@ export async function getSystemHealth(ctx: AppContext): Promise<SystemHealth> {
     database,
     queue,
     latency: {
-      [LatencyMetric.DeviceToServer]: path.deviceToServer,
-      [LatencyMetric.ServerToNotice]: path.serverToNotice,
-      [LatencyMetric.FallToPhone]: path.fallToPhone,
+      [LatencyMetric.DeviceToServer]: alertPath.deviceToServer,
+      [LatencyMetric.ServerToNotice]: alertPath.serverToNotice,
+      [LatencyMetric.FallToPhone]: alertPath.fallToPhone,
       [LatencyMetric.ApiDevice]: apiDevice,
       [LatencyMetric.ApiPanel]: apiPanel,
     },
     http: { requests15m: apiDevice.n + apiPanel.n, errors15m: deviceErrors + panelErrors },
     devices: deviceSummary,
+    backup,
     jobs: metrics.jobList().map((j) => ({
       name: j.name,
       everyS: j.everyS,

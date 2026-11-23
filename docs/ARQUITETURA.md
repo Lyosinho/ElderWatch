@@ -225,6 +225,7 @@ dias, calculados no banco), além das requisições HTTP dos últimos 15 minutos
 | `JOBS` | `true` | tarefas periódicas (desligadas nos testes) |
 | `INSTANCE_NAME` | nome da máquina | nome da instância na tela "Saúde do sistema" |
 | `APP_REVISION` | — | commit em produção, mostrado na tela "Saúde do sistema" |
+| `BACKUP_STATUS_DIR` | — | pasta dos resumos de backup e do teste de restauração (`deploy/vm/`) |
 
 ## Painel (`apps/web`)
 

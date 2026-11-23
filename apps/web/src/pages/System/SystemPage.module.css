@@ -107,6 +107,29 @@
   color: var(--ew-text);
 }
 
+.backup {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 18px;
+  margin: 19px 0 4px;
+}
+
+.backupItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.backupValue {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text);
+}
+
 @media (max-width: 1023px) {
   .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -119,6 +142,10 @@
 
 @media (max-width: 599px) {
   .tiles {
+    grid-template-columns: 1fr;
+  }
+
+  .backup {
     grid-template-columns: 1fr;
   }
 

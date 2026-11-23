@@ -69,6 +69,31 @@ primeira leitura depois da queda, como se o coração tivesse acelerado minutos 
 Agora os batimentos que a pulseira informa no gatilho viram uma leitura no horário da queda
 (`apps/api/src/modules/alerts/engine.ts`, teste "grava os batimentos informados no gatilho…").
 
+### 1.3 Teste de carga
+
+`tools/carga/carga.mjs` cadastra pulseiras de teste (`EW-CARGA-001`…), faz cada uma mandar
+telemetria a cada 5 s, como o firmware 1.1.12, em estágios crescentes, mede cada requisição e
+lê a tela "Saúde do sistema" no fim de cada estágio. No fim, apaga as pulseiras de teste.
+
+```bash
+CARGA_SENHA=… node tools/carga/carga.mjs --api http://localhost:3000 --email equipe@elderwatch.app \
+  --estagios 10,50,100,200,400 --estagio-s 40 --saida carga.json
+```
+
+Num PC (Ryzen 7 5700X, PostgreSQL 17 local, build de produção), em 23/11/2026:
+
+| Pulseiras | Requisições/s | p50 | p95 | p99 | Erros |
+|----------:|--------------:|----:|----:|----:|------:|
+| 10 | 2 | 6 ms | 41 ms | 578 ms | 0 |
+| 50 | 10 | 5 ms | 7 ms | 22 ms | 0 |
+| 100 | 20 | 4 ms | 8 ms | 139 ms | 0 |
+| 200 | 40 | 4 ms | 6 ms | 21 ms | 0 |
+| 400 | 80 | 4 ms | 6 ms | 8 ms | 0 |
+
+O p99 alto dos primeiros estágios é o aquecimento do processo (compilação do JavaScript e conexões
+novas com o banco). As pulseiras de teste não têm pessoa vinculada, então o servidor não grava as
+leituras: a carga real por envio é um pouco maior. A VM de produção é bem mais fraca que o PC.
+
 ## 2. Preparação para os testes de aceite
 
 1. Suba o sistema (ver [`DEPLOY.md`](./DEPLOY.md)) e entre como administrador.

@@ -210,6 +210,8 @@ function HealthCards({ h }: { h: SystemHealth }) {
         </dl>
       </Card>
 
+      <BackupCard backup={h.backup} />
+
       <Card className={styles.card} aria-labelledby="ew-system-jobs">
         <CardHeader
           title="Tarefas periódicas"
@@ -238,6 +240,45 @@ function HealthCards({ h }: { h: SystemHealth }) {
         </p>
       </Card>
     </>
+  );
+}
+
+function offsiteText(offsite: boolean | null) {
+  if (offsite === null) return 'sem registro';
+  return offsite ? <Badge tone="green">Object Storage da Oracle</Badge> : <Badge tone="neutral">Só no disco do servidor</Badge>;
+}
+
+function restoreText(at: string | null, ok: boolean | null) {
+  if (at === null || ok === null) return 'ainda não rodou';
+  return ok ? <Badge tone="green">OK em {formatDayMonthTime(at)}</Badge> : <Badge tone="orange">Falhou em {formatDayMonthTime(at)}</Badge>;
+}
+
+function BackupCard({ backup }: { backup: SystemHealth['backup'] }) {
+  return (
+    <Card className={styles.card} aria-labelledby="ew-system-backup">
+      <CardHeader title="Backup do banco" titleId="ew-system-backup" />
+      <dl className={styles.backup}>
+        <div className={styles.backupItem}>
+          <dt className={styles.queueLabel}>Último backup</dt>
+          <dd className={styles.backupValue}>
+            {backup.lastAt ? formatDayMonthTime(backup.lastAt) : 'sem registro'}
+            {backup.sizeMb !== null && ` · ${formatDecimal(backup.sizeMb)} MB`}
+          </dd>
+        </div>
+        <div className={styles.backupItem}>
+          <dt className={styles.queueLabel}>Cópia fora do servidor</dt>
+          <dd className={styles.backupValue}>{offsiteText(backup.offsite)}</dd>
+        </div>
+        <div className={styles.backupItem}>
+          <dt className={styles.queueLabel}>Teste de restauração</dt>
+          <dd className={styles.backupValue}>{restoreText(backup.restoreTestAt, backup.restoreOk)}</dd>
+        </div>
+      </dl>
+      <p className={styles.note}>
+        Todo dia às 00:30 o banco é copiado e guardado por 14 dias. Uma vez por semana o último backup volta num banco
+        temporário, para provar que ele restaura.
+      </p>
+    </Card>
   );
 }
 

@@ -808,6 +808,15 @@ export const systemHealthSchema = z.object({
     /** Eventos reenviados pela pulseira e descartados pela chave de idempotência, desde que a instância subiu. */
     duplicatesIgnored: z.number().int(),
   }),
+  /** Backup diário do banco e teste semanal de restauração (scripts da VM; null = sem informação). */
+  backup: z.object({
+    lastAt: isoDate.nullable(),
+    sizeMb: z.number().nullable(),
+    /** Cópia enviada para fora da VM (Object Storage da Oracle). */
+    offsite: z.boolean().nullable(),
+    restoreTestAt: isoDate.nullable(),
+    restoreOk: z.boolean().nullable(),
+  }),
   jobs: z.array(
     z.object({
       name: z.enum(SystemJob),

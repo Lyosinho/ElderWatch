@@ -66,8 +66,15 @@ Num servidor com Nginx na mesma máquina, como o `elderwatch.codag.site`:
 * `LOG_LEVEL=warn`: o log da API não guarda uma linha por requisição com o IP de cada pessoa
   (LGPD). Os registros de acesso com IP ficam só no Nginx, por 14 dias (`logrotate`). O journald não
   foi limitado porque a VM tem outros serviços.
-* Backup: `pg_dump` diário às 03:30 UTC (00:30 em Brasília), guardado por 14 dias em `/var/backups/elderwatch` (só root lê).
-  Ele fica na própria VM; uma cópia fora dela ainda precisa de destino.
+* Backup: `pg_dump` diário às 03:30 UTC (00:30 em Brasília), guardado por 14 dias em
+  `/var/backups/elderwatch` (só root lê). Scripts e timers em `deploy/vm/`:
+  * `elderwatch-backup`: com `/etc/elderwatch/backup-par-url` (URL de pré-autenticação só de
+    escrita de um bucket privado do Object Storage da Oracle, terminada em `/o/`), cada dump também
+    sobe para fora da VM. O Object Storage criptografa os objetos com AES-256.
+  * `elderwatch-restore-test` (domingo, 04:00 UTC): o último dump volta num banco temporário, as
+    tabelas principais são contadas e o banco é apagado. Em 23/11/2026 levou 4 s.
+  * Os dois gravam um resumo em `/var/lib/elderwatch/*.json` (`BACKUP_STATUS_DIR`), mostrado na
+    tela "Saúde do sistema".
 * Ao atualizar o painel, copie os arquivos de `assets/` da versão anterior para a nova pasta antes
   de trocar, e apague os com mais de 7 dias. Quem está com o painel ou o app aberto continua com a
   versão antiga até recarregar, e ela pede arquivos com o nome antigo; sem eles, a tela quebra.

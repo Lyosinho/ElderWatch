@@ -1,0 +1,29 @@
+#!/bin/sh
+# Backup diário do banco do ElderWatch (/usr/local/bin/elderwatch-backup, timer às 03:30 UTC):
+# 14 dias no disco da VM, só root lê (LGPD, docs/DEPLOY.md). Se /etc/elderwatch/backup-par-url
+# existir (URL de pré-autenticação só de escrita de um bucket do Object Storage da Oracle,
+# terminada em /o/), cada dump também sobe para fora da VM.
+# O resumo vai para /var/lib/elderwatch/backup-status.json, lido pela tela "Saúde do sistema".
+set -eu
+dir=/var/backups/elderwatch
+status_dir=/var/lib/elderwatch
+par_file=/etc/elderwatch/backup-par-url
+install -d -m 700 -o root -g root "$dir"
+install -d -m 755 "$status_dir"
+f="$dir/elderwatch-$(date +%F).sql.gz"
+runuser -u postgres -- pg_dump --no-owner elderwatch | gzip -9 > "$f.tmp"
+chmod 600 "$f.tmp"
+mv "$f.tmp" "$f"
+find "$dir" -name 'elderwatch-*.sql.gz' -mtime +13 -delete
+
+uploaded=false
+if [ -s "$par_file" ]; then
+  if curl -fsS --retry 3 --max-time 300 -T "$f" "$(cat "$par_file")$(basename "$f")" > /dev/null; then
+    uploaded=true
+  fi
+fi
+printf '{"lastAt":"%s","sizeBytes":%s,"uploaded":%s}\n' "$(date -u +%FT%TZ)" "$(stat -c %s "$f")" "$uploaded" > "$status_dir/backup-status.json.tmp"
+chmod 644 "$status_dir/backup-status.json.tmp"
+mv "$status_dir/backup-status.json.tmp" "$status_dir/backup-status.json"
+# com destino configurado, falha no envio deixa o serviço em erro (aparece no systemctl)
+[ "$uploaded" = true ] || [ ! -s "$par_file" ]

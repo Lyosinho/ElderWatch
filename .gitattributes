@@ -1,2 +1,4 @@
 # um PDF pode ser todo em texto (o molde da bancada é); sem isto, o autocrlf do Windows mexe nas quebras de linha e corrompe o arquivo
 *.pdf binary
+# scripts da VM rodam no Linux: sempre LF, mesmo num checkout no Windows
+deploy/vm/* text eol=lf

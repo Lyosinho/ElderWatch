@@ -115,8 +115,9 @@ Comentário `: ping` a cada 20 s. O cliente reconecta sozinho e, ao reconectar, 
 `GET /api/admin/system` → `systemHealthSchema` (administrador): instância (nome, versão, commit,
 memória, líder, conexões de tempo real), banco (ping, versão, tamanho), fila de avisos (vencidos,
 escalonamentos agendados, totais por status em 24 h), tempos em p50/p95/p99 (`latency`, por
-`LatencyMetric`), pulseiras ativas e online, reenvios descartados pela idempotência e as tarefas
-periódicas (execuções, última, duração, último erro).
+`LatencyMetric`), pulseiras ativas e online, reenvios descartados pela idempotência, backup
+(último, tamanho, cópia fora da VM e teste de restauração, lidos de `BACKUP_STATUS_DIR`) e as
+tarefas periódicas (execuções, última, duração, último erro).
 
 ## Webhook do SMS
 

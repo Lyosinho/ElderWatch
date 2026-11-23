@@ -1,0 +1,9 @@
+[Unit]
+Description=ElderWatch: teste de restauração do último backup
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/elderwatch-restore-test
+Nice=10
+IOSchedulingClass=idle

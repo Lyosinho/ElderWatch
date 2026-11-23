@@ -1,0 +1,24 @@
+#!/bin/sh
+# Teste semanal de restauração (/usr/local/bin/elderwatch-restore-test, timer de domingo 04:00 UTC):
+# o último dump volta num banco temporário, as tabelas principais são contadas e o banco é apagado.
+# O resultado vai para /var/lib/elderwatch/restore-status.json, lido pela tela "Saúde do sistema".
+set -eu
+dir=/var/backups/elderwatch
+status_dir=/var/lib/elderwatch
+db=elderwatch_restore_test
+install -d -m 755 "$status_dir"
+f=$(ls -1t "$dir"/elderwatch-*.sql.gz | head -1)
+runuser -u postgres -- dropdb --if-exists "$db"
+runuser -u postgres -- createdb "$db"
+ok=false
+counts=""
+if gunzip -c "$f" | runuser -u postgres -- psql -q -X -v ON_ERROR_STOP=1 -d "$db" > /dev/null; then
+  counts=$(runuser -u postgres -- psql -X -At -d "$db" -c "select (select count(*) from users) || ' contas, ' || (select count(*) from devices) || ' pulseiras, ' || (select count(*) from readings) || ' leituras'")
+  ok=true
+fi
+runuser -u postgres -- dropdb --if-exists "$db"
+printf '{"at":"%s","file":"%s","ok":%s,"counts":"%s"}\n' "$(date -u +%FT%TZ)" "$(basename "$f")" "$ok" "$counts" > "$status_dir/restore-status.json.tmp"
+chmod 644 "$status_dir/restore-status.json.tmp"
+mv "$status_dir/restore-status.json.tmp" "$status_dir/restore-status.json"
+echo "restauração de $(basename "$f"): ok=$ok ($counts)"
+[ "$ok" = true ]
