@@ -26,6 +26,14 @@
   fill: var(--ew-text);
 }
 
+/* À direita do marcador o rótulo cai em cima da curva; o contorno branco separa o texto da linha. */
+.onCurve {
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
 .endLabel {
   font-size: 12.5px;
   font-weight: 600;

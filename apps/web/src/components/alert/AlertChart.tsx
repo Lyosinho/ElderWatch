@@ -3,9 +3,14 @@
  * Geometria medida nas telas: escala vertical fixa de 50 a 130 bpm ocupando toda a altura,
  * faixa normal da pessoa, marcador laranja da queda em toda a altura, último valor com rótulo.
  * O desenho acompanha a largura do card (ResizeObserver); na largura dos slides coincide.
+ * Em alerta longo ou antigo, o gráfico termina 10 min depois da última leitura e as marcas do
+ * tempo passam a horas ou dias, sem rótulos encavalados.
  */
 import { useLayoutEffect, useRef, useState } from 'react';
-import { formatTime } from '@elderwatch/shared';
+import { formatDayMonth, formatTime, zonedParts } from '@elderwatch/shared';
+import { dayTicks, hourTicks } from '../person/chartTicks';
+import { markerLabelSides } from '../person/TimeSeriesChart';
+import { cx } from '../../lib/cx';
 import styles from './AlertChart.module.css';
 
 export interface AlertChartProps {
@@ -26,22 +31,84 @@ const NOW_PAD = 3.75;
 const Y_MIN = 50;
 const Y_MAX = 130;
 const MIN = 60_000;
+const HOUR = 60 * MIN;
+const DAY = 24 * HOUR;
+/** Sem leitura nova, o gráfico termina este tempo depois da última, em vez de esticar até agora. */
+const QUIET_TAIL = 10 * MIN;
+/** Distância mínima entre as marcas do tempo, como nos gráficos da pessoa. */
+const MIN_TICK_SPACING = 52;
+/** Passos das marcas do tempo: em minutos (o de 2 conta do início, como nos slides), horas e dias. */
+const MINUTE_STEPS = [2, 5, 10, 30];
+const HOUR_STEPS = [1, 2, 3, 6, 12];
+const LONGEST_DAY_STEP = 30;
+const DAY_STEPS = [1, 2, 7, 14, LONGEST_DAY_STEP];
 
 /** Largura aproximada de um rótulo (Inter, ~0,56 em por caractere), para evitar sobreposição. */
 const approxWidth = (text: string, fontSize: number) => text.length * fontSize * 0.56;
 
+/** Trecho ocupado por um rótulo: de `left` a `right`, com a linha de base em `y`. */
+interface LabelSpan {
+  left: number;
+  right: number;
+  y: number;
+}
+
+interface PlacedLabel {
+  x: number;
+  anchor: 'start' | 'end';
+  span: LabelSpan;
+}
+
+/** Dois rótulos na mesma altura que se tocam (com 6 px de folga). */
+const collide = (a: LabelSpan, b: LabelSpan) => Math.abs(a.y - b.y) < 14 && a.left < b.right + 6 && b.left < a.right + 6;
+
+/** Rótulo do marcador: à esquerda termina 10 px antes da linha; à direita começa 10 px depois. */
+function markerText(side: 'left' | 'right', mx: number, y: number, width: number): PlacedLabel {
+  if (side === 'left') return { x: mx - 10, anchor: 'end', span: { left: mx - 10 - width, right: mx, y } };
+  return { x: mx + 10, anchor: 'start', span: { left: mx, right: mx + 10 + width, y } };
+}
+
 /**
- * Marcas do eixo do tempo: a cada 2 min a partir do início (como nos slides) quando cabem; em
- * janelas longas (alerta aberto há muito tempo ou encerrado), passos de 5, 10, 30 ou 60 min
- * alinhados ao relógio.
+ * Janela do gráfico: de 7 min antes do gatilho até agora (ou o encerramento). Se a pulseira parou
+ * de medir, termina 10 min depois da última leitura, para a curva não virar um risco no canto.
  */
-export function timeTicks(start: number, end: number): number[] {
-  const span = (end - start) / MIN;
-  const step = span <= 12 ? 2 : span <= 30 ? 5 : span <= 60 ? 10 : span <= 180 ? 30 : 60;
-  const first = step === 2 ? start : Math.ceil(start / (step * MIN)) * step * MIN;
-  const ticks: number[] = [];
-  for (let t = first; t <= end; t += step * MIN) ticks.push(t);
-  return ticks;
+export function chartWindow(triggeredAt: number, now: number, lastReadingAt: number | null): [number, number] {
+  const start = Math.floor((triggeredAt - 7 * MIN) / MIN) * MIN;
+  const quietEnd = Math.max(triggeredAt, lastReadingAt ?? triggeredAt) + QUIET_TAIL;
+  return [start, Math.max(Math.min(now, quietEnd), start + MIN)];
+}
+
+export interface TimeAxis {
+  ticks: number[];
+  format: (t: number) => string;
+}
+
+/**
+ * Marcas do eixo do tempo: até 7, sem encostar umas nas outras. A cada 2 min a partir do início
+ * (como nos slides) quando cabem; senão a cada 5, 10 ou 30 min, horas ou dias, alinhadas ao
+ * relógio local. Nas marcas de hora, a meia-noite mostra a data ("24/11").
+ */
+export function timeAxis(start: number, end: number, plotWidth = Number.POSITIVE_INFINITY, tz?: string): TimeAxis {
+  const intervals = Math.min(6, plotWidth / MIN_TICK_SPACING);
+  const fits = (step: number) => end - start <= step * intervals;
+  const time = (t: number) => formatTime(t, { tz });
+  const minutes = MINUTE_STEPS.find((m) => fits(m * MIN));
+  if (minutes !== undefined) {
+    const step = minutes * MIN;
+    const ticks: number[] = [];
+    for (let t = minutes === 2 ? start : Math.ceil(start / step) * step; t <= end; t += step) ticks.push(t);
+    return { ticks, format: time };
+  }
+  const hours = HOUR_STEPS.find((h) => fits(h * HOUR));
+  if (hours !== undefined) {
+    const withDate = (t: number) => {
+      const p = zonedParts(t, tz);
+      return p.hour === 0 && p.minute === 0 ? formatDayMonth(t, tz) : time(t);
+    };
+    return { ticks: hourTicks(start, end, hours, 0, tz), format: withDate };
+  }
+  const days = DAY_STEPS.find((d) => fits(d * DAY)) ?? LONGEST_DAY_STEP;
+  return { ticks: dayTicks(start, end, days, tz), format: (t) => formatDayMonth(t, tz) };
 }
 
 export function AlertChart(props: AlertChartProps) {
@@ -65,18 +132,18 @@ export function AlertChart(props: AlertChartProps) {
 }
 
 function ChartSvg({ readings, triggeredAt, now, variant, band, markerLabel, tz, width, height }: AlertChartProps & { width: number; height: number }) {
-  const start = Math.floor((triggeredAt - 7 * MIN) / MIN) * MIN;
-  const end = Math.max(now, start + MIN);
+  const measured = readings.filter((r): r is { t: number; hr: number } => r.hr !== null);
+  const [start, end] = chartWindow(triggeredAt, now, measured[measured.length - 1]?.t ?? null);
   const x0 = PLOT_LEFT;
   const x1 = width - PLOT_RIGHT;
   const sx = (t: number) => x0 + ((t - start) / (end - start)) * (x1 - NOW_PAD - x0);
-  const lo = Math.min(Y_MIN, ...readings.filter((r) => r.hr !== null).map((r) => r.hr! - 5));
-  const hi = Math.max(Y_MAX, ...readings.filter((r) => r.hr !== null).map((r) => r.hr! + 5));
+  const lo = Math.min(Y_MIN, ...measured.map((r) => r.hr - 5));
+  const hi = Math.max(Y_MAX, ...measured.map((r) => r.hr + 5));
   const sy = (v: number) => ((hi - v) / (hi - lo)) * height;
   const ticks = variant === 'takeover' ? [band.min, band.max] : [60, 80, 100, 120].filter((v) => v > lo && v < hi);
-  const xTicks = timeTicks(start, end);
+  const axis = timeAxis(start, end, x1 - NOW_PAD - x0, tz);
 
-  const pts = readings.filter((r): r is { t: number; hr: number } => r.hr !== null && r.t >= start - 1 && r.t <= end + 1);
+  const pts = measured.filter((r) => r.t >= start - 1 && r.t <= end + 1);
   const path = pts.map((r, i) => `${i ? 'L' : 'M'}${sx(r.t).toFixed(2)} ${sy(r.hr).toFixed(2)}`).join('');
   const last = pts[pts.length - 1];
 
@@ -91,16 +158,25 @@ function ChartSvg({ readings, triggeredAt, now, variant, band, markerLabel, tz, 
   }
   const mx = sx(triggeredAt);
 
-  // "Faixa normal" fica à esquerda; se o rótulo do marcador (à esquerda dele) encostar, vai para a
-  // direita da faixa — ou some, se nem lá couber.
+  // "Queda, 14:32:05" fica à esquerda do marcador, como nos slides; à direita quando ali não cabe
+  // (alerta longo, marcador colado no começo); sem rótulo se nem lá couber
+  const markerW = approxWidth(markerLabel, 12.75);
+  const [side] = markerLabelSides([mx], [x0, x1], markerW);
+  const marker = markerY !== null && side ? markerText(side, mx, markerY - 14, markerW) : null;
+
+  // "Faixa normal" fica à esquerda; se encostar no rótulo do marcador, vai para a direita da faixa,
+  // ou some se nem lá couber
   const bandY = sy(band.max) + 15.1;
   const bandW = approxWidth(band.label, 12);
-  const markerLeft = mx - 10 - approxWidth(markerLabel, 12.75);
-  const sameRow = markerY !== null && Math.abs(markerY - 14 - bandY) < 14;
-  let bandLabel: { x: number; anchor: 'start' | 'end' } | null = { x: x0 + 8.5, anchor: 'start' };
-  if (sameRow && markerLeft < x0 + 8.5 + bandW + 6) {
-    bandLabel = x1 - 8.5 - bandW > mx + 6 ? { x: x1 - 8.5, anchor: 'end' } : null;
-  }
+  const bandSpots: PlacedLabel[] = [
+    { x: x0 + 8.5, anchor: 'start', span: { left: x0 + 8.5, right: x0 + 8.5 + bandW, y: bandY } },
+    { x: x1 - 8.5, anchor: 'end', span: { left: x1 - 8.5 - bandW, right: x1 - 8.5, y: bandY } },
+  ];
+  const bandLabel = bandSpots.find((s) => !marker || !collide(s.span, marker.span)) ?? null;
+
+  // o último valor sai se cair em cima do rótulo do marcador (ele também está nos números acima)
+  const lastSpan = last && { left: sx(last.t) + 11, right: sx(last.t) + 11 + approxWidth(`${Math.round(last.hr)} bpm`, 12.5), y: sy(last.hr) + 4.25 };
+  const showLastLabel = lastSpan !== undefined && !(marker && collide(marker.span, lastSpan));
 
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={styles.svg} role="img" aria-label={`Batimentos desde ${formatTime(start, { tz })}${last ? `; agora ${Math.round(last.hr)} bpm` : ''}`}>
@@ -118,9 +194,9 @@ function ChartSvg({ readings, triggeredAt, now, variant, band, markerLabel, tz, 
           {v}
         </text>
       ))}
-      {xTicks.map((t) => (
+      {axis.ticks.map((t) => (
         <text key={`x${t}`} x={sx(t)} y={height + 20.2} textAnchor="middle" className={styles.axis}>
-          {formatTime(t, { tz })}
+          {axis.format(t)}
         </text>
       ))}
       <line x1={mx} x2={mx} y1={0} y2={height} stroke="var(--ew-orange)" strokeWidth={1.5} />
@@ -128,17 +204,21 @@ function ChartSvg({ readings, triggeredAt, now, variant, band, markerLabel, tz, 
       {markerY !== null && (
         <>
           <circle cx={mx} cy={markerY} r={5.5} fill="var(--ew-orange)" stroke="#ffffff" strokeWidth={2.5} />
-          <text x={mx - 10} y={markerY - 14} textAnchor="end" className={styles.markerLabel}>
-            {markerLabel}
-          </text>
+          {marker && (
+            <text x={marker.x} y={marker.span.y} textAnchor={marker.anchor} className={cx(styles.markerLabel, marker.anchor === 'start' && styles.onCurve)}>
+              {markerLabel}
+            </text>
+          )}
         </>
       )}
       {last && (
         <>
           <circle cx={sx(last.t)} cy={sy(last.hr)} r={4} fill="var(--ew-ink)" stroke="#ffffff" strokeWidth={2} />
-          <text x={sx(last.t) + 11} y={sy(last.hr) + 4.25} className={styles.endLabel}>
-            {Math.round(last.hr)} bpm
-          </text>
+          {showLastLabel && (
+            <text x={sx(last.t) + 11} y={sy(last.hr) + 4.25} className={styles.endLabel}>
+              {Math.round(last.hr)} bpm
+            </text>
+          )}
         </>
       )}
     </svg>

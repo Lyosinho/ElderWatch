@@ -31,6 +31,10 @@ borda, selos verde/roxo/laranja. Nenhuma cor nova. Textos em linguagem do dia a 
   Aparecida caiu às 14:32" / "José Carlos pediu ajuda às 19:47", texto "Encerrado por Ana Souza às
   14:51: recebeu ajuda." e a observação); a área "Encerrar o alerta" é substituída por "Como
   terminou" com o desfecho e a observação.
+* **Alerta longo ou antigo**: o gráfico de batimentos termina 10 min depois da última leitura (a
+  pulseira parou de medir), em vez de esticar até agora ou até o encerramento. As marcas do tempo
+  passam a horas ou dias, no máximo 7 e sem encostar umas nas outras, e a meia-noite mostra a data
+  ("24/11"). Se "Queda, 14:32:05" não couber à esquerda do marcador, vai para a direita.
 * **Detalhe de cancelamento na pulseira**: card neutro "José apertou o botão SOS às 10:02 e
   cancelou em 4 segundos. Ninguém foi chamado."
 * **Alerta de SOS**: título "José Carlos pediu ajuda"; métrica "Impacto" substituída por "Botão
