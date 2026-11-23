@@ -8,6 +8,7 @@ import { openDatabase, type DbHandle } from './db/client.js';
 import { EventBus } from './realtime/bus.js';
 import { createWebPushSender } from './notifications/push.js';
 import { createConsoleSmsSender, createTwilioSmsSender } from './notifications/sms.js';
+import { SystemMetrics } from './system/metrics.js';
 
 export async function createContext(config: Config, opts: { log?: Logger; clock?: Clock } = {}): Promise<{ ctx: AppContext; handle: DbHandle }> {
   const handle = await openDatabase(config.DATABASE_URL);
@@ -29,6 +30,7 @@ export async function createContext(config: Config, opts: { log?: Logger; clock?
             error: (o, m) => ctx.log.error(o, m),
             debug: (o, m) => ctx.log.debug(o, m),
           }, { simulateDelivery: config.NODE_ENV !== 'production' }),
+    metrics: new SystemMetrics(),
     newId: defaultIdFactory,
   };
   return { ctx, handle };

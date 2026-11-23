@@ -19,6 +19,7 @@ export const qk = {
   device: (id: string) => ['device', id] as const,
   deviceAll: ['device'] as const,
   firmware: ['firmware'] as const,
+  system: ['system'] as const,
   users: ['users'] as const,
   userOptions: ['users', 'options'] as const,
 };

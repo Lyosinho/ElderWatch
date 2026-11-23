@@ -1,6 +1,7 @@
 # Integração contínua do ElderWatch: TypeScript (tipos, lint e testes do contrato, API, simulador e
 # painel), testes ponta a ponta, de sistema e de fidelidade visual, fumaça do build de produção,
-# firmware (compilação dos três ambientes + testes nativos) e imagem Docker.
+# firmware (compilação dos três ambientes + testes nativos), imagem Docker e várias instâncias da API
+# num PostgreSQL de verdade (tempo real repassado por NOTIFY e troca de líder).
 name: CI
 
 on:
@@ -31,6 +32,38 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+
+  cluster:
+    name: Várias instâncias (PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: elderwatch
+          POSTGRES_DB: elderwatch_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 8.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - run: pnpm --filter @elderwatch/api exec vitest run test/cluster.test.ts
+        env:
+          TEST_POSTGRES_URL: postgres://postgres:elderwatch@localhost:5432/elderwatch_test
 
   e2e:
     name: Ponta a ponta e fidelidade visual

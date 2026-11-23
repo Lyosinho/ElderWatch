@@ -22,6 +22,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFound/NotFoundPage'));
 const PrivacyPage = lazy(() => import('./pages/Privacy/PrivacyPage'));
 const LandingPage = lazy(() => import('./pages/Landing/LandingPage'));
 const PresentationPage = lazy(() => import('./pages/Presentation/PresentationPage'));
+const SystemPage = lazy(() => import('./pages/System/SystemPage'));
 
 const page = (node: ReactNode) => <Suspense fallback={null}>{node}</Suspense>;
 
@@ -50,6 +51,7 @@ export const router = createBrowserRouter([
           { path: 'pulseiras/firmware', element: page(<FirmwarePage />) },
           { path: 'pulseiras/:id', element: page(<DeviceDetailPage />) },
           { path: 'ajustes', element: page(<SettingsPage />) },
+          { path: 'sistema', element: page(<SystemPage />) },
           { path: '*', element: page(<NotFoundPage />) },
         ],
       },

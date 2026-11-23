@@ -165,8 +165,33 @@ travam a linha da pessoa antes de conferir contatos e cuidadores.
 `GET /api/stream` (SSE, autenticado por cookie). Eventos `alert`, `person`, `feed`, `device`,
 `contacts`, `firmware`, sempre filtrados pelo acesso do usuário (RN08); eventos de alertas em
 modo de teste só vão para administradores. O painel invalida as consultas correspondentes ao
-receber cada evento e refaz tudo ao reconectar. O barramento fica na memória do processo: o
-backend roda como uma única instância.
+receber cada evento e refaz tudo ao reconectar.
+
+### Várias instâncias
+Com PostgreSQL, a API pode rodar em mais de uma instância no mesmo banco
+(`realtime/cluster.ts`):
+
+* **Tópico `ew_stream`.** Todo evento publicado numa instância sai por `NOTIFY`, e as outras o
+  entregam aos seus clientes de tempo real (painel e app Android). A instância de origem já
+  entregou localmente e ignora a própria mensagem. Mudanças de vínculo cuidador ↔ idoso também
+  passam pelo tópico, para todas recalcularem o acesso.
+* **Líder.** Uma conexão dedicada disputa um advisory lock do PostgreSQL a cada 5 s. Quem tem o
+  lock roda as tarefas de manutenção (pulseiras sem sinal e retenção). Se a instância cair, a
+  conexão fecha, o banco solta o lock e outra assume. Em teste local, a outra assumiu em 3 s.
+* **Escalonamento.** O despachante roda em todas as instâncias: cada aviso só é enviado por quem
+  conseguir mudar o status de `scheduled` para `sent` num `UPDATE` condicional.
+* **Idempotência.** Cada evento da pulseira tem um id aleatório de 128 bits; o índice único
+  (pulseira, id) descarta reenvios em qualquer instância.
+
+Com PGlite (desenvolvimento e testes) há uma instância só, sempre líder. Produção roda uma
+instância, porque a VM tem 1 GB de memória. O job "Várias instâncias (PostgreSQL)" do CI testa o
+repasse e a troca de líder com um PostgreSQL de verdade.
+
+### Saúde do sistema
+`GET /api/admin/system` (administrador) e a tela `/sistema` do painel mostram a instância, o
+banco, a fila de avisos, as pulseiras online, as tarefas periódicas e os tempos em p50, p95 e p99:
+da pulseira ao servidor, do servidor ao push ou SMS e da queda ao alarme tocar no celular (30
+dias, calculados no banco), além das requisições HTTP dos últimos 15 minutos (memória do processo).
 
 ### Segurança
 * Sessão em cookie `httpOnly`, `SameSite=Lax`, `Secure` em produção; token aleatório de 32 bytes
@@ -198,6 +223,8 @@ backend roda como uma única instância.
 | `TRUST_PROXY` / `COOKIE_SECURE` | `false` / ligado em produção | proxy reverso com HTTPS; cookie `Secure` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` | — | cria o primeiro administrador numa instalação vazia |
 | `JOBS` | `true` | tarefas periódicas (desligadas nos testes) |
+| `INSTANCE_NAME` | nome da máquina | nome da instância na tela "Saúde do sistema" |
+| `APP_REVISION` | — | commit em produção, mostrado na tela "Saúde do sistema" |
 
 ## Painel (`apps/web`)
 

@@ -730,3 +730,93 @@ export const streamEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('firmware') }),
 ]);
 export type StreamEvent = z.infer<typeof streamEventSchema>;
+
+// ---------------------------------------------------------------------------
+// Saúde do sistema (administrador, GET /api/admin/system)
+// ---------------------------------------------------------------------------
+
+/** Tempos medidos na tela "Saúde do sistema". */
+export enum LatencyMetric {
+  /** Fim da janela de cancelamento na pulseira → servidor recebeu o alerta (30 dias). */
+  DeviceToServer = 'device_to_server',
+  /** Servidor recebeu → primeiro push ou SMS enviado (30 dias). */
+  ServerToNotice = 'server_to_notice',
+  /** Fim da janela na pulseira → alarme tocou no app do cuidador (30 dias). */
+  FallToPhone = 'fall_to_phone',
+  /** Requisições HTTP das pulseiras (últimos 15 min). */
+  ApiDevice = 'api_device',
+  /** Requisições HTTP do painel (últimos 15 min). */
+  ApiPanel = 'api_panel',
+}
+
+/** Tarefas periódicas do servidor. */
+export enum SystemJob {
+  Escalation = 'escalonamento',
+  Offline = 'sem-sinal',
+  Retention = 'retencao',
+}
+
+export const latencyStatsSchema = z.object({
+  n: z.number().int(),
+  p50Ms: z.number().int().nullable(),
+  p95Ms: z.number().int().nullable(),
+  p99Ms: z.number().int().nullable(),
+});
+export type LatencyStats = z.infer<typeof latencyStatsSchema>;
+
+export const systemHealthSchema = z.object({
+  at: isoDate,
+  instance: z.object({
+    name: z.string(),
+    startedAt: isoDate,
+    version: z.string(),
+    /** Commit em produção, quando o deploy informa. */
+    revision: z.string().nullable(),
+    node: z.string(),
+    rssMb: z.number().int(),
+    /** Esta instância roda as tarefas periódicas (eleição pelo banco). */
+    leader: z.boolean(),
+    /** Conexões de tempo real (SSE) abertas nesta instância. */
+    streams: z.number().int(),
+  }),
+  database: z.object({
+    ok: z.boolean(),
+    pingMs: z.number().nullable(),
+    version: z.string().nullable(),
+    sizeMb: z.number().nullable(),
+  }),
+  queue: z.object({
+    /** Avisos vencidos esperando o despachante. */
+    due: z.number().int(),
+    oldestDueS: z.number().int().nullable(),
+    /** Escalonamentos agendados para depois. */
+    upcoming: z.number().int(),
+    last24h: z.object({
+      sent: z.number().int(),
+      delivered: z.number().int(),
+      opened: z.number().int(),
+      failed: z.number().int(),
+      skipped: z.number().int(),
+      cancelled: z.number().int(),
+    }),
+  }),
+  latency: z.record(z.enum(LatencyMetric), latencyStatsSchema),
+  http: z.object({ requests15m: z.number().int(), errors15m: z.number().int() }),
+  devices: z.object({
+    active: z.number().int(),
+    online: z.number().int(),
+    /** Eventos reenviados pela pulseira e descartados pela chave de idempotência, desde que a instância subiu. */
+    duplicatesIgnored: z.number().int(),
+  }),
+  jobs: z.array(
+    z.object({
+      name: z.enum(SystemJob),
+      everyS: z.number(),
+      runs: z.number().int(),
+      lastRunAt: isoDate.nullable(),
+      lastMs: z.number().int().nullable(),
+      lastError: z.string().nullable(),
+    }),
+  ),
+});
+export type SystemHealth = z.infer<typeof systemHealthSchema>;

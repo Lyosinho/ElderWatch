@@ -105,6 +105,7 @@ export async function processDeviceEvents(ctx: AppContext, device: DeviceRow, ra
       }
       return outcome;
     });
+    if (result.status === 'duplicate') ctx.metrics.duplicatesIgnored += 1;
     results.push(result);
     for (const fn of after) {
       try {

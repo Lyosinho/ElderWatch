@@ -14,6 +14,7 @@ import fastifyStatic from '@fastify/static';
 import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
 import type { AppContext } from './context.js';
 import { authPlugin } from './http/auth-plugin.js';
+import { httpGroupOf } from './system/metrics.js';
 import { registerErrorHandler } from './http/error-handler.js';
 import { panelRoutes } from './modules/routes-panel.js';
 import { deviceRoutes } from './modules/device-api/routes.js';
@@ -35,6 +36,11 @@ export async function buildApp(ctx: AppContext, opts: BuildOptions = {}): Promis
     forceCloseConnections: true,
   });
   if (opts.useAppLogger) ctx.log = app.log;
+
+  app.addHook('onResponse', async (req, reply) => {
+    const group = httpGroupOf(req.routeOptions.url);
+    if (group) ctx.metrics.recordHttp(group, reply.elapsedTime, reply.statusCode);
+  });
 
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);

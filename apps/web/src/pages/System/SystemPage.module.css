@@ -1,0 +1,128 @@
+/* Saúde do sistema: mesma linguagem das telas de administração. */
+.page {
+  padding-bottom: 44px;
+}
+
+.firstCard {
+  margin-top: 26.75px;
+  padding-bottom: 28px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ew-card-gap);
+  margin: 26.75px 0 0;
+}
+
+.tileCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding-bottom: 22px;
+}
+
+.tileLabel {
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--ew-text-2);
+}
+
+.tileValue {
+  margin: 0;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text);
+}
+
+.tileMeta {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 19px;
+  color: var(--ew-text-2);
+}
+
+/* selo de situação no rodapé: o rótulo cabe numa linha e os números ficam alinhados */
+.tileStatus {
+  margin: auto 0 0;
+  padding-top: 6px;
+}
+
+.card {
+  margin-top: 26px;
+  padding-bottom: 18px;
+}
+
+.note {
+  margin-top: 12px;
+  font-size: 13.5px;
+  line-height: 19px;
+  color: var(--ew-text-2);
+}
+
+.latencyLabel {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.period {
+  font-size: 13px;
+  color: var(--ew-text-3);
+  white-space: nowrap;
+}
+
+.queue {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px 18px;
+  margin: 19px 0 4px;
+}
+
+.queueItem {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 2px;
+  min-width: 0;
+}
+
+.queueLabel {
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--ew-text-2);
+}
+
+.queueValue {
+  margin: 0;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ew-text);
+}
+
+@media (max-width: 1023px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .queue {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .tiles {
+    grid-template-columns: 1fr;
+  }
+
+  .queue {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

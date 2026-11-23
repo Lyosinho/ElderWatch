@@ -37,6 +37,7 @@ import type {
   ReadingsResponse,
   Recipient,
   RecipientInput,
+  SystemHealth,
   UserCreate,
   UserRef,
   UserSummary,
@@ -419,6 +420,10 @@ export function useCancelOta(deviceId: string) {
     mutationFn: () => api.delete<void>(`/api/devices/${deviceId}/ota`),
     onSuccess: () => invalidateDevices(qc, deviceId),
   });
+}
+
+export function useSystemHealth(opts?: QOpts<SystemHealth>) {
+  return useQuery({ queryKey: qk.system, queryFn: () => api.get<SystemHealth>('/api/admin/system'), ...opts });
 }
 
 export function useFirmware(opts?: QOpts<FirmwareRelease[]>) {

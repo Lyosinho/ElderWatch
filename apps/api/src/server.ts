@@ -8,6 +8,7 @@ import { loadConfig } from './config.js';
 import { createContext } from './create-context.js';
 import { buildApp } from './app.js';
 import { startScheduler } from './jobs/scheduler.js';
+import { PgCluster } from './realtime/cluster.js';
 import { isDatabaseEmpty, resolveSlidesAt, runSeed } from './seed/index.js';
 import { users } from './db/schema.js';
 import { hashPassword } from './lib/crypto.js';
@@ -63,6 +64,13 @@ if (config.ADMIN_EMAIL && config.ADMIN_PASSWORD) {
   );
 }
 
+// várias instâncias no mesmo PostgreSQL: tempo real repassado por NOTIFY e um líder para as tarefas
+const cluster = handle.kind === 'postgres' ? new PgCluster({ url: config.DATABASE_URL, bus: ctx.bus, log: ctx.log }) : null;
+if (cluster) {
+  await cluster.start();
+  ctx.metrics.isLeader = () => cluster.isLeader();
+}
+
 const scheduler = config.JOBS ? startScheduler(ctx) : null;
 
 await app.listen({ port: config.PORT, host: config.HOST });
@@ -83,6 +91,8 @@ async function shutdown(signal: string) {
   closing = true;
   ctx.log.info({ signal }, 'Encerrando…');
   scheduler?.stop();
+  // soltar a liderança logo deixa outra instância assumir sem esperar o banco perceber a queda
+  await cluster?.stop();
   await app.close().catch(() => undefined);
   await handle.close().catch(() => undefined);
   process.exit(0);

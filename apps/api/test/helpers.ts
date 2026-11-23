@@ -16,6 +16,7 @@ import { hashPassword, sha256Hex } from '../src/lib/crypto.js';
 import { FakePushSender } from '../src/notifications/push.js';
 import { FakeSmsSender } from '../src/notifications/sms.js';
 import { EventBus } from '../src/realtime/bus.js';
+import { SystemMetrics } from '../src/system/metrics.js';
 import { resetLoginThrottle } from '../src/auth/service.js';
 import { makeDeviceToken } from '../src/modules/devices/service.js';
 
@@ -39,7 +40,7 @@ export async function makeEnv(opts: { at?: string; env?: Record<string, string> 
   const clock = new ManualClock(T(opts.at ?? '2026-09-27T14:00:00'));
   const push = new FakePushSender(true, 'BTestPublicKey');
   const sms = new FakeSmsSender();
-  const ctx: AppContext = { config, db: handle.db, clock, bus: new EventBus(), log: silentLogger, push, sms, newId: () => randomUUID() };
+  const ctx: AppContext = { config, db: handle.db, clock, bus: new EventBus(), log: silentLogger, push, sms, metrics: new SystemMetrics(), newId: () => randomUUID() };
   const app = await buildApp(ctx);
   return {
     ctx,

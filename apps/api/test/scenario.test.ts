@@ -24,6 +24,7 @@ import { loadConfig } from '../src/config.js';
 import { silentLogger, type AppContext } from '../src/context.js';
 import { openDatabase, type DbHandle } from '../src/db/client.js';
 import { EventBus } from '../src/realtime/bus.js';
+import { SystemMetrics } from '../src/system/metrics.js';
 import { FakePushSender } from '../src/notifications/push.js';
 import { FakeSmsSender } from '../src/notifications/sms.js';
 import { resetLoginThrottle } from '../src/auth/service.js';
@@ -45,6 +46,7 @@ async function slidesAt(time: string): Promise<{ app: FastifyInstance; handle: D
     log: silentLogger,
     push: new FakePushSender(false, null),
     sms: new FakeSmsSender(),
+    metrics: new SystemMetrics(),
     newId: () => randomUUID(),
   };
   await runSeed(ctx, 'slides', at);

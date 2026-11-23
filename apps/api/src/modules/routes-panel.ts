@@ -34,6 +34,7 @@ import {
   pushSubscriptionInputSchema,
   readingsQuerySchema,
   readingsResponseSchema,
+  systemHealthSchema,
   recipientInputSchema,
   recipientSchema,
   userCreateSchema,
@@ -81,12 +82,12 @@ import { createDevice, deleteDevice, getDeviceDetail, listDevices, rotateDeviceT
 import { cancelOta, deleteRelease, listReleases, publishRelease, requestOta, retireRelease, uploadRelease } from './firmware/service.js';
 import { changePassword, createUser, deactivateUser, listUsers, meDto, updateProfile, updateUser } from './users/service.js';
 import { sendTest, subscribe, unsubscribe } from './push/service.js';
+import { API_VERSION, getSystemHealth } from '../system/service.js';
 import { users } from '../db/schema.js';
 import { eq } from 'drizzle-orm';
 
 const idParams = z.object({ id: z.uuid() });
 const keyParams = z.object({ key: z.string().min(3).max(200) });
-const API_VERSION = '1.0.0';
 
 export async function panelRoutes(app: FastifyInstance, { ctx }: { ctx: AppContext }): Promise<void> {
   const r = app.withTypeProvider<ZodTypeProvider>();
@@ -102,6 +103,11 @@ export async function panelRoutes(app: FastifyInstance, { ctx }: { ctx: AppConte
       db = 'error';
     }
     return { ok: db === 'ok', db, version: API_VERSION };
+  });
+
+  r.get('/api/admin/system', { schema: { response: { 200: systemHealthSchema } } }, async (req) => {
+    requireAdmin(requireUser(req));
+    return getSystemHealth(ctx);
   });
 
   // -------------------------------------------------------------------------

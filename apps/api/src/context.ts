@@ -9,6 +9,7 @@ import type { Db } from './db/client.js';
 import type { EventBus } from './realtime/bus.js';
 import type { PushSender } from './notifications/push.js';
 import type { SmsSender } from './notifications/sms.js';
+import type { SystemMetrics } from './system/metrics.js';
 
 export interface Logger {
   info(obj: unknown, msg?: string): void;
@@ -25,6 +26,8 @@ export interface AppContext {
   log: Logger;
   push: PushSender;
   sms: SmsSender;
+  /** Medidas desta instância (tela "Saúde do sistema"). */
+  metrics: SystemMetrics;
   /** Gera identificadores (determinístico no roteiro dos slides). */
   newId: () => string;
 }
